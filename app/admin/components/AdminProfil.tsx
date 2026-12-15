@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { School, Users, User, BookOpen, MapPin, Mail, Phone, Calendar, Award, Building2, Save, Check } from 'lucide-react';
+import { School, Users, User, BookOpen, MapPin, Mail, Phone, Save, Check } from 'lucide-react';
 import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './komponenForm';
 import { AdminAlert } from './komponen-ui';
-import { LoadingSpinner, SkeletonLoader } from '../../../components/LoadingSpinner';
+import { SkeletonLoader } from '../../../components/LoadingSpinner';
 
 export default function AdminProfil() {
   const [siteName, setSiteName] = useState('');
@@ -53,7 +53,7 @@ export default function AdminProfil() {
     }
   };
 
-  const handleSaveIndividual = async (field: string, value: any) => {
+  const handleSaveIndividual = async (field: string, value: string | number | null) => {
     setSaving(prev => ({ ...prev, [field]: true }));
     setMessage('');
     
@@ -64,11 +64,11 @@ export default function AdminProfil() {
       switch (field) {
         case 'siteName':
           endpoint = '/api/pengaturan/nama-situs';
-          body = { site_name: value.trim() };
+          body = { site_name: String(value).trim() };
           break;
         case 'deskripsi':
           endpoint = '/api/pengaturan/deskripsi';
-          body = { deskripsi: value.trim() };
+          body = { deskripsi: String(value).trim() };
           break;
         case 'jumlahSiswa':
           endpoint = '/api/pengaturan/jumlah-siswa';
@@ -87,9 +87,7 @@ export default function AdminProfil() {
           body = {
             alamat: alamat.trim(),
             email: email.trim(),
-            telepon: telepon.trim(),
-            lat: '-6.2',
-            lng: '106.816666'
+            telepon: telepon.trim()
           };
           break;
         default:

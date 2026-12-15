@@ -1,48 +1,39 @@
-"use client";
-import { useEffect, useState } from "react";
+'use client'
+
 import { School, MapPin, Mail, Phone, ArrowUpRight, Instagram, Facebook, Youtube, Settings } from 'lucide-react'
 import Link from 'next/link'
-import { clientFetchSiteName } from '../app/utils/api'
+import type { KontakInfo } from '../app/utils/queries'
 
 const navLinks = [
   { href: '/', label: 'Beranda' },
   { href: '/tentang', label: 'Tentang' },
   { href: '/guru', label: 'Guru & Staff' },
   { href: '/fasilitas', label: 'Fasilitas' },
+  { href: '/program', label: 'Program' },
   { href: '/prestasi', label: 'Prestasi' },
   { href: '/berita', label: 'Berita' },
+  { href: '/galeri', label: 'Galeri' },
   { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
   { href: '/tanya-jawab', label: 'Tanya Jawab' },
 ]
 
 const socialLinks = [
-  { href: '#', icon: Instagram, label: 'Instagram' },
-  { href: '#', icon: Facebook, label: 'Facebook' },
-  { href: '#', icon: Youtube, label: 'YouTube' },
+  { href: 'https://instagram.com', icon: Instagram, label: 'Instagram' },
+  { href: 'https://facebook.com', icon: Facebook, label: 'Facebook' },
+  { href: 'https://youtube.com', icon: Youtube, label: 'YouTube' },
 ]
 
-export default function Footer() {
-  const [kontak, setKontak] = useState({ alamat: "", email: "", telepon: "" });
-  const [siteName, setSiteName] = useState('Sekolah Modern');
+interface FooterProps {
+  initialSiteName?: string
+  initialKontak?: Pick<KontakInfo, 'alamat' | 'email' | 'telepon'>
+}
 
-  useEffect(() => {
-    // Fetch kontak dengan error handling
-    fetch("/api/pengaturan/kontak")
-      .then((res) => res.json())
-      .then((data) => setKontak(data))
-      .catch(() => {
-        // Fallback jika fetch gagal
-        setKontak({ alamat: "Alamat belum diatur", email: "Email belum diatur", telepon: "Telepon belum diatur" });
-      });
-    
-    // Fetch site name dengan error handling
-    clientFetchSiteName()
-      .then(setSiteName)
-      .catch(() => {
-        // Fallback ke default jika fetch gagal
-        setSiteName('Sekolah Modern');
-      });
-  }, []);
+export default function Footer({
+  initialSiteName = 'Sekolah Modern',
+  initialKontak = { alamat: '', email: '', telepon: '' },
+}: FooterProps) {
+  const kontak = initialKontak
+  const siteName = initialSiteName
 
   return (
     <footer className="bg-gradient-to-br from-gray-50 to-white border-t border-gray-100" role="contentinfo">

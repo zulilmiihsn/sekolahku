@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Force CSS reload - version 1.0.1 */
-
 html {
   scroll-behavior: smooth;
   margin: 0;
@@ -51,27 +49,7 @@ body {
 
 /* Aurora animations moved to Tailwind config */
 
-/* Micro-interaction untuk tombol dan link */
-a, button, .btn {
-  transition: all 0.18s cubic-bezier(0.4,0,0.2,1);
-  /* Ensure minimum touch target size */
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Only apply hover effects on devices that support hover */
-@media (hover: hover) {
-  a:hover, button:hover, .btn:hover {
-    transform: scale(1.04);
-    box-shadow: 0 4px 24px 0 rgb(0 90 156 / 8%);
-  }
-}
-
-a:active, button:active, .btn:active {
-  transform: scale(0.97);
-}
-
-/* Improved focus styles */
+/* Accessible focus styles */
 a:focus-visible, button:focus-visible, .btn:focus-visible {
   outline: 2px solid theme('colors.primary');
   outline-offset: 2px;
@@ -137,11 +115,6 @@ a:focus-visible, button:focus-visible, .btn:focus-visible {
   .animate-aurora, .animate-aurora2 {
     animation: none;
   }
-}
-
-/* Dark mode support (if needed in future) */
-@media (prefers-color-scheme: dark) {
-  /* Add dark mode styles here if needed */
 }
 
 /* Minimalis Scrollbar */

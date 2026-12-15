@@ -1,39 +1,36 @@
 import AnimasiHalaman from '../../components/animasiHalaman'
-import AnimasiSection from '../../components/animasiSection'
 import EkstraClient from './ekstraClient'
+import { queryEkstrakurikuler } from '../utils/queries'
 
-export const revalidate = 300
+export const revalidate = 120
 
-interface EkstraItem {
-  id: number
-  nama: string
-  deskripsi: string
-  foto: string
-  pembina: string
-  jadwal: string
-  kuota: number
-  aktif: boolean
-  kategori?: string
-}
+export default async function EkstrakurikulerPage() {
+  const rows = await queryEkstrakurikuler()
+  const ekstrakurikuler = rows.map((r) => ({
+    id: r.id,
+    nama: r.nama,
+    deskripsi: r.deskripsi || '',
+    kategori: r.kategori || 'Umum',
+    pembina: r.pembina || '',
+    jadwal: r.jadwal || '',
+    kuota: 0,
+    foto: Array.isArray(r.foto) ? r.foto[0] || '' : r.foto || '',
+    aktif: true,
+  }))
 
-async function getEkstra(): Promise<EkstraItem[]> {
-  try {
-    const res = await fetch(`/api/ekstrakurikuler`, { next: { revalidate } })
-    if (!res.ok) return []
-    return res.json()
-  } catch {
-    return []
-  }
-}
-
-export default async function Ekstrakurikuler() {
-  const ekstrakurikuler = await getEkstra()
   return (
     <AnimasiHalaman>
-      <main className="max-w-5xl mx-auto py-24 px-4 min-h-screen">
-        <h1 className="text-4xl font-extrabold text-primary mb-8 text-center">Ekstrakurikuler</h1>
+      <div className="max-w-7xl mx-auto py-16 sm:py-24 px-4 sm:px-6 lg:px-8 min-h-[100dvh]">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-primary mb-4">
+            Ekstrakurikuler
+          </h1>
+          <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
+            Beragam kegiatan pengembangan minat, bakat, dan kepemimpinan siswa di luar jam pelajaran.
+          </p>
+        </div>
         <EkstraClient ekstrakurikuler={ekstrakurikuler} />
-      </main>
+      </div>
     </AnimasiHalaman>
   )
 }

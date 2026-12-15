@@ -111,14 +111,14 @@ export interface Setting {
 }
 
 // API Response types
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data?: T
   error?: string
   message?: string
   success: boolean
 }
 
-export interface PaginatedResponse<T = any> extends ApiResponse<T[]> {
+export interface PaginatedResponse<T = unknown> extends ApiResponse<T[]> {
   pagination?: {
     page: number
     limit: number
@@ -175,7 +175,7 @@ export interface LoadingSpinnerProps {
 export interface ErrorBoundaryProps {
   children: React.ReactNode
   fallback?: React.ReactNode
-  onError?: (error: Error, errorInfo: any) => void
+  onError?: (error: Error, errorInfo: React.ErrorInfo) => void
 }
 
 // Utility types

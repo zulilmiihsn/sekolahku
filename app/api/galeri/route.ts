@@ -1,15 +1,22 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '../../utils/supabaseClient';
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { supabase } from '../../utils/supabaseClient'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
+import { logError } from '../../utils/logger'
 
-// GET: List semua galeri dengan pagination dan filtering
+export const revalidate = 300
+
+const deleteGaleriSchema = z.object({
+  path: z.string().trim().min(1, 'Path gambar wajib diisi').max(500),
+})
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '20')
-    const category = searchParams.get('category')
-    const search = searchParams.get('search')
-    const offset = (page - 1) * limit
+    const { page, limit, offset } = parsePagination(searchParams, 20, 50)
+    const category = searchParams.get('category')?.trim()
+    const search = searchParams.get('search')?.trim()
 
     let query = supabase
       .from('Galeri')
@@ -18,49 +25,44 @@ export async function GET(req: NextRequest) {
       .order('tanggal', { ascending: false })
       .range(offset, offset + limit - 1)
 
-    if (category) {
-      query = query.eq('kategori', category)
-    }
-
-    if (search) {
-      query = query.textSearch('judul', search, { type: 'websearch' })
-    }
+    if (category) query = query.eq('kategori', category)
+    if (search) query = query.textSearch('judul', search, { type: 'websearch' })
 
     const { data, error, count } = await query
-
     if (error) {
-      console.error('Galeri GET error:', error.message);
-      return NextResponse.json([], { 
-        headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300' } 
-      });
+      logError('Galeri GET error', error.message, 'API')
+      return NextResponse.json({ error: 'Gagal memuat galeri' }, { status: 500 })
     }
 
-    const revalidate = search || category ? 60 : 300 // Shorter cache for filtered results
-
-    return NextResponse.json({
-      data: data || [],
-      pagination: {
-        page,
-        limit,
-        total: count || 0,
-        totalPages: Math.ceil((count || 0) / limit)
-      }
-    }, { 
-      headers: { 'Cache-Control': `public, s-maxage=${revalidate}, stale-while-revalidate=${revalidate}` } 
-    });
-  } catch (err) {
-    console.error('Galeri GET exception:', err);
-    return NextResponse.json([], { 
-      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300' } 
-    });
+    const ttl = search || category ? 60 : 300
+    return NextResponse.json(
+      {
+        data: data || [],
+        pagination: { page, limit, total: count || 0, totalPages: Math.ceil((count || 0) / limit) },
+      },
+      { headers: { 'Cache-Control': `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}` } }
+    )
+  } catch (error) {
+    logError('Galeri GET exception', error instanceof Error ? error.message : String(error), 'API')
+    return NextResponse.json({ error: 'Gagal memuat galeri' }, { status: 500 })
   }
 }
 
-// DELETE: Hapus gambar dari bucket 'galeri' (body: { path: string })
 export async function DELETE(req: NextRequest) {
-  const { path } = await req.json();
-  if (!path) return NextResponse.json({ error: 'Path gambar wajib diisi' }, { status: 400 });
-  const { error } = await supabase.storage.from('galeri').remove([path]);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
-} 
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, deleteGaleriSchema)
+  if (response) return response
+
+  if (body.path.includes('..') || body.path.startsWith('/')) {
+    return NextResponse.json({ error: 'Path gambar tidak valid' }, { status: 400 })
+  }
+
+  const { error } = await supabaseAdmin.storage.from('galeri').remove([body.path])
+  if (error) {
+    logError('Galeri DELETE error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal menghapus gambar' }, { status: 500 })
+  }
+  return NextResponse.json({ success: true })
+}

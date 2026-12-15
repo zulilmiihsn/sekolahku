@@ -1,56 +1,41 @@
-module.exports = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: false,
   },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   images: {
-    domains: [
-      'ljwgusovgbjgksywiisf.supabase.co',
-      // tambahkan domain lain jika perlu
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+      },
     ],
   },
-  // Optimisasi bundle
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
-  // Kompresi
   compress: true,
-  // CSS optimization
-  webpack: (config, { dev, isServer }) => {
-    if (!dev && !isServer) {
-      // Force CSS to be loaded properly
-      config.optimization.splitChunks.cacheGroups.styles = {
-        name: 'styles',
-        test: /\.(css|scss)$/,
-        chunks: 'all',
-        enforce: true,
-      }
-    }
-    return config
-  },
-  // Force CSS to be loaded on every page
+  poweredByHeader: false,
   async headers() {
     return [
       {
-        source: '/:path*',
+        source: '/(.*)',
         headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           {
-            key: 'Cache-Control',
-            value: 'no-cache, no-store, must-revalidate',
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains; preload',
           },
         ],
       },
     ]
   },
-  // Force CSS to be loaded properly
-  async rewrites() {
-    return [
-      {
-        source: '/_next/static/css/:path*',
-        destination: '/_next/static/css/:path*',
-      },
-    ]
-  },
-} 
+}
+
+module.exports = nextConfig

@@ -1,6 +1,7 @@
 import { Building2, Users, Wifi, Car, BookOpen, Monitor } from 'lucide-react'
 import AnimasiHalaman from '../../components/animasiHalaman'
 import AnimasiSection from '../../components/animasiSection'
+import { queryFasilitas } from '../utils/queries'
 
 export const revalidate = 300
 
@@ -15,15 +16,7 @@ interface FasilitasItem {
 }
 
 async function getFasilitas(): Promise<FasilitasItem[]> {
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/fasilitas`, { 
-      next: { revalidate } 
-    })
-    if (!res.ok) return []
-    return res.json()
-  } catch {
-    return []
-  }
+  return (await queryFasilitas()) as FasilitasItem[]
 }
 
 const getKategoriIcon = (kategori: string) => {

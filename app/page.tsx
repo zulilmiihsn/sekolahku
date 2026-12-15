@@ -1,12 +1,11 @@
-import Hero from '../components/sampul'
-import PageWrapper from '../components/pageWrapper'
+import Hero from '../components/Sampul'
 import dynamic from 'next/dynamic'
-import SectionWrapper from '../components/sectionWrapper'
+import BeritaSection from '../components/beritaSection'
+import GaleriSection from '../components/galeriSection'
+import { querySiteName } from './utils/queries'
 
 export const revalidate = 60
 
-const BeritaSection = dynamic(() => import('../components/beritaSection'), { ssr: false })
-const GaleriSection = dynamic(() => import('../components/galeriSection'), { ssr: false })
 const PetaSekolah = dynamic(() => import('../components/petaSekolah'), { ssr: false })
 
 type SectionProps = { id: string; title: string; children: React.ReactNode }
@@ -38,8 +37,8 @@ async function getServerData() {
     // Fetch data langsung dari database
     const [profilRes, beritaRes, programRes, kontakRes] = await Promise.allSettled([
       supabase.from('Setting').select('value').eq('key', 'deskripsi').maybeSingle(),
-      supabase.from('Berita').select('*').eq('status', 'published').order('created_at', { ascending: false }).limit(3),
-      supabase.from('Program').select('*').eq('aktif', true).order('created_at', { ascending: false }).limit(4),
+      supabase.from('Berita').select('id, judul, deskripsi, konten, gambar, tanggal').eq('status', 'published').order('created_at', { ascending: false }).limit(3),
+      supabase.from('Program').select('id, nama, deskripsi').eq('aktif', true).order('created_at', { ascending: false }).limit(4),
       supabase.from('Setting').select('key, value').in('key', ['alamat', 'email_kontak', 'telepon', 'lat_sekolah', 'lng_sekolah'])
     ])
     
@@ -84,66 +83,59 @@ async function getServerData() {
 }
 
 export default async function Home() {
-  const serverData = await getServerData()
-  const profil = serverData.profil ? {
-    deskripsi: serverData.profil.deskripsi || 'Belum ada deskripsi sekolah yang tersedia.'
-  } : {
-    deskripsi: 'Belum ada deskripsi sekolah yang tersedia.'
-  }
-  const programs = serverData.program || []
+  const [serverData, siteName] = await Promise.all([getServerData(), querySiteName()])
+  const profil = serverData.profil
+    ? { deskripsi: serverData.profil.deskripsi || 'Belum ada deskripsi sekolah yang tersedia.' }
+    : { deskripsi: 'Belum ada deskripsi sekolah yang tersedia.' }
+  const programs = (serverData.program || []) as Array<{
+    id: number
+    nama: string
+    deskripsi: string
+    durasi?: string
+  }>
   const kontak = serverData.kontak || { alamat: '', email: '', telepon: '', lat: '', lng: '' }
 
   return (
-    <PageWrapper>
-      <main className="pt-16">
-        <Hero />
-        <div className="bg-gradient-to-br from-background via-background to-primary/5">
-          <SectionWrapper>
-          <Section id="profil" title="Profil Sekolah">
-            {profil.deskripsi && profil.deskripsi !== 'Belum ada deskripsi sekolah yang tersedia.' ? (
-              <p className="text-lg text-text/80 text-center">{profil.deskripsi}</p>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-500">Belum ada deskripsi sekolah yang tersedia.</p>
-              </div>
-            )}
-          </Section>
-        </SectionWrapper>
-        <SectionWrapper>
-          <Section id="program" title="Program Unggulan">
-            {programs.length > 0 ? (
-              <div className="grid md:grid-cols-2 gap-6">
-                {programs.map((program: any, i: number) => (
-                  <div key={i} className="p-6 rounded-xl bg-background shadow transition hover:scale-105">
-                    <h3 className="font-bold text-lg text-primary mb-2 text-center">{program.nama}</h3>
-                    <p className="text-text/70 text-sm leading-relaxed text-center">{program.deskripsi}</p>
-                    {program.durasi && (
-                      <div className="mt-3 text-xs text-text/50 text-center">
-                        Durasi: {program.durasi}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-500">Belum ada program unggulan yang tersedia.</p>
-              </div>
-            )}
-          </Section>
-        </SectionWrapper>
-        <SectionWrapper>
-          <Section id="galeri" title="Galeri">
-            <GaleriSection />
-          </Section>
-        </SectionWrapper>
-        <SectionWrapper>
-          <Section id="berita" title="Berita & Artikel">
-            <BeritaSection initialBerita={serverData.berita} />
-          </Section>
-        </SectionWrapper>
-        <SectionWrapper>
-          <Section id="kontak" title="Kontak">
+    <div className="pt-16">
+      <Hero initialSiteName={siteName} />
+      <div className="bg-gradient-to-br from-background via-background to-primary/5">
+        <Section id="profil" title="Profil Sekolah">
+          {profil.deskripsi && profil.deskripsi !== 'Belum ada deskripsi sekolah yang tersedia.' ? (
+            <p className="text-lg text-text/80 text-center">{profil.deskripsi}</p>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-gray-500">Belum ada deskripsi sekolah yang tersedia.</p>
+            </div>
+          )}
+        </Section>
+        <Section id="program" title="Program Unggulan">
+          {programs.length > 0 ? (
+            <div className="grid md:grid-cols-2 gap-6">
+              {programs.map((program) => (
+                <div key={program.id} className="p-6 rounded-xl bg-background shadow transition hover:scale-[1.02]">
+                  <h3 className="font-bold text-lg text-primary mb-2 text-center">{program.nama}</h3>
+                  <p className="text-text/70 text-sm leading-relaxed text-center">{program.deskripsi}</p>
+                  {program.durasi && (
+                    <div className="mt-3 text-xs text-text/50 text-center">
+                      Durasi: {program.durasi}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-gray-500">Belum ada program unggulan yang tersedia.</p>
+            </div>
+          )}
+        </Section>
+        <Section id="galeri" title="Galeri">
+          <GaleriSection />
+        </Section>
+        <Section id="berita" title="Berita & Artikel">
+          <BeritaSection initialBerita={serverData.berita} />
+        </Section>
+        <Section id="kontak" title="Kontak">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 max-w-6xl mx-auto">
               {/* Informasi Kontak */}
               <div className="space-y-4 sm:space-y-6 order-2 lg:order-1">
@@ -269,27 +261,23 @@ export default async function Home() {
               </div>
             </div>
           </Section>
-        </SectionWrapper>
-        <SectionWrapper>
-          <Section id="lokasi" title="Lokasi Sekolah">
-            {kontak.lat && kontak.lng ? (
-              <div className="flex flex-col items-center">
-                <PetaSekolah
-                  lat={parseFloat(kontak.lat)}
-                  lng={parseFloat(kontak.lng)}
-                  alamat={kontak.alamat}
-                />
-                <div className="mt-4 text-center text-text/70 text-sm">{kontak.alamat}</div>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-gray-500">Informasi lokasi sekolah belum tersedia.</p>
-              </div>
-            )}
-          </Section>
-        </SectionWrapper>
-        </div>
-      </main>
-    </PageWrapper>
+        <Section id="lokasi" title="Lokasi Sekolah">
+          {kontak.lat && kontak.lng ? (
+            <div className="flex flex-col items-center">
+              <PetaSekolah
+                lat={parseFloat(kontak.lat)}
+                lng={parseFloat(kontak.lng)}
+                alamat={kontak.alamat}
+              />
+              <div className="mt-4 text-center text-text/70 text-sm">{kontak.alamat}</div>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-gray-500">Informasi lokasi sekolah belum tersedia.</p>
+            </div>
+          )}
+        </Section>
+      </div>
+    </div>
   )
-} 
+}

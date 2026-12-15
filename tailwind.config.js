@@ -16,7 +16,6 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
       },
       keyframes: {
         'page-enter': {

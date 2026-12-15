@@ -1,6 +1,14 @@
+import { redirect } from 'next/navigation'
 import AdminDashboardClient from './AdminDashboardClient'
+import { verifyAdminSession } from '../utils/auth'
 
-export default function AdminDashboardPage() {
-  // Temporary bypass for development - remove in production
+export const dynamic = 'force-dynamic'
+
+export default async function AdminDashboardPage() {
+  const session = await verifyAdminSession()
+  if (!session) {
+    redirect('/admin/masuk')
+  }
+
   return <AdminDashboardClient />
-} 
+}

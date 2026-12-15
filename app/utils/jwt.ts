@@ -1,10 +1,14 @@
 import jwt from 'jsonwebtoken'
-import { env } from './env'
+import { getServerEnv } from './env'
+import { logError } from './logger'
+
+export type TokenType = 'access' | 'refresh'
 
 export interface JWTPayload {
   userId: string
   username: string
   role: string
+  type: TokenType
   iat?: number
   exp?: number
 }
@@ -14,64 +18,57 @@ export interface TokenPair {
   refreshToken: string
 }
 
-// Generate access token (short-lived)
-export function generateAccessToken(payload: Omit<JWTPayload, 'iat' | 'exp'>): string {
-  return jwt.sign(payload, env.JWT_SECRET, {
-    expiresIn: '15m', // Short-lived for security
-    issuer: 'sekolah-modern',
-    audience: 'sekolah-modern-users'
+type TokenSubject = Omit<JWTPayload, 'type' | 'iat' | 'exp'>
+
+const JWT_ISSUER = 'sekolah-modern'
+const JWT_AUDIENCE = 'sekolah-modern-users'
+
+export function generateAccessToken(payload: TokenSubject): string {
+  const { JWT_SECRET } = getServerEnv()
+  return jwt.sign({ ...payload, type: 'access' as const }, JWT_SECRET, {
+    expiresIn: '15m',
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
   })
 }
 
-// Generate refresh token (long-lived)
-export function generateRefreshToken(payload: Omit<JWTPayload, 'iat' | 'exp'>): string {
-  return jwt.sign(payload, env.JWT_SECRET, {
-    expiresIn: '7d', // Use string literal instead of env variable
-    issuer: 'sekolah-modern',
-    audience: 'sekolah-modern-users'
+export function generateRefreshToken(payload: TokenSubject): string {
+  const { JWT_SECRET } = getServerEnv()
+  return jwt.sign({ ...payload, type: 'refresh' as const }, JWT_SECRET, {
+    expiresIn: '7d',
+    issuer: JWT_ISSUER,
+    audience: JWT_AUDIENCE,
   })
 }
 
-// Generate token pair
-export function generateTokenPair(payload: Omit<JWTPayload, 'iat' | 'exp'>): TokenPair {
+export function generateTokenPair(payload: TokenSubject): TokenPair {
   return {
     accessToken: generateAccessToken(payload),
-    refreshToken: generateRefreshToken(payload)
+    refreshToken: generateRefreshToken(payload),
   }
 }
 
-// Verify token
-export function verifyToken(token: string): JWTPayload | null {
+export function verifyToken(token: string, expectedType?: TokenType): JWTPayload | null {
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET, {
-      issuer: 'sekolah-modern',
-      audience: 'sekolah-modern-users'
+    const { JWT_SECRET } = getServerEnv()
+    const decoded = jwt.verify(token, JWT_SECRET, {
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
     }) as JWTPayload
-    
+
+    if (expectedType && decoded.type !== expectedType) {
+      return null
+    }
     return decoded
   } catch (error) {
-    console.error('Token verification failed:', error)
+    logError('Token verification failed', error instanceof Error ? error.message : String(error), 'JWT')
     return null
   }
 }
 
-// Extract token from Authorization header
 export function extractTokenFromHeader(authHeader: string | undefined): string | null {
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return null
   }
-  
-  return authHeader.substring(7) // Remove 'Bearer ' prefix
-}
-
-// Check if token is expired
-export function isTokenExpired(token: string): boolean {
-  try {
-    const decoded = jwt.decode(token) as JWTPayload
-    if (!decoded || !decoded.exp) return true
-    
-    return Date.now() >= decoded.exp * 1000
-  } catch {
-    return true
-  }
+  return authHeader.slice(7).trim() || null
 }

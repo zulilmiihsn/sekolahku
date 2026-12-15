@@ -2,15 +2,28 @@
   "extends": ["next", "next/core-web-vitals"],
   "plugins": ["unicorn"],
   "rules": {
+    "prefer-const": "error",
+    "no-var": "error",
+    "eqeqeq": ["error", "always"],
+    "no-debugger": "error",
     "unicorn/filename-case": [
       "error",
       {
         "cases": {
-          "kebabCase": true,
+          "camelCase": true,
           "pascalCase": true,
-          "camelCase": true
+          "kebabCase": true
         }
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["app/api/**/*.ts", "app/utils/**/*.ts"],
+      "excludedFiles": ["app/utils/logger.ts"],
+      "rules": {
+        "no-console": "error"
+      }
+    }
+  ]
 }

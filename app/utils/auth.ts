@@ -1,75 +1,78 @@
+import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken, extractTokenFromHeader, JWTPayload } from './jwt'
-import { supabase } from './supabaseClient'
+import { supabaseAdmin } from './supabaseAdmin'
+import { logError } from './logger'
 
-export interface AuthenticatedRequest extends NextRequest {
-  user?: JWTPayload
+async function verifyActiveUser(token: string): Promise<JWTPayload | null> {
+  const payload = verifyToken(token, 'access')
+  if (!payload) return null
+
+  const { data: user, error } = await supabaseAdmin
+    .from('User')
+    .select('id, username, role, is_active')
+    .eq('id', payload.userId)
+    .single()
+
+  if (error || !user || !user.is_active) {
+    return null
+  }
+
+  return payload
 }
 
-// Middleware untuk memverifikasi JWT token
+/** Authenticates an incoming API request via httpOnly cookie or Bearer header. */
 export async function authenticateToken(request: NextRequest): Promise<JWTPayload | null> {
   try {
-    const authHeader = request.headers.get('authorization')
-    const token = extractTokenFromHeader(authHeader || undefined)
-    
-    if (!token) {
-      return null
-    }
-    
-    const payload = verifyToken(token)
-    if (!payload) {
-      return null
-    }
-    
-    // Optional: Verify user still exists in database
-    const { data: user, error } = await supabase
-      .from('User')
-      .select('id, username, role, is_active')
-      .eq('id', payload.userId)
-      .single()
-    
-    if (error || !user || !user.is_active) {
-      return null
-    }
-    
-    return payload
+    const cookieToken = request.cookies.get('access_token')?.value
+    const headerToken = extractTokenFromHeader(request.headers.get('authorization') || undefined)
+    const token = cookieToken || headerToken
+
+    if (!token) return null
+    return await verifyActiveUser(token)
   } catch (error) {
-    console.error('Authentication error:', error)
+    logError('Authentication error', error instanceof Error ? error.message : String(error), 'AUTH')
     return null
   }
 }
 
-// Middleware untuk protect admin routes
 export async function requireAdmin(request: NextRequest): Promise<JWTPayload | null> {
   const user = await authenticateToken(request)
-  
-  if (!user || user.role !== 'admin') {
-    return null
-  }
-  
+  if (!user || user.role !== 'admin') return null
   return user
 }
 
-// Helper untuk create unauthorized response
-export function createUnauthorizedResponse(message: string = 'Unauthorized') {
-  return NextResponse.json(
-    { error: message },
-    { status: 401 }
-  )
+/** Guards an admin API route; returns a 401/403 response if unauthorized. */
+export async function guardAdmin(
+  request: NextRequest
+): Promise<{ user: JWTPayload; response: null } | { user: null; response: NextResponse }> {
+  const user = await authenticateToken(request)
+  if (!user) {
+    return {
+      user: null,
+      response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+    }
+  }
+  if (user.role !== 'admin') {
+    return {
+      user: null,
+      response: NextResponse.json({ error: 'Forbidden' }, { status: 403 }),
+    }
+  }
+  return { user, response: null }
 }
 
-// Helper untuk create forbidden response
-export function createForbiddenResponse(message: string = 'Forbidden') {
-  return NextResponse.json(
-    { error: message },
-    { status: 403 }
-  )
-}
-
-// Helper untuk create error response
-export function createErrorResponse(message: string, status: number = 500) {
-  return NextResponse.json(
-    { error: message },
-    { status }
-  )
+/** Server Component helper to verify the admin session cookie. */
+export async function verifyAdminSession(): Promise<JWTPayload | null> {
+  try {
+    const cookieStore = cookies()
+    const accessToken = cookieStore.get('access_token')?.value
+    if (accessToken) {
+      const user = await verifyActiveUser(accessToken)
+      if (user?.role === 'admin') return user
+    }
+    return null
+  } catch {
+    return null
+  }
 }

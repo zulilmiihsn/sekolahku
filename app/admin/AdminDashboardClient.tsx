@@ -1,37 +1,20 @@
 "use client"
 
-import Link from "next/link"
-import { Newspaper, Home, User, BookOpen, Users, Award, Building2, Settings, LogOut, MapPin, Trash2, UploadCloud, Menu, X } from "lucide-react"
-import { useEffect, useState, useCallback, useRef } from "react"
-import { clientFetchSiteName } from "../utils/api"
-import dynamic from "next/dynamic"
-import "leaflet/dist/leaflet.css"
-import { createPortal } from "react-dom"
-import Image from 'next/image'
-import { supabase } from "../utils/supabaseClient"
-const Cropper = dynamic(() => import('react-easy-crop'), { ssr: false })
-import { DragDropContext, Droppable, Draggable } from './components/DndClient'
-import Showdown from "showdown"
-const AdminBerita = dynamic(() => import("./components/adminBerita"), { ssr: false })
-const AdminFasilitas = dynamic(() => import("./components/AdminFasilitas"), { ssr: false })
-const AdminPrestasi = dynamic(() => import("./components/AdminPrestasi"), { ssr: false })
-const AdminGaleri = dynamic(() => import("./components/adminGaleri"), { ssr: false })
-const AdminEkstrakurikuler = dynamic(() => import("./components/adminEkstrakurikuler"), { ssr: false })
-const AdminProfil = dynamic(() => import("./components/AdminProfil"), { ssr: false })
-const AdminProgram = dynamic(() => import("./components/adminProgram"), { ssr: false })
-const AdminTentang = dynamic(() => import("./components/adminTentang"), { ssr: false })
-const AdminGuru = dynamic(() => import("./components/adminGuru"), { ssr: false })
-const AdminKategoriGuru = dynamic(() => import("./components/adminKategoriGuru"), { ssr: false })
-const AdminKontak = dynamic(() => import("./components/adminKontak"), { ssr: false })
-
-interface Berita {
-  id: number
-  judul: string
-  deskripsi: string
-  gambar?: string
-  tanggal: string
-  konten: string
-}
+import { Newspaper, Home, User, BookOpen, Users, Award, Building2, Settings, LogOut, MapPin, UploadCloud, Menu, X } from 'lucide-react'
+import { useEffect, useState, useRef } from 'react'
+import { clientFetchSiteName } from '../utils/api'
+import dynamic from 'next/dynamic'
+const AdminBerita = dynamic(() => import('./components/adminBerita'), { ssr: false })
+const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), { ssr: false })
+const AdminPrestasi = dynamic(() => import('./components/AdminPrestasi'), { ssr: false })
+const AdminGaleri = dynamic(() => import('./components/adminGaleri'), { ssr: false })
+const AdminEkstrakurikuler = dynamic(() => import('./components/adminEkstrakurikuler'), { ssr: false })
+const AdminProfil = dynamic(() => import('./components/AdminProfil'), { ssr: false })
+const AdminProgram = dynamic(() => import('./components/adminProgram'), { ssr: false })
+const AdminTentang = dynamic(() => import('./components/adminTentang'), { ssr: false })
+const AdminGuru = dynamic(() => import('./components/adminGuru'), { ssr: false })
+const AdminKategoriGuru = dynamic(() => import('./components/adminKategoriGuru'), { ssr: false })
+const AdminKontak = dynamic(() => import('./components/adminKontak'), { ssr: false })
 
 const menu = [
   { key: "dashboard", label: "Dashboard", icon: <Home className="w-5 h-5" /> },
@@ -48,88 +31,46 @@ const menu = [
   { key: "ekstrakurikuler", label: "Ekstrakurikuler", icon: <BookOpen className="w-5 h-5" /> },
 ]
 
-const ReactMarkdown = dynamic(() => import("react-markdown"), { ssr: false })
-
 export default function AdminDashboardClient() {
-  const [siteName, setSiteName] = useState("")
-  const [input, setInput] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [notif, setNotif] = useState("")
-  const [activeTab, setActiveTab] = useState("dashboard")
+  const [siteName, setSiteName] = useState('')
+  const [activeTab, setActiveTab] = useState('dashboard')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [touchStart, setTouchStart] = useState(0)
-  const [touchEnd, setTouchEnd] = useState(0)
+  const touchStartRef = useRef(0)
+  const touchEndRef = useRef(0)
 
   useEffect(() => {
-    clientFetchSiteName().then(name => {
+    clientFetchSiteName().then((name) => {
       setSiteName(name)
-      setInput(name)
     })
   }, [])
 
-  const handleSave = async (e: any) => {
-    e.preventDefault()
-    setLoading(true)
-    setNotif("")
-    const res = await fetch("/api/pengaturan/nama-situs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ value: input })
-    })
-    if (res.ok) {
-      setSiteName(input)
-      setNotif("Nama sekolah berhasil diupdate!")
-    } else {
-      setNotif("Gagal update nama sekolah!")
-    }
-    setLoading(false)
-  }
-
   const handleLogout = async () => {
     try {
-      const res = await fetch('/api/logout', {
+      await fetch('/api/logout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       })
-      if (res.ok) {
-        // Clear localStorage
-        localStorage.removeItem('isAdmin')
-        // Use router for proper navigation
-        window.location.href = '/'
-      }
-    } catch (error) {
-      console.error('Logout error:', error)
-      // Clear localStorage anyway
-      localStorage.removeItem('isAdmin')
-      // Fallback: redirect to homepage anyway
-      window.location.href = '/'
+    } finally {
+      window.location.href = '/admin/masuk'
     }
   }
 
-  // Handle touch gestures for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientX)
+    touchStartRef.current = e.targetTouches[0].clientX
+    touchEndRef.current = 0
   }
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX)
+    touchEndRef.current = e.targetTouches[0].clientX
   }
 
   const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return
-    
-    const distance = touchStart - touchEnd
-    const isLeftSwipe = distance > 50
-    const isRightSwipe = distance < -50
-
-    if (isLeftSwipe && !isMobileMenuOpen) {
-      // Swipe left to open menu
-      setIsMobileMenuOpen(true)
-    }
-    if (isRightSwipe && isMobileMenuOpen) {
-      // Swipe right to close menu
-      setIsMobileMenuOpen(false)
-    }
+    if (!touchStartRef.current || !touchEndRef.current) return
+    const distance = touchStartRef.current - touchEndRef.current
+    if (distance > 50 && isMobileMenuOpen) setIsMobileMenuOpen(false)
+    if (distance < -50 && !isMobileMenuOpen && touchStartRef.current < 50) setIsMobileMenuOpen(true)
+    touchStartRef.current = 0
+    touchEndRef.current = 0
   }
 
   return (
@@ -269,7 +210,7 @@ export default function AdminDashboardClient() {
             )}
             {activeTab === "profil" && <AdminProfil />}
             {activeTab === "program" && <AdminProgram />}
-            {activeTab === "berita" && <AdminBerita siteName={siteName} onNotif={setNotif} />}
+            {activeTab === "berita" && <AdminBerita siteName={siteName} onNotif={() => {}} />}
             {activeTab === "tentang" && <AdminTentang />}
             {activeTab === "guru" && <AdminGuru />}
             {activeTab === "kategori_guru" && <AdminKategoriGuru />}

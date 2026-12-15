@@ -1,0 +1,52 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { ZodSchema } from 'zod'
+import { guardAdmin } from './auth'
+import { rateLimits } from './rateLimit'
+import { JWTPayload } from './jwt'
+
+export function parsePagination(searchParams: URLSearchParams, defaultLimit = 12, maxLimit = 50) {
+  const rawPage = Number.parseInt(searchParams.get('page') || '1', 10)
+  const rawLimit = Number.parseInt(searchParams.get('limit') || String(defaultLimit), 10)
+
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, maxLimit) : defaultLimit
+  const offset = (page - 1) * limit
+
+  return { page, limit, offset }
+}
+
+export async function guardAdminRequest(
+  req: NextRequest
+): Promise<{ user: JWTPayload; response: null } | { user: null; response: NextResponse }> {
+  const limited = rateLimits.admin(req)
+  if (limited) return { user: null, response: limited }
+  return guardAdmin(req)
+}
+
+export async function parseValidatedBody<T>(
+  req: NextRequest,
+  schema: ZodSchema<T>
+): Promise<{ data: T; response: null } | { data: null; response: NextResponse }> {
+  let raw: unknown
+  try {
+    raw = await req.json()
+  } catch {
+    return {
+      data: null,
+      response: NextResponse.json({ error: 'Format JSON tidak valid' }, { status: 400 }),
+    }
+  }
+
+  const parsed = schema.safeParse(raw)
+  if (!parsed.success) {
+    return {
+      data: null,
+      response: NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Data input tidak valid' },
+        { status: 400 }
+      ),
+    }
+  }
+
+  return { data: parsed.data, response: null }
+}

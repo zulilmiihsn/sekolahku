@@ -1,17 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { supabase } from '../../utils/supabaseClient'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
+import { logError } from '../../utils/logger'
 
 const TABLE = 'Ekstrakurikuler'
-const revalidate = 120
+export const revalidate = 120
+
+const createEkstraSchema = z.object({
+  nama: z.string().trim().min(2, 'Nama ekstrakurikuler wajib diisi').max(150),
+  deskripsi: z.string().trim().min(2, 'Deskripsi wajib diisi').max(1000),
+  foto: z.union([z.string(), z.array(z.string())]).optional().default([]),
+  kategori: z.string().trim().max(80).optional(),
+  jadwal: z.string().trim().max(120).optional(),
+  pembina: z.string().trim().max(120).optional(),
+})
+
+const updateEkstraSchema = createEkstraSchema.partial().extend({
+  id: z.union([z.number().int().positive(), z.string().min(1)]),
+})
+
+const deleteEkstraSchema = z.object({
+  id: z.union([z.number().int().positive(), z.string().min(1)]),
+})
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '20')
-    const category = searchParams.get('category')
-    const search = searchParams.get('search')
-    const offset = (page - 1) * limit
+    const { page, limit, offset } = parsePagination(searchParams, 20, 50)
+    const category = searchParams.get('category')?.trim()
+    const search = searchParams.get('search')?.trim()
 
     let query = supabase
       .from(TABLE)
@@ -20,58 +39,85 @@ export async function GET(req: NextRequest) {
       .order('id', { ascending: true })
       .range(offset, offset + limit - 1)
 
-    if (category) {
-      query = query.eq('kategori', category)
-    }
-
-    if (search) {
-      query = query.textSearch('nama', search, { type: 'websearch' })
-    }
+    if (category) query = query.eq('kategori', category)
+    if (search) query = query.textSearch('nama', search, { type: 'websearch' })
 
     const { data, error, count } = await query
-    
     if (error) {
-      // Hanya log error jika bukan error tabel tidak ditemukan
-      if (!error.message.includes('Could not find the table')) {
-        console.error('Ekstrakurikuler GET error:', error.message);
-      }
-      return NextResponse.json([], { headers: { 'Cache-Control': `public, s-maxage=${revalidate}, stale-while-revalidate=${revalidate}` } });
+      logError('Ekstrakurikuler GET error', error.message, 'API')
+      return NextResponse.json({ error: 'Gagal memuat ekstrakurikuler' }, { status: 500 })
     }
 
-    const cacheTime = search || category ? 60 : revalidate // Shorter cache for filtered results
-
-    return NextResponse.json({
-      data: data || [],
-      pagination: {
-        page,
-        limit,
-        total: count || 0,
-        totalPages: Math.ceil((count || 0) / limit)
-      }
-    }, { headers: { 'Cache-Control': `public, s-maxage=${cacheTime}, stale-while-revalidate=${cacheTime}` } })
-  } catch (err) {
-    console.error('Ekstrakurikuler GET exception:', err);
-    return NextResponse.json([], { headers: { 'Cache-Control': `public, s-maxage=${revalidate}, stale-while-revalidate=${revalidate}` } });
+    const ttl = search || category ? 60 : 120
+    return NextResponse.json(
+      {
+        data: data || [],
+        pagination: { page, limit, total: count || 0, totalPages: Math.ceil((count || 0) / limit) },
+      },
+      { headers: { 'Cache-Control': `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}` } }
+    )
+  } catch (error) {
+    logError('Ekstrakurikuler GET exception', error instanceof Error ? error.message : String(error), 'API')
+    return NextResponse.json({ error: 'Gagal memuat ekstrakurikuler' }, { status: 500 })
   }
 }
 
 export async function POST(req: NextRequest) {
-  const { nama, deskripsi, foto } = await req.json()
-  const { data, error } = await supabase.from(TABLE).insert([{ nama, deskripsi, foto }]).select()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data?.[0])
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, createEkstraSchema)
+  if (response) return response
+
+  const { data, error } = await supabaseAdmin
+    .from(TABLE)
+    .insert([body])
+    .select('id, nama, deskripsi, foto, kategori, jadwal, pembina')
+
+  if (error) {
+    logError('Ekstrakurikuler POST error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal menambahkan ekstrakurikuler' }, { status: 500 })
+  }
+  return NextResponse.json(data?.[0] || {}, { status: 201 })
 }
 
 export async function PUT(req: NextRequest) {
-  const { id, nama, deskripsi, foto } = await req.json()
-  const { data, error } = await supabase.from(TABLE).update({ nama, deskripsi, foto }).eq('id', id).select()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data?.[0])
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, updateEkstraSchema)
+  if (response) return response
+
+  const { id, ...fields } = body
+  const { data, error } = await supabaseAdmin
+    .from(TABLE)
+    .update(fields)
+    .eq('id', id)
+    .select('id, nama, deskripsi, foto, kategori, jadwal, pembina')
+
+  if (error) {
+    logError('Ekstrakurikuler PUT error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal memperbarui ekstrakurikuler' }, { status: 500 })
+  }
+  return NextResponse.json(data?.[0] || {})
 }
 
 export async function DELETE(req: NextRequest) {
-  const { id } = await req.json()
-  const { error } = await supabase.from(TABLE).delete().eq('id', id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const idFromQuery = new URL(req.url).searchParams.get('id')
+  let id: string | number | null = idFromQuery
+  if (!id) {
+    const { data, response } = await parseValidatedBody(req, deleteEkstraSchema)
+    if (response) return response
+    id = data.id
+  }
+
+  const { error } = await supabaseAdmin.from(TABLE).delete().eq('id', id)
+  if (error) {
+    logError('Ekstrakurikuler DELETE error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal menghapus ekstrakurikuler' }, { status: 500 })
+  }
   return NextResponse.json({ success: true })
-} 
+}

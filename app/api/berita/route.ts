@@ -1,19 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { supabase } from '../../utils/supabaseClient'
-import { getCacheHeaders, getCacheTime } from '../../utils/cache'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import { getCacheHeaders } from '../../utils/cache'
+import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
 
-// GET: Ambil berita dengan pagination dan filtering
-export const revalidate = getCacheTime('berita')
+export const revalidate = 300
+
+const createBeritaSchema = z.object({
+  judul: z.string().trim().min(2, 'Judul wajib diisi').max(200),
+  deskripsi: z.string().trim().min(2, 'Deskripsi wajib diisi').max(500),
+  konten: z.string().trim().min(2, 'Konten wajib diisi'),
+  gambar: z.string().trim().optional().default(''),
+  tanggal: z.string().trim().optional(),
+})
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '10')
-    const search = searchParams.get('search')
+    const { page, limit, offset } = parsePagination(searchParams, 10, 50)
+    const search = searchParams.get('search')?.trim()
     const featured = searchParams.get('featured')
-    const offset = (page - 1) * limit
 
     let query = supabase
       .from('Berita')
@@ -25,47 +33,59 @@ export async function GET(req: NextRequest) {
     if (featured === 'true') {
       query = query.eq('featured', true)
     }
-
     if (search) {
       query = query.textSearch('judul', search, { type: 'websearch' })
     }
 
     const { data, error, count } = await query
-
     if (error) {
-      // Hanya log error jika bukan error tabel tidak ditemukan
-      if (!error.message.includes('Could not find the table')) {
-        logError('Berita GET error', error.message, 'API')
-      }
-      return NextResponse.json([], { headers: { 'Cache-Control': getCacheHeaders('berita') } })
+      logError('Berita GET error', error.message, 'API')
+      return NextResponse.json({ error: 'Gagal memuat berita' }, { status: 500 })
     }
 
-    const revalidate = search || featured ? 60 : 300 // Shorter cache for filtered results
-
-    return NextResponse.json({
-      data: data || [],
-      pagination: {
-        page,
-        limit,
-        total: count || 0,
-        totalPages: Math.ceil((count || 0) / limit)
-      }
-    }, { headers: { 'Cache-Control': `public, s-maxage=${revalidate}, stale-while-revalidate=${revalidate}` } })
-  } catch (e: unknown) {
-    const error = e instanceof Error ? e : new Error('Unknown error')
-    logError('Berita GET exception', error.message, 'API')
-    return NextResponse.json([], { headers: { 'Cache-Control': getCacheHeaders('berita') } })
+    const ttl = search || featured ? 60 : 300
+    return NextResponse.json(
+      {
+        data: data || [],
+        pagination: {
+          page,
+          limit,
+          total: count || 0,
+          totalPages: Math.ceil((count || 0) / limit),
+        },
+      },
+      { headers: { 'Cache-Control': `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}` } }
+    )
+  } catch (error) {
+    logError('Berita GET exception', error instanceof Error ? error.message : String(error), 'API')
+    return NextResponse.json({ error: 'Gagal memuat berita' }, { status: 500 })
   }
 }
 
-// POST: Tambah berita baru
 export async function POST(req: NextRequest) {
-  const body = await req.json()
-  const { judul, deskripsi, gambar, tanggal, konten } = body
-  const { data, error } = await supabase
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, createBeritaSchema)
+  if (response) return response
+
+  const { data, error } = await supabaseAdmin
     .from('Berita')
-    .insert([{ judul, deskripsi, gambar, tanggal: tanggal || new Date().toISOString(), konten }])
-    .select()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json(data?.[0] || {})
-} 
+    .insert([
+      {
+        judul: body.judul,
+        deskripsi: body.deskripsi,
+        gambar: body.gambar,
+        tanggal: body.tanggal || new Date().toISOString(),
+        konten: body.konten,
+      },
+    ])
+    .select('id, judul, deskripsi, gambar, tanggal, konten')
+
+  if (error) {
+    logError('Berita POST error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal menambahkan berita' }, { status: 500 })
+  }
+
+  return NextResponse.json(data?.[0] || {}, { status: 201, headers: getCacheHeaders('berita') })
+}

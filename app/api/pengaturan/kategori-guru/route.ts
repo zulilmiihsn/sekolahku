@@ -1,97 +1,59 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabase } from '../../../utils/supabaseClient'
+import { z } from 'zod'
+import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
+import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { getCacheHeaders } from '../../../utils/cache'
+import { logError } from '../../../utils/logger'
 
 const DEFAULT_KATEGORI = [
-  {
-    id: 1,
-    key: 'guru',
-    label: 'Guru',
-    deskripsi: 'Tenaga pendidik yang mengajar mata pelajaran',
-    warna: '#3B82F6'
-  },
-  {
-    id: 2,
-    key: 'staff',
-    label: 'Staff',
-    deskripsi: 'Tenaga kependidikan yang mendukung operasional sekolah',
-    warna: '#10B981'
-  },
-  {
-    id: 3,
-    key: 'kepala_sekolah',
-    label: 'Kepala Sekolah',
-    deskripsi: 'Pimpinan tertinggi di sekolah',
-    warna: '#F59E0B'
-  },
-  {
-    id: 4,
-    key: 'wakil_kepala',
-    label: 'Wakil Kepala Sekolah',
-    deskripsi: 'Wakil pimpinan sekolah',
-    warna: '#8B5CF6'
-  }
+  { id: 1, key: 'guru', label: 'Guru', deskripsi: 'Tenaga pendidik yang mengajar mata pelajaran', warna: '#3B82F6' },
+  { id: 2, key: 'staff', label: 'Staff', deskripsi: 'Tenaga kependidikan yang mendukung operasional sekolah', warna: '#10B981' },
+  { id: 3, key: 'kepala_sekolah', label: 'Kepala Sekolah', deskripsi: 'Pimpinan tertinggi di sekolah', warna: '#F59E0B' },
+  { id: 4, key: 'wakil_kepala', label: 'Wakil Kepala Sekolah', deskripsi: 'Wakil pimpinan sekolah', warna: '#8B5CF6' },
 ]
+
+const kategoriItemSchema = z.object({
+  id: z.number().int().positive(),
+  key: z.string().trim().min(1).max(60),
+  label: z.string().trim().min(1).max(100),
+  deskripsi: z.string().trim().max(300).optional().default(''),
+  warna: z.string().trim().max(30).optional().default('#3B82F6'),
+})
+
+const kategoriBodySchema = z.union([
+  z.array(kategoriItemSchema),
+  z.object({ kategori: z.array(kategoriItemSchema) }),
+])
 
 export async function GET() {
   try {
-    const { data, error } = await supabase
-      .from('Setting')
-      .select('value')
-      .eq('key', 'kategori_guru')
-      .maybeSingle()
-
-    if (!error && data?.value) {
-      const parsed = JSON.parse(data.value)
+    const raw = await getSettingValue('kategori_guru')
+    if (raw) {
+      const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return NextResponse.json(parsed)
+        return NextResponse.json(parsed, { headers: getCacheHeaders('settings') })
       }
     }
-
-    return NextResponse.json(DEFAULT_KATEGORI)
+    return NextResponse.json(DEFAULT_KATEGORI, { headers: getCacheHeaders('settings') })
   } catch (error) {
-    console.error('Error fetching kategori guru:', error)
+    logError('KategoriGuru GET error', error instanceof Error ? error.message : String(error), 'API')
     return NextResponse.json(DEFAULT_KATEGORI)
   }
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json()
-    const kategori = Array.isArray(body) ? body : body.kategori
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
 
-    if (!Array.isArray(kategori)) {
-      return NextResponse.json({ error: 'Format kategori harus berupa array' }, { status: 400 })
-    }
+  const { data, response } = await parseValidatedBody(req, kategoriBodySchema)
+  if (response) return response
 
-    const value = JSON.stringify(kategori)
-    const { data: existing } = await supabase
-      .from('Setting')
-      .select('id')
-      .eq('key', 'kategori_guru')
-      .maybeSingle()
-
-    if (existing) {
-      const { error } = await supabase
-        .from('Setting')
-        .update({ value, updated_at: new Date().toISOString() })
-        .eq('key', 'kategori_guru')
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 })
-      }
-    } else {
-      const { error } = await supabase
-        .from('Setting')
-        .insert([{ key: 'kategori_guru', value }])
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 })
-      }
-    }
-
-    return NextResponse.json({ success: true, data: kategori })
-  } catch (error) {
-    console.error('Error saving kategori guru:', error)
+  const kategori = Array.isArray(data) ? data : data.kategori
+  const { error } = await upsertSettings([{ key: 'kategori_guru', value: JSON.stringify(kategori) }])
+  if (error) {
+    logError('KategoriGuru POST error', error, 'API')
     return NextResponse.json({ error: 'Gagal menyimpan kategori guru' }, { status: 500 })
   }
+
+  return NextResponse.json({ success: true, data: kategori })
 }

@@ -2,6 +2,7 @@ import { Camera, Calendar } from 'lucide-react'
 import Image from 'next/image'
 import AnimasiHalaman from '../../components/animasiHalaman'
 import AnimasiSection from '../../components/animasiSection'
+import { queryGaleri } from '../utils/queries'
 
 export const revalidate = 300
 
@@ -15,15 +16,15 @@ interface GaleriItem {
 }
 
 async function getGaleri(): Promise<GaleriItem[]> {
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/galeri`, { 
-      next: { revalidate } 
-    })
-    if (!res.ok) return []
-    return res.json()
-  } catch {
-    return []
-  }
+  const rows = await queryGaleri(50)
+  return rows.map((r) => ({
+    id: r.id,
+    judul: r.judul,
+    deskripsi: r.deskripsi || '',
+    foto: Array.isArray(r.foto) ? r.foto[0] || '' : r.foto || '',
+    tanggal: r.tanggal,
+    kategori: r.kategori,
+  }))
 }
 
 export default async function Galeri() {

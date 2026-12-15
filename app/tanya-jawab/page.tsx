@@ -1,46 +1,30 @@
-"use client"
-
-import { useEffect, useState } from 'react'
 import AnimasiHalaman from '../../components/animasiHalaman'
-import { LoadingSpinner } from '../../components/LoadingSpinner'
+import { queryFaq } from '../utils/queries'
 
-interface FaqItem {
-  id: number
-  q: string
-  a: string
-}
+export const revalidate = 300
 
-export default function FAQ() {
-  const [faq, setFaq] = useState<FaqItem[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    fetch('/api/faq')
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) setFaq(data)
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false))
-  }, [])
+export default async function FAQPage() {
+  const faq = await queryFaq()
 
   return (
     <AnimasiHalaman>
-      <main className="max-w-2xl mx-auto py-24 px-4 min-h-screen flex flex-col justify-center">
-        <h1 className="text-4xl font-extrabold text-primary mb-8 text-center">FAQ</h1>
-        {loading ? (
-          <LoadingSpinner message="Memuat FAQ..." />
+      <div className="max-w-2xl mx-auto py-16 sm:py-24 px-4 min-h-[100dvh] flex flex-col justify-center">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary mb-8 text-center">
+          Tanya Jawab (FAQ)
+        </h1>
+        {faq.length === 0 ? (
+          <p className="text-center text-gray-500">Belum ada pertanyaan yang tersedia.</p>
         ) : (
-          <div className="space-y-6">
-            {faq.map((item, i) => (
-              <div key={item.id ?? i} className="bg-background rounded-xl shadow p-5">
-                <div className="font-semibold text-primary mb-1">Q: {item.q}</div>
-                <div className="text-text/80">A: {item.a}</div>
+          <div className="space-y-4">
+            {faq.map((item: { id: number; q: string; a: string }, i: number) => (
+              <div key={item.id ?? i} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+                <h2 className="font-semibold text-primary mb-1.5">{item.q}</h2>
+                <p className="text-text/80 text-sm sm:text-base leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>
         )}
-      </main>
+      </div>
     </AnimasiHalaman>
   )
 }

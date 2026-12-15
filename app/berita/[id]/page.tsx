@@ -1,69 +1,71 @@
-'use client';
-import { useEffect, useState } from 'react'
-import AnimasiHalaman from '../../../components/animasiHalaman'
+import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import Head from 'next/head'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 import ReactMarkdown from 'react-markdown'
+import AnimasiHalaman from '../../../components/animasiHalaman'
+import { queryBeritaById } from '../../utils/queries'
 
-interface Berita {
-  id: number
-  judul: string
-  deskripsi: string
-  gambar?: string
-  tanggal: string
-  konten: string
+export const revalidate = 300
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const numericId = Number.parseInt(params.id, 10)
+  if (!Number.isFinite(numericId)) return { title: 'Berita Tidak Ditemukan' }
+
+  const berita = await queryBeritaById(numericId)
+  if (!berita) return { title: 'Berita Tidak Ditemukan' }
+
+  return {
+    title: berita.judul,
+    description: berita.deskripsi,
+  }
 }
 
-export default function DetailBerita({ params }: { params: { id: string } }) {
-  const [berita, setBerita] = useState<Berita | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState("")
-  const router = useRouter()
+export default async function DetailBerita({ params }: { params: { id: string } }) {
+  const numericId = Number.parseInt(params.id, 10)
+  if (!Number.isFinite(numericId)) notFound()
 
-  useEffect(() => {
-    fetch(`/api/berita/${params.id}`)
-      .then(res => {
-        if (!res.ok) throw new Error('Berita tidak ditemukan')
-        return res.json()
-      })
-      .then(data => {
-        setBerita(data)
-        setLoading(false)
-      })
-      .catch(() => {
-        setError('Berita tidak ditemukan')
-        setLoading(false)
-      })
-  }, [params.id])
+  const berita = await queryBeritaById(numericId)
+  if (!berita) notFound()
 
   return (
     <AnimasiHalaman>
-      {berita && (
-        <Head>
-          <title>{berita.judul} | Berita Sekolah</title>
-          <meta name="description" content={berita.deskripsi} />
-          {berita.gambar && <meta property="og:image" content={berita.gambar} />}
-        </Head>
-      )}
-      <main className="max-w-2xl mx-auto py-24 px-4 min-h-screen">
-        {loading ? <div>Loading...</div> : error ? (
-          <div className="text-center text-red-500 py-16">{error}</div>
-        ) : berita && (
-          <article>
-            <h1 className="text-3xl font-bold text-primary mb-2">{berita.judul}</h1>
-            <div className="text-sm text-text/70 mb-4">{new Date(berita.tanggal).toLocaleString()}</div>
-            {berita.gambar && (
-              <div className="mb-6">
-                <Image src={berita.gambar} alt={berita.judul} width={600} height={400} className="rounded-xl shadow max-h-80 object-cover w-full" />
-              </div>
-            )}
-            <div className="prose prose-blue max-w-none text-lg">
-              <ReactMarkdown>{berita.konten}</ReactMarkdown>
-            </div>
-          </article>
+      <article className="max-w-3xl mx-auto py-16 sm:py-24 px-4 min-h-[100dvh]">
+        <Link
+          href="/berita"
+          className="inline-flex items-center text-primary hover:text-accent font-medium mb-8 transition-colors"
+        >
+          &larr; Kembali ke Berita
+        </Link>
+
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary mb-3 leading-tight">
+          {berita.judul}
+        </h1>
+        <p className="text-sm text-gray-500 mb-6">
+          {new Date(berita.tanggal).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        </p>
+
+        {berita.gambar && (
+          <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-lg mb-8">
+            <Image
+              src={berita.gambar}
+              alt={berita.judul}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
+          </div>
         )}
-      </main>
+
+        <div className="prose prose-slate max-w-none leading-relaxed">
+          <ReactMarkdown>{berita.konten || berita.deskripsi || ''}</ReactMarkdown>
+        </div>
+      </article>
     </AnimasiHalaman>
   )
-} 
+}

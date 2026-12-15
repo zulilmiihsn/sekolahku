@@ -1,75 +1,69 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyToken, generateAccessToken } from '../../utils/jwt'
-import { supabase } from '../../utils/supabaseClient'
+import { verifyToken, generateTokenPair } from '../../utils/jwt'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import { rateLimits } from '../../utils/rateLimit'
+import { logError } from '../../utils/logger'
+
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+  path: '/',
+}
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimits.refresh(req)
+  if (limited) return limited
+
   try {
-    // Get refresh token from cookies
     const refreshToken = req.cookies.get('refresh_token')?.value
-    
     if (!refreshToken) {
-      return NextResponse.json(
-        { error: 'Refresh token not found' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Refresh token tidak ditemukan' }, { status: 401 })
     }
-    
-    // Verify refresh token
-    const payload = verifyToken(refreshToken)
+
+    const payload = verifyToken(refreshToken, 'refresh')
     if (!payload) {
-      return NextResponse.json(
-        { error: 'Invalid refresh token' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Refresh token tidak valid' }, { status: 401 })
     }
-    
-    // Verify user still exists and is active
-    const { data: user, error } = await supabase
+
+    const { data: user, error } = await supabaseAdmin
       .from('User')
       .select('id, username, role, is_active')
       .eq('id', payload.userId)
       .single()
-    
+
     if (error || !user || !user.is_active) {
-      return NextResponse.json(
-        { error: 'User not found or inactive' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Pengguna tidak ditemukan atau nonaktif' }, { status: 401 })
     }
-    
-    // Generate new access token
-    const newAccessToken = generateAccessToken({
+
+    const tokens = generateTokenPair({
       userId: user.id,
       username: user.username,
-      role: user.role
+      role: user.role,
     })
-    
-    // Create response
-    const response = NextResponse.json({ 
+
+    const response = NextResponse.json({
       success: true,
       user: {
         id: user.id,
         username: user.username,
-        role: user.role
-      }
+        role: user.role,
+      },
     })
-    
-    // Set new access token cookie
-    response.cookies.set('access_token', newAccessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: '/',
-      maxAge: 15 * 60 // 15 minutes
+
+    response.cookies.set('access_token', tokens.accessToken, {
+      ...COOKIE_OPTIONS,
+      maxAge: 15 * 60,
     })
-    
+
+    response.cookies.set('refresh_token', tokens.refreshToken, {
+      ...COOKIE_OPTIONS,
+      maxAge: 7 * 24 * 60 * 60,
+    })
+
     return response
-    
   } catch (error) {
-    console.error('Token refresh error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    logError('Token refresh error', error instanceof Error ? error.message : String(error), 'AUTH')
+    return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
   }
 }

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Newspaper, Calendar, ArrowRight } from 'lucide-react'
 import AnimasiHalaman from '../../components/animasiHalaman'
 import AnimasiSection from '../../components/animasiSection'
+import { queryBeritaList } from '../utils/queries'
 
 export const revalidate = 120
 
@@ -12,25 +13,10 @@ interface BeritaItem {
   deskripsi: string
   gambar?: string
   tanggal: string
-  konten: string
-}
-
-async function getBerita() {
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/berita`, {
-      next: { revalidate: 120 }
-    })
-    if (res.ok) {
-      return await res.json()
-    }
-  } catch (error) {
-    console.error('Error fetching berita:', error)
-  }
-  return []
 }
 
 export default async function Berita() {
-  const berita = await getBerita()
+  const berita = (await queryBeritaList(50)) as BeritaItem[]
 
   return (
     <AnimasiHalaman>

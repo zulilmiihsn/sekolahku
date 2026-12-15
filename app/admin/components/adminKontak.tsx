@@ -168,10 +168,10 @@ export default function AdminKontak() {
   ]
 
   const mediaSosialOptions = [
-    { key: 'facebook', label: 'Facebook', icon: '📘' },
-    { key: 'instagram', label: 'Instagram', icon: '📷' },
-    { key: 'twitter', label: 'Twitter', icon: '🐦' },
-    { key: 'youtube', label: 'YouTube', icon: '📺' }
+    { key: 'facebook', label: 'Facebook', icon: 'FB' },
+    { key: 'instagram', label: 'Instagram', icon: 'IG' },
+    { key: 'twitter', label: 'X / Twitter', icon: 'X' },
+    { key: 'youtube', label: 'YouTube', icon: 'YT' }
   ]
 
   if (loading) {

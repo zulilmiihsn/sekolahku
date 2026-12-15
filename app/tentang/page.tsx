@@ -1,20 +1,12 @@
 import { BookOpen, Target, Users, Heart } from 'lucide-react'
 import AnimasiHalaman from '../../components/animasiHalaman'
 import AnimasiSection from '../../components/animasiSection'
+import { queryTentang } from '../utils/queries'
 
-async function getTentang() {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-    const res = await fetch(`${baseUrl}/api/profil-sekolah`, { cache: 'no-store' })
-    const data = await res.json()
-    return data.find((item: any) => item.section === 'tentang')
-  } catch {
-    return null
-  }
-}
+export const revalidate = 300
 
 export default async function Tentang() {
-  const tentang = await getTentang()
+  const tentang = await queryTentang()
 
   return (
     <AnimasiHalaman>

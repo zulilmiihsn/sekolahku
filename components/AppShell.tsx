@@ -1,10 +1,17 @@
-"use client"
+'use client'
 
 import { usePathname } from 'next/navigation'
 import Navbar from './navbar'
-import Footer from './footer'
+import Footer from './Footer'
+import type { KontakInfo } from '../app/utils/queries'
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+interface AppShellProps {
+  children: React.ReactNode
+  siteName: string
+  kontak: KontakInfo
+}
+
+export default function AppShell({ children, siteName, kontak }: AppShellProps) {
   const pathname = usePathname()
   const isAdmin = pathname?.startsWith('/admin')
 
@@ -13,14 +20,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
-      <Navbar />
-      <main id="main-content" className="flex-1 min-h-screen" role="main">
-        <div className="min-h-screen">
-          {children}
-        </div>
-        <Footer />
+    <div className="min-h-[100dvh] flex flex-col">
+      <a href="#main-content" className="skip-link">
+        Lewati ke konten utama
+      </a>
+      <Navbar initialSiteName={siteName} />
+      <main id="main-content" className="flex-1">
+        {children}
       </main>
-    </>
+      <Footer initialSiteName={siteName} initialKontak={kontak} />
+    </div>
   )
 }

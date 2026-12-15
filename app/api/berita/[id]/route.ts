@@ -1,46 +1,81 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { supabase } from '../../../utils/supabaseClient'
+import { supabaseAdmin } from '../../../utils/supabaseAdmin'
+import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { getCacheHeaders } from '../../../utils/cache'
+import { logError } from '../../../utils/logger'
 
-// GET: Detail berita by ID
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  const { id } = params
-  
+const updateBeritaSchema = z.object({
+  judul: z.string().trim().min(2).max(200).optional(),
+  deskripsi: z.string().trim().min(2).max(500).optional(),
+  konten: z.string().trim().min(2).optional(),
+  gambar: z.string().trim().optional(),
+})
+
+export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+  const numericId = Number.parseInt(params.id, 10)
+  if (!Number.isFinite(numericId) || numericId <= 0) {
+    return NextResponse.json({ error: 'ID berita tidak valid' }, { status: 400 })
+  }
+
   try {
-    // Get berita detail
     const { data, error } = await supabase
       .from('Berita')
       .select('id, judul, deskripsi, konten, gambar, tanggal, slug, views')
-      .eq('id', id)
+      .eq('id', numericId)
       .eq('status', 'published')
       .single()
-    
-    if (error) return NextResponse.json({ error: error.message }, { status: 404 })
-    
-    // Increment view count (async, don't wait for it)
+
+    if (error) {
+      const status = error.code === 'PGRST116' ? 404 : 500
+      return NextResponse.json(
+        { error: status === 404 ? 'Berita tidak ditemukan' : 'Gagal memuat berita' },
+        { status }
+      )
+    }
+
     void Promise.resolve(
-      supabase.rpc('increment_view_count', { table_name: 'Berita', record_id: parseInt(id) })
-    ).catch(console.error)
-    
-    return NextResponse.json(data)
+      supabaseAdmin.rpc('increment_view_count', { table_name: 'Berita', record_id: numericId })
+    ).catch((err) => logError('Increment view count failed', String(err), 'API'))
+
+    return NextResponse.json(data, { headers: getCacheHeaders('berita') })
   } catch (error) {
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    logError('Berita detail GET exception', error instanceof Error ? error.message : String(error), 'API')
+    return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
   }
 }
 
-// PUT: Edit berita by ID
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
-  const { id } = params
-  const body = await req.json()
-  const { judul, deskripsi, gambar, konten } = body
-  const { data, error } = await supabase.from('Berita').update({ judul, deskripsi, gambar, konten }).eq('id', id).select()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, updateBeritaSchema)
+  if (response) return response
+
+  const { data, error } = await supabaseAdmin
+    .from('Berita')
+    .update(body)
+    .eq('id', params.id)
+    .select('id, judul, deskripsi, gambar, tanggal, konten')
+
+  if (error) {
+    logError('Berita PUT error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal memperbarui berita' }, { status: 500 })
+  }
+
   return NextResponse.json(data?.[0] || {})
 }
 
-// DELETE: Hapus berita by ID
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
-  const { id } = params
-  const { error } = await supabase.from('Berita').delete().eq('id', id)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { error } = await supabaseAdmin.from('Berita').delete().eq('id', params.id)
+  if (error) {
+    logError('Berita DELETE error', error.message, 'API')
+    return NextResponse.json({ error: 'Gagal menghapus berita' }, { status: 500 })
+  }
+
   return NextResponse.json({ success: true })
-} 
+}

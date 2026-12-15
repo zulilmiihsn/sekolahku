@@ -3,20 +3,23 @@
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { Menu, X } from 'lucide-react'
-import { clientFetchSiteName } from '../app/utils/api'
 
-export default function Navbar() {
+const NAV_LINKS = [
+  { href: '/', label: 'Beranda' },
+  { href: '/tentang', label: 'Tentang' },
+  { href: '/guru', label: 'Guru & Staff' },
+  { href: '/fasilitas', label: 'Fasilitas' },
+  { href: '/program', label: 'Program' },
+  { href: '/prestasi', label: 'Prestasi' },
+  { href: '/berita', label: 'Berita' },
+  { href: '/galeri', label: 'Galeri' },
+  { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
+  { href: '/pendaftaran', label: 'Pendaftaran' },
+]
+
+export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initialSiteName?: string }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [siteName, setSiteName] = useState('Sekolah Modern')
-
-  useEffect(() => {
-    clientFetchSiteName()
-      .then(setSiteName)
-      .catch(() => {
-        // Fallback ke default jika fetch gagal
-        setSiteName('Sekolah Modern')
-      })
-  }, [])
+  const siteName = initialSiteName
 
   // Close mobile menu when clicking outside
   useEffect(() => {
@@ -52,16 +55,7 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', handleEscape)
   }, [isOpen])
 
-  const navLinks = [
-    { href: '/', label: 'Beranda' },
-    { href: '/tentang', label: 'Tentang' },
-    { href: '/guru', label: 'Guru & Staff' },
-    { href: '/fasilitas', label: 'Fasilitas' },
-    { href: '/program', label: 'Program' },
-    { href: '/prestasi', label: 'Prestasi' },
-    { href: '/berita', label: 'Berita' },
-    { href: '/galeri', label: 'Galeri' },
-  ]
+  const navLinks = NAV_LINKS
 
   return (
     <nav className="bg-white/95 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50" role="navigation" aria-label="Main navigation">
@@ -72,7 +66,7 @@ export default function Navbar() {
             <Link 
               href="/" 
               className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hover:from-accent hover:to-primary transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg px-1"
-              aria-label="Beranda - Sekolah Modern"
+              aria-label={`Beranda - ${siteName}`}
             >
               {siteName}
             </Link>

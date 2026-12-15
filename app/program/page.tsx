@@ -1,6 +1,7 @@
 import { BookOpen, Clock, Users, DollarSign, CheckCircle } from 'lucide-react'
 import AnimasiHalaman from '../../components/animasiHalaman'
 import AnimasiSection from '../../components/animasiSection'
+import { queryProgram } from '../utils/queries'
 
 export const revalidate = 300
 
@@ -18,15 +19,7 @@ interface ProgramItem {
 }
 
 async function getProgram(): Promise<ProgramItem[]> {
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/program`, { 
-      next: { revalidate } 
-    })
-    if (!res.ok) return []
-    return res.json()
-  } catch {
-    return []
-  }
+  return (await queryProgram()) as ProgramItem[]
 }
 
 const getKategoriIcon = (kategori: string) => {
