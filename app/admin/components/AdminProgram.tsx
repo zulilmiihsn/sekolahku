@@ -49,7 +49,11 @@ const EMPTY_FORM = {
 
 export default function AdminProgram() {
   const { items, loading, saving, deleteLoading, alert, setAlert, saveItem, deleteItem } =
-    useAdminCrud<Program>({ endpoint: '/api/program', resourceLabel: 'Program' })
+    useAdminCrud<Program>({
+      endpoint: '/api/program',
+      listEndpoint: '/api/program?all=1',
+      resourceLabel: 'Program',
+    })
 
   const [form, setForm] = useState(EMPTY_FORM)
   const [editId, setEditId] = useState<number | null>(null)

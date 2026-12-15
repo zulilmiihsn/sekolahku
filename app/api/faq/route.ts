@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
 import { DEFAULT_FAQ_ITEMS } from '../../utils/defaults'
 import { logError } from '../../utils/logger'
-import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../utils/settingsStore'
+import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../utils/settingsStore'
 
 export interface FaqItem {
   id: number
@@ -24,7 +24,11 @@ const faqBodySchema = z.union([z.array(faqItemSchema), z.object({ items: z.array
 
 export async function GET() {
   try {
-    const raw = await getSettingValue(SETTING_KEYS.faqList)
+    const { value: raw, error } = await getSettingValueResult(SETTING_KEYS.faqList)
+    if (error) {
+      logError('FAQ GET error', error, 'API')
+      return degradedResponse(DEFAULT_FAQ)
+    }
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -33,8 +37,8 @@ export async function GET() {
     }
     return NextResponse.json(DEFAULT_FAQ, { headers: getCacheHeaders('settings') })
   } catch (error) {
-    logError('FAQ GET error', error instanceof Error ? error.message : String(error), 'API')
-    return NextResponse.json(DEFAULT_FAQ)
+    logError('FAQ GET exception', error instanceof Error ? error.message : String(error), 'API')
+    return degradedResponse(DEFAULT_FAQ)
   }
 }
 

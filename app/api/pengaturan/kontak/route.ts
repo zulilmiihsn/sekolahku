@@ -1,11 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { DEFAULT_KONTAK } from '../../../utils/defaults'
 import { logError } from '../../../utils/logger'
 import {
-  getSettingValues,
+  getSettingValuesResult,
   KONTAK_SETTING_KEYS,
   type SettingKey,
   upsertSettings,
@@ -34,32 +34,37 @@ function safeJsonParse<T>(raw: string | undefined): T | null {
   }
 }
 
+function buildKontakPayload(result: Record<string, string>) {
+  return {
+    alamat: result[KONTAK_SETTING_KEYS.alamat] || DEFAULT_KONTAK.alamat,
+    email: result[KONTAK_SETTING_KEYS.email] || DEFAULT_KONTAK.email,
+    telepon: result[KONTAK_SETTING_KEYS.telepon] || DEFAULT_KONTAK.telepon,
+    lat: result[KONTAK_SETTING_KEYS.lat] || DEFAULT_KONTAK.lat,
+    lng: result[KONTAK_SETTING_KEYS.lng] || DEFAULT_KONTAK.lng,
+    fax: result[KONTAK_SETTING_KEYS.fax] || '',
+    website: result[KONTAK_SETTING_KEYS.website] || '',
+    jamOperasional: safeJsonParse<Record<string, string>>(
+      result[KONTAK_SETTING_KEYS.jamOperasional]
+    ),
+    mediaSosial: safeJsonParse<Record<string, string>>(result[KONTAK_SETTING_KEYS.mediaSosial]),
+  }
+}
+
 export async function GET() {
   try {
-    const result = await getSettingValues(KONTAK_KEYS)
-    return NextResponse.json(
-      {
-        alamat: result[KONTAK_SETTING_KEYS.alamat] || DEFAULT_KONTAK.alamat,
-        email: result[KONTAK_SETTING_KEYS.email] || DEFAULT_KONTAK.email,
-        telepon: result[KONTAK_SETTING_KEYS.telepon] || DEFAULT_KONTAK.telepon,
-        lat: result[KONTAK_SETTING_KEYS.lat] || DEFAULT_KONTAK.lat,
-        lng: result[KONTAK_SETTING_KEYS.lng] || DEFAULT_KONTAK.lng,
-        fax: result[KONTAK_SETTING_KEYS.fax] || '',
-        website: result[KONTAK_SETTING_KEYS.website] || '',
-        jamOperasional: safeJsonParse<Record<string, string>>(
-          result[KONTAK_SETTING_KEYS.jamOperasional]
-        ),
-        mediaSosial: safeJsonParse<Record<string, string>>(result[KONTAK_SETTING_KEYS.mediaSosial]),
-      },
-      { headers: getCacheHeaders('settings') }
-    )
+    const { values, error } = await getSettingValuesResult(KONTAK_KEYS)
+    if (error) {
+      logError('Setting kontak GET error', error, 'API')
+      return degradedResponse(buildKontakPayload({}))
+    }
+    return NextResponse.json(buildKontakPayload(values), { headers: getCacheHeaders('settings') })
   } catch (error) {
     logError(
-      'Setting kontak GET error',
+      'Setting kontak GET exception',
       error instanceof Error ? error.message : String(error),
       'API'
     )
-    return NextResponse.json({ error: 'Gagal memuat kontak' }, { status: 500 })
+    return degradedResponse(buildKontakPayload({}))
   }
 }
 

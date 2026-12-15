@@ -38,7 +38,7 @@ export type EkstrakurikulerRow = {
   id: number
   nama: string
   deskripsi: string
-  foto: string[]
+  foto: string | string[] | null
   kategori: string | null
   jadwal: string | null
   pembina: string | null
@@ -54,7 +54,7 @@ export type FasilitasRow = {
   kategori: string | null
   kapasitas: number | null
   status: string | null
-  foto: string[]
+  foto: string | string[] | null
   created_at: string | null
   updated_at: string | null
 }
@@ -90,7 +90,7 @@ export type PrestasiRow = {
   tingkat: string | null
   tahun: number | null
   pencapaian: string | null
-  foto: string[]
+  foto: string | string[] | null
   created_at: string | null
   updated_at: string | null
 }

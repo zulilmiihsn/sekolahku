@@ -56,3 +56,19 @@ export async function parseValidatedBody<T>(
 
   return { data: parsed.data, response: null }
 }
+
+/**
+ * Graceful degradation for public read endpoints: when the database is
+ * unreachable, respond 200 with an empty/default payload marked with
+ * `Cache-Control: no-store` (never cached by CDN) and `X-Degraded: 1`
+ * (so `adminFetch` detects the outage and refuses to treat fallback
+ * placeholders as editable database records).
+ */
+export function degradedResponse<T>(payload: T): NextResponse {
+  return NextResponse.json(payload, {
+    headers: {
+      'Cache-Control': 'no-store',
+      'X-Degraded': '1',
+    },
+  })
+}

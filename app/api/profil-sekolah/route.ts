@@ -1,9 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
 import { logError } from '../../utils/logger'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import { supabase } from '../../utils/supabaseClient'
 
 const DEFAULT_PROFIL = [
   {
@@ -32,23 +33,28 @@ const profilSchema = z.object({
 
 export async function GET() {
   try {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await supabase
       .from('ProfilSekolah')
       .select('id, section, konten, updated_at')
       .order('id', { ascending: true })
 
-    if (error || !data || data.length === 0) {
+    if (error) {
+      logError('ProfilSekolah GET error', error.message, 'API')
+      return degradedResponse(DEFAULT_PROFIL)
+    }
+
+    if (!data || data.length === 0) {
       return NextResponse.json(DEFAULT_PROFIL, { headers: getCacheHeaders('profil') })
     }
 
     return NextResponse.json(data, { headers: getCacheHeaders('profil') })
   } catch (error) {
     logError(
-      'ProfilSekolah GET error',
+      'ProfilSekolah GET exception',
       error instanceof Error ? error.message : String(error),
       'API'
     )
-    return NextResponse.json({ error: 'Gagal memuat profil sekolah' }, { status: 500 })
+    return degradedResponse(DEFAULT_PROFIL)
   }
 }
 

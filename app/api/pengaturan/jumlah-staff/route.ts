@@ -1,15 +1,20 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
-import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
+import { logError } from '../../../utils/logger'
+import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const jumlahStaffSchema = z.object({
   jumlah_staff: z.coerce.number().int().min(0).max(100_000),
 })
 
 export async function GET() {
-  const raw = await getSettingValue(SETTING_KEYS.jumlahStaff)
+  const { value: raw, error } = await getSettingValueResult(SETTING_KEYS.jumlahStaff)
+  if (error) {
+    logError('Setting jumlah-staff GET error', error, 'API')
+    return degradedResponse({ jumlah_staff: 0 })
+  }
   return NextResponse.json(
     { jumlah_staff: Number.parseInt(raw || '0', 10) || 0 },
     { headers: getCacheHeaders('settings') }

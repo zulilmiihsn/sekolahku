@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'bun:test'
+import { beforeAll, describe, expect, it, spyOn } from 'bun:test'
 import { NextRequest } from 'next/server'
 
 beforeAll(() => {
@@ -20,10 +20,9 @@ interface RouteCase {
 }
 
 /**
- * Every mutating API route in the app. Public GETs are intentionally
- * excluded: they read from Supabase, which needs a staging project.
- * Mutation handlers must reject anonymous callers before touching the
- * database, so these assertions are deterministic without a network.
+ * Every mutating API route in the app. Mutation handlers must reject
+ * anonymous callers before touching the database, so these assertions
+ * are deterministic without a network.
  */
 const MUTATION_ROUTES: RouteCase[] = [
   { path: 'berita', methods: ['POST', 'PUT', 'DELETE'] },
@@ -59,8 +58,40 @@ function makeReq(method: string, path: string, id?: string, cookie?: string): Ne
   })
 }
 
+/** Creates a chainable PostgREST query stub that resolves to a simulated DB error. */
+function makeFailingQueryBuilder(message = 'simulated db outage') {
+  const errResult = { data: null, error: { message }, count: null }
+  const builder: Record<string, unknown> = {
+    select: () => builder,
+    eq: () => builder,
+    in: () => builder,
+    order: () => builder,
+    limit: () => builder,
+    range: () => builder,
+    textSearch: () => builder,
+    maybeSingle: () => Promise.resolve(errResult),
+    single: () => Promise.resolve(errResult),
+    // biome-ignore lint/suspicious/noThenProperty: PostgREST builders are thenables
+    then: (resolve: (val: typeof errResult) => unknown) => Promise.resolve(errResult).then(resolve),
+  }
+  return builder
+}
+
+/** Stubs anon Supabase `.from(...)` so public GET handlers exercise their real DB-error paths deterministically. */
+async function withFailingSupabase<T>(fn: () => Promise<T>): Promise<T> {
+  const { supabase } = await import('../app/utils/supabaseClient')
+  const spy = spyOn(supabase, 'from').mockImplementation(
+    () => makeFailingQueryBuilder() as unknown as ReturnType<typeof supabase.from>
+  )
+  try {
+    return await fn()
+  } finally {
+    spy.mockRestore()
+  }
+}
+
 describe('API integration: anonymous mutation guard', () => {
-  it('rejects every exported mutation handler with 401', async () => {
+  it('rejects every exported mutation handler with 401 (exact 29 handlers)', async () => {
     const statuses: string[] = []
 
     for (const route of MUTATION_ROUTES) {
@@ -76,9 +107,7 @@ describe('API integration: anonymous mutation guard', () => {
       }
     }
 
-    // Guard against silently dropping routes from the matrix above:
-    // 29 mutation handlers exist today; fail if coverage slips below 25.
-    expect(statuses.length).toBeGreaterThanOrEqual(25)
+    expect(statuses.length).toBe(29)
   })
 
   it('rejects mutations bearing a forged access-token cookie', async () => {
@@ -87,6 +116,66 @@ describe('API integration: anonymous mutation guard', () => {
       makeReq('POST', 'fasilitas', undefined, 'access_token=forged.token.value')
     )
     expect(res.status).toBe(401)
+  })
+
+  it('degrades real public GET handlers with no-store + X-Degraded: 1 on DB outage (no cache poisoning)', async () => {
+    await withFailingSupabase(async () => {
+      const profil = await import('../app/api/profil-sekolah/route')
+      const kontak = await import('../app/api/pengaturan/kontak/route')
+      const namaSitus = await import('../app/api/pengaturan/nama-situs/route')
+      const faq = await import('../app/api/faq/route')
+      const fasilitas = await import('../app/api/fasilitas/route')
+      const berita = await import('../app/api/berita/route')
+
+      const cases: Array<[string, Response]> = [
+        ['profil-sekolah', await profil.GET()],
+        ['pengaturan/kontak', await kontak.GET()],
+        ['pengaturan/nama-situs', await namaSitus.GET()],
+        ['faq', await faq.GET()],
+        ['fasilitas', await fasilitas.GET(new NextRequest('http://localhost:3000/api/fasilitas'))],
+        ['berita', await berita.GET(new NextRequest('http://localhost:3000/api/berita'))],
+      ]
+
+      for (const [name, res] of cases) {
+        expect(res.status, name).toBe(200)
+        expect(res.headers.get('Cache-Control'), `${name} Cache-Control`).toBe('no-store')
+        expect(res.headers.get('X-Degraded'), `${name} X-Degraded`).toBe('1')
+      }
+    })
+  })
+
+  it('rejects X-Degraded responses in adminFetch so outages never overwrite live DB data', async () => {
+    const { adminFetch } = await import('../app/admin/utils/adminApi')
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify([{ section: 'tentang', konten: '{}' }]), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          'X-Degraded': '1',
+        },
+      })) as unknown as typeof fetch
+
+    try {
+      await expect(adminFetch('/api/profil-sekolah')).rejects.toThrow(
+        'Database sedang tidak terjangkau'
+      )
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('normalizes both TEXT string URLs and string[] arrays without slicing characters', async () => {
+    const { normalizeMediaUrl } = await import('../app/utils/media')
+    expect(normalizeMediaUrl('https://cdn.example.com/piala.jpg')).toBe(
+      'https://cdn.example.com/piala.jpg'
+    )
+    expect(
+      normalizeMediaUrl(['https://cdn.example.com/a.jpg', 'https://cdn.example.com/b.jpg'])
+    ).toBe('https://cdn.example.com/a.jpg')
+    expect(normalizeMediaUrl(null)).toBe('')
+    expect(normalizeMediaUrl([])).toBe('')
   })
 
   it('allows public code paths to reach validation (400) before any DB write', async () => {

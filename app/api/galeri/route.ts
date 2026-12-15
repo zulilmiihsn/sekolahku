@@ -1,6 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
+import {
+  degradedResponse,
+  guardAdminRequest,
+  parsePagination,
+  parseValidatedBody,
+} from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { supabase } from '../../utils/supabaseClient'
@@ -12,9 +17,9 @@ const deleteGaleriSchema = z.object({
 })
 
 export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const { page, limit, offset } = parsePagination(searchParams, 20, 50)
   try {
-    const { searchParams } = new URL(req.url)
-    const { page, limit, offset } = parsePagination(searchParams, 20, 50)
     const category = searchParams.get('category')?.trim()
     const search = searchParams.get('search')?.trim()
 
@@ -31,7 +36,10 @@ export async function GET(req: NextRequest) {
     const { data, error, count } = await query
     if (error) {
       logError('Galeri GET error', error.message, 'API')
-      return NextResponse.json({ error: 'Gagal memuat galeri' }, { status: 500 })
+      return degradedResponse({
+        data: [],
+        pagination: { page, limit, total: 0, totalPages: 0 },
+      })
     }
 
     const ttl = search || category ? 60 : 300
@@ -44,7 +52,7 @@ export async function GET(req: NextRequest) {
     )
   } catch (error) {
     logError('Galeri GET exception', error instanceof Error ? error.message : String(error), 'API')
-    return NextResponse.json({ error: 'Gagal memuat galeri' }, { status: 500 })
+    return degradedResponse({ data: [], pagination: { page, limit, total: 0, totalPages: 0 } })
   }
 }
 

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 const PetaSekolah = dynamic(() => import('./PetaSekolah'), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-72 rounded-2xl bg-gray-100 animate-pulse flex items-center justify-center text-sm text-gray-500">
+    <div className="w-full h-72 rounded-2xl bg-gray-100 animate-pulse flex items-center justify-center text-sm text-gray-700">
       Memuat peta lokasi...
     </div>
   ),
@@ -50,7 +50,7 @@ export default function LazyPetaSekolah({ lat, lng, alamat }: LazyPetaSekolahPro
       {shouldLoad ? (
         <PetaSekolah lat={lat} lng={lng} alamat={alamat} />
       ) : (
-        <div className="w-full h-72 rounded-2xl bg-gray-100 flex flex-col items-center justify-center gap-2 text-gray-500">
+        <div className="w-full h-72 rounded-2xl bg-gray-100 flex flex-col items-center justify-center gap-2 text-gray-700">
           <MapPin className="w-6 h-6 text-primary" aria-hidden="true" />
           <span className="text-sm">Peta akan dimuat otomatis saat ditampilkan</span>
         </div>

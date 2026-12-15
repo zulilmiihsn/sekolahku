@@ -19,4 +19,5 @@ export const { GET, POST, PUT, DELETE } = createCrudHandlers({
     'id, nama, deskripsi, kategori, durasi, target, manfaat, persyaratan, biaya, aktif, created_at',
   cacheType: 'program',
   createSchema: programSchema,
+  publicFilter: { column: 'aktif', value: true },
 })

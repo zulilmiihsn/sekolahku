@@ -1,23 +1,33 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { type ZodObject, type ZodRawShape, z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from './apiHelpers'
+import type { Database } from '../../types/database'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from './apiHelpers'
+import { requireAdmin } from './auth'
 import { type CacheContentType, getCacheHeaders } from './cache'
 import { logError } from './logger'
 import { supabaseAdmin } from './supabaseAdmin'
+import { supabase } from './supabaseClient'
+
+type PublicTableName = keyof Database['public']['Tables']
 
 interface CrudRouteConfig<T extends ZodRawShape> {
-  table: string
+  table: PublicTableName
   columns: string
   cacheType: CacheContentType
   createSchema: ZodObject<T>
   orderBy?: string
   ascending?: boolean
   maxRows?: number
+  /** Optional equality filter applied to unauthenticated public GET queries (e.g. `{ column: 'aktif', value: true }`). */
+  publicFilter?: { column: string; value: string | number | boolean }
 }
 
 /**
- * Generates standardized, admin-guarded, Zod-validated CRUD route handlers
- * for a Supabase table, preventing mass assignment and boilerplate duplication.
+ * Generates standardized CRUD route handlers for a Supabase table.
+ * Public GETs read through the anon client (respecting RLS) with optional
+ * visibility filtering and degrade safely (`no-store`, `X-Degraded: 1`) on
+ * DB errors. Mutations require admin auth + Zod validation and write via
+ * the service-role client.
  */
 export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfig<T>) {
   const {
@@ -28,33 +38,45 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
     orderBy = 'created_at',
     ascending = false,
     maxRows = 100,
+    publicFilter,
   } = config
 
   const updateSchema = createSchema.partial().extend({
     id: z.union([z.number().int().positive(), z.string().min(1)]),
   })
 
-  async function handleGet() {
+  async function handleGet(req: NextRequest) {
     try {
-      const { data, error } = await supabaseAdmin
+      const wantsAll = new URL(req.url).searchParams.get('all') === '1'
+      const includeAll = wantsAll && Boolean(await requireAdmin(req))
+
+      // Public reads always go through the anon client so RLS policies are enforced.
+      const baseQuery = supabase
         .from(table)
         .select(columns)
         .order(orderBy, { ascending })
         .limit(maxRows)
 
+      const { data, error } =
+        publicFilter && !includeAll
+          ? await baseQuery.eq(publicFilter.column, publicFilter.value)
+          : await baseQuery
+
       if (error) {
         logError(`${table} GET error`, error.message, 'API')
-        return NextResponse.json({ error: `Gagal memuat ${table.toLowerCase()}` }, { status: 500 })
+        return degradedResponse([])
       }
 
-      return NextResponse.json(data || [], { headers: getCacheHeaders(cacheType) })
+      return NextResponse.json(data || [], {
+        headers: includeAll ? { 'Cache-Control': 'no-store' } : getCacheHeaders(cacheType),
+      })
     } catch (error) {
       logError(
         `${table} GET exception`,
         error instanceof Error ? error.message : String(error),
         'API'
       )
-      return NextResponse.json({ error: `Gagal memuat ${table.toLowerCase()}` }, { status: 500 })
+      return degradedResponse([])
     }
   }
 

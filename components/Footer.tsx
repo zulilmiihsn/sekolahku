@@ -164,7 +164,6 @@ export default function Footer({
             <Link
               href="/admin"
               className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 min-h-[44px]"
-              aria-label="Akses panel administrasi"
             >
               <Settings className="w-3 h-3 sm:w-4 sm:h-4" />
               Admin Panel

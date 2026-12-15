@@ -16,6 +16,8 @@ export interface CrudAlert {
 
 interface UseAdminCrudOptions {
   endpoint: string
+  /** Optional override URL for list GET requests (e.g. `/api/program?all=1`). */
+  listEndpoint?: string
   resourceLabel: string
   /** Delete strategy: query (?id=), path (/:id), or json body ({ id }). */
   deleteMode?: 'query' | 'path' | 'body'
@@ -29,6 +31,7 @@ interface UseAdminCrudOptions {
  */
 export function useAdminCrud<T extends { id: number | string }>({
   endpoint,
+  listEndpoint,
   resourceLabel,
   deleteMode = 'query',
   updateMode = 'put',
@@ -41,21 +44,23 @@ export function useAdminCrud<T extends { id: number | string }>({
 
   const refresh = useCallback(async () => {
     try {
-      const json = await adminFetch<unknown>(endpoint, undefined, `Gagal memuat ${resourceLabel}`)
+      const json = await adminFetch<unknown>(
+        listEndpoint || endpoint,
+        undefined,
+        `Gagal memuat ${resourceLabel}`
+      )
       const data = (json as { data?: unknown } | null)?.data
       const list = Array.isArray(json) ? json : Array.isArray(data) ? data : []
       setItems(list as T[])
     } catch (error) {
-      logError(
-        `Error fetching ${resourceLabel}`,
-        error instanceof Error ? error.message : String(error),
-        'ADMIN'
-      )
+      const message = error instanceof Error ? error.message : String(error)
+      logError(`Error fetching ${resourceLabel}`, message, 'ADMIN')
+      setAlert({ type: 'error', text: message })
       setItems([])
     } finally {
       setLoading(false)
     }
-  }, [endpoint, resourceLabel])
+  }, [endpoint, listEndpoint, resourceLabel])
 
   useEffect(() => {
     void refresh()

@@ -1,9 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
-import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
+import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const DEFAULT_KATEGORI = [
   {
@@ -51,7 +51,11 @@ const kategoriBodySchema = z.union([
 
 export async function GET() {
   try {
-    const raw = await getSettingValue(SETTING_KEYS.kategoriGuru)
+    const { value: raw, error } = await getSettingValueResult(SETTING_KEYS.kategoriGuru)
+    if (error) {
+      logError('KategoriGuru GET error', error, 'API')
+      return degradedResponse(DEFAULT_KATEGORI)
+    }
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -61,11 +65,11 @@ export async function GET() {
     return NextResponse.json(DEFAULT_KATEGORI, { headers: getCacheHeaders('settings') })
   } catch (error) {
     logError(
-      'KategoriGuru GET error',
+      'KategoriGuru GET exception',
       error instanceof Error ? error.message : String(error),
       'API'
     )
-    return NextResponse.json(DEFAULT_KATEGORI)
+    return degradedResponse(DEFAULT_KATEGORI)
   }
 }
 

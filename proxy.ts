@@ -1,10 +1,30 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
-function buildCspHeader(nonce: string): string {
+/**
+ * Routes rendered dynamically per request (marked `ƒ` in `next build`),
+ * where Next.js attaches the per-request `x-nonce` header to inline scripts.
+ * All other paths (prerendered public pages and unknown 404s served via
+ * static `_not-found`) use `'unsafe-inline'` so cached HTML never fails
+ * hydration against a rotated nonce.
+ */
+function isStrictDynamicPath(pathname: string): boolean {
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return true
+  if (pathname === '/api' || pathname.startsWith('/api/')) return true
+  if (/^\/berita\/[^/]+$/.test(pathname)) return true
+  return false
+}
+
+function buildCspHeader(nonce: string, pathname: string): string {
   const isDev = process.env.NODE_ENV === 'development'
-  const scriptSrc = isDev
-    ? `'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
-    : `'self' 'nonce-${nonce}' 'strict-dynamic'`
+  const useStrictNonce = isStrictDynamicPath(pathname)
+
+  const scriptSrc = useStrictNonce
+    ? isDev
+      ? `'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
+      : `'self' 'nonce-${nonce}' 'strict-dynamic'`
+    : isDev
+      ? `'self' 'unsafe-inline' 'unsafe-eval'`
+      : `'self' 'unsafe-inline'`
 
   return [
     "default-src 'self'",
@@ -21,13 +41,14 @@ function buildCspHeader(nonce: string): string {
 
 /**
  * Next.js 16 Edge Proxy providing:
- * 1. Per-request cryptographic nonce CSP header across all routes.
- * 2. Session-cookie guard redirecting unauthenticated /admin requests to /admin/masuk.
+ * 1. CSP header: strict per-request nonce on dynamic routes (`/admin/*`,
+ *    `/api/*`, `/berita/[id]`), static-safe policy on prerendered pages & 404s.
+ * 2. Session-cookie guard redirecting unauthenticated `/admin` requests to `/admin/masuk`.
  */
 export function proxy(request: NextRequest) {
-  const nonce = btoa(crypto.randomUUID())
-  const csp = buildCspHeader(nonce)
   const { pathname } = request.nextUrl
+  const nonce = btoa(crypto.randomUUID())
+  const csp = buildCspHeader(nonce, pathname)
 
   if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/masuk')) {
     const hasSession =

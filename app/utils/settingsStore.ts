@@ -47,24 +47,43 @@ export type SettingKey =
   | (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS]
   | (typeof KONTAK_SETTING_KEYS)[keyof typeof KONTAK_SETTING_KEYS]
 
-/** Reads a single key from the Setting table. */
-export async function getSettingValue(key: SettingKey): Promise<string | null> {
+/** Reads a single Setting row, exposing DB errors explicitly so API routes never cache fallbacks. */
+export async function getSettingValueResult(
+  key: SettingKey
+): Promise<{ value: string | null; error: string | null }> {
   const { data, error } = await supabase
     .from('Setting')
     .select('value')
     .eq('key', key)
     .maybeSingle()
 
-  if (error || !data) return null
-  return data.value
+  if (error) return { value: null, error: error.message }
+  return { value: data?.value ?? null, error: null }
+}
+
+/** Reads multiple Setting rows, exposing DB errors explicitly so API routes never cache fallbacks. */
+export async function getSettingValuesResult(
+  keys: SettingKey[]
+): Promise<{ values: Record<string, string>; error: string | null }> {
+  const { data, error } = await supabase.from('Setting').select('key, value').in('key', keys)
+
+  if (error) return { values: {}, error: error.message }
+  return {
+    values: Object.fromEntries((data || []).map((row) => [row.key, row.value ?? ''])),
+    error: null,
+  }
+}
+
+/** Reads a single key from the Setting table. */
+export async function getSettingValue(key: SettingKey): Promise<string | null> {
+  const { value } = await getSettingValueResult(key)
+  return value
 }
 
 /** Reads multiple keys from the Setting table in a single query. */
 export async function getSettingValues(keys: SettingKey[]): Promise<Record<string, string>> {
-  const { data, error } = await supabase.from('Setting').select('key, value').in('key', keys)
-
-  if (error || !data) return {}
-  return Object.fromEntries(data.map((row) => [row.key, row.value ?? '']))
+  const { values } = await getSettingValuesResult(keys)
+  return values
 }
 
 /** Atomically upserts one or more Setting rows in a single DB round-trip. */

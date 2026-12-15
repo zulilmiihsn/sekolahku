@@ -1,6 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
+import {
+  degradedResponse,
+  guardAdminRequest,
+  parsePagination,
+  parseValidatedBody,
+} from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
 import { logError } from '../../utils/logger'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
@@ -17,9 +22,9 @@ const createBeritaSchema = z.object({
 })
 
 export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const { page, limit, offset } = parsePagination(searchParams, 10, 50)
   try {
-    const { searchParams } = new URL(req.url)
-    const { page, limit, offset } = parsePagination(searchParams, 10, 50)
     const search = searchParams.get('search')?.trim()
     const featured = searchParams.get('featured')
 
@@ -40,7 +45,10 @@ export async function GET(req: NextRequest) {
     const { data, error, count } = await query
     if (error) {
       logError('Berita GET error', error.message, 'API')
-      return NextResponse.json({ error: 'Gagal memuat berita' }, { status: 500 })
+      return degradedResponse({
+        data: [],
+        pagination: { page, limit, total: 0, totalPages: 0 },
+      })
     }
 
     const ttl = search || featured ? 60 : 300
@@ -58,7 +66,7 @@ export async function GET(req: NextRequest) {
     )
   } catch (error) {
     logError('Berita GET exception', error instanceof Error ? error.message : String(error), 'API')
-    return NextResponse.json({ error: 'Gagal memuat berita' }, { status: 500 })
+    return degradedResponse({ data: [], pagination: { page, limit, total: 0, totalPages: 0 } })
   }
 }
 

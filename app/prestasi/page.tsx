@@ -1,4 +1,5 @@
 import AnimasiHalaman from '../../components/AnimasiHalaman'
+import { normalizeMediaUrl } from '../utils/media'
 import { queryPrestasi } from '../utils/queries'
 import PrestasiClient, { type PrestasiItem } from './PrestasiClient'
 
@@ -10,7 +11,7 @@ export default async function PrestasiPage() {
     id: r.id,
     judul: r.judul,
     deskripsi: r.deskripsi || '',
-    gambar: r.foto?.[0] || '',
+    gambar: normalizeMediaUrl(r.foto),
     tanggal: r.created_at || `${r.tahun || new Date().getFullYear()}-01-01`,
     kategori: r.kategori || 'akademik',
     tingkat: r.tingkat || 'sekolah',

@@ -6,7 +6,7 @@ import ReactMarkdown from 'react-markdown'
 import AnimasiHalaman from '../../../components/AnimasiHalaman'
 import { queryBeritaById } from '../../utils/queries'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,

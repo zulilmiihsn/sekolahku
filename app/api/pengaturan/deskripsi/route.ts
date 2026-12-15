@@ -1,15 +1,20 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
-import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
+import { logError } from '../../../utils/logger'
+import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const deskripsiSchema = z.object({
   deskripsi: z.string().trim().max(2000),
 })
 
 export async function GET() {
-  const value = await getSettingValue(SETTING_KEYS.deskripsi)
+  const { value, error } = await getSettingValueResult(SETTING_KEYS.deskripsi)
+  if (error) {
+    logError('Setting deskripsi GET error', error, 'API')
+    return degradedResponse({ deskripsi: '' })
+  }
   return NextResponse.json({ deskripsi: value || '' }, { headers: getCacheHeaders('settings') })
 }
 

@@ -9,11 +9,11 @@ beforeAll(() => {
 })
 
 describe('Nonce-based CSP proxy', () => {
-  it('emits unique per-request nonces and strict CSP headers on public routes', async () => {
+  it('emits unique per-request nonces and strict CSP headers on dynamic routes', async () => {
     const { proxy } = await import('../proxy')
 
-    const res1 = proxy(new NextRequest('http://localhost:3000/'))
-    const res2 = proxy(new NextRequest('http://localhost:3000/berita'))
+    const res1 = proxy(new NextRequest('http://localhost:3000/berita/123'))
+    const res2 = proxy(new NextRequest('http://localhost:3000/berita/456'))
 
     const csp1 = res1.headers.get('Content-Security-Policy') || ''
     const csp2 = res2.headers.get('Content-Security-Policy') || ''
@@ -22,6 +22,29 @@ describe('Nonce-based CSP proxy', () => {
     expect(csp1).toContain("'strict-dynamic'")
     expect(csp1).toContain("'nonce-")
     expect(csp1).not.toEqual(csp2)
+  })
+
+  it('uses unsafe-inline scripts (no nonce) on build-time static public pages and 404 paths', async () => {
+    const { proxy } = await import('../proxy')
+
+    for (const path of ['/', '/prestasi', '/halaman-tidak-ditemukan-404']) {
+      const res = proxy(new NextRequest(`http://localhost:3000${path}`))
+      const csp = res.headers.get('Content-Security-Policy') || ''
+      expect(csp, path).toContain("script-src 'self' 'unsafe-inline'")
+      expect(csp, path).not.toContain("'nonce-")
+      expect(csp, path).not.toContain("'strict-dynamic'")
+    }
+  })
+
+  it('enforces strict per-request nonce on /admin/masuk login page', async () => {
+    const { proxy } = await import('../proxy')
+
+    const res = proxy(new NextRequest('http://localhost:3000/admin/masuk'))
+    const csp = res.headers.get('Content-Security-Policy') || ''
+    expect(res.status).toBe(200)
+    expect(csp).toContain("'nonce-")
+    expect(csp).toContain("'strict-dynamic'")
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'")
   })
 
   it('redirects unauthenticated /admin requests while preserving CSP header', async () => {

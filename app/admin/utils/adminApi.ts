@@ -1,9 +1,9 @@
 /**
  * Single HTTP path for admin panels. Parses the JSON body once, turns
- * non-2xx responses into an `Error` carrying the server's `error`
- * message (or the caller's fallback), and returns typed payloads.
- * Panels and `useAdminCrud` share this instead of open-coding
- * `fetch` + `res.ok` + error-json handling per call site.
+ * non-2xx or degraded (`X-Degraded: 1`) responses into an `Error`
+ * carrying a clear message, and returns typed payloads. Rejecting
+ * degraded responses ensures an admin never mistakes fallback
+ * placeholders for live database records and accidentally overwrites them.
  */
 export async function adminFetch<T>(
   endpoint: string,
@@ -11,6 +11,13 @@ export async function adminFetch<T>(
   fallbackMessage?: string
 ): Promise<T> {
   const res = await fetch(endpoint, init)
+
+  if (res.headers.get('X-Degraded') === '1') {
+    throw new Error(
+      'Database sedang tidak terjangkau. Data sementara tidak dapat dimuat atau disimpan.'
+    )
+  }
+
   const payload: unknown = await res.json().catch(() => null)
 
   if (!res.ok) {

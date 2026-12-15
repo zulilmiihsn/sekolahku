@@ -31,7 +31,6 @@ export default function Hero({ initialSiteName = 'Sekolah Modern' }: HeroProps) 
           <Link
             href="/tentang"
             className="group px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-primary text-white font-semibold shadow-lg hover:bg-accent active:scale-[0.98] transition-all duration-200 relative inline-flex items-center text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            aria-label="Pelajari lebih lanjut tentang sekolah kami"
           >
             Tentang Kami
             <span
