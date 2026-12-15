@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getSettingValue, upsertSettings } from '../../utils/settingsStore'
 import { guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
 import { logError } from '../../utils/logger'
+import { getSettingValue, upsertSettings } from '../../utils/settingsStore'
 
 export interface FaqItem {
   id: number

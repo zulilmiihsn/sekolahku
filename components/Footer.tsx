@@ -1,15 +1,15 @@
 'use client'
 
 import {
-  School,
-  MapPin,
-  Mail,
-  Phone,
   ArrowUpRight,
-  Instagram,
-  Facebook,
-  Youtube,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
+  School,
   Settings,
+  Share2,
+  Video,
 } from 'lucide-react'
 import Link from 'next/link'
 import type { KontakInfo } from '../app/utils/queries'
@@ -28,9 +28,9 @@ const navLinks = [
 ]
 
 const socialLinks = [
-  { href: 'https://instagram.com', icon: Instagram, label: 'Instagram' },
-  { href: 'https://facebook.com', icon: Facebook, label: 'Facebook' },
-  { href: 'https://youtube.com', icon: Youtube, label: 'YouTube' },
+  { href: 'https://instagram.com', icon: Share2, label: 'Instagram' },
+  { href: 'https://facebook.com', icon: Globe, label: 'Facebook' },
+  { href: 'https://youtube.com', icon: Video, label: 'YouTube' },
 ]
 
 interface FooterProps {
@@ -88,11 +88,7 @@ export default function Footer({
             <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">
               Navigasi
             </h3>
-            <nav
-              className="space-y-3 sm:space-y-4"
-              role="navigation"
-              aria-label="Footer navigation"
-            >
+            <nav className="space-y-3 sm:space-y-4" aria-label="Footer navigation">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}

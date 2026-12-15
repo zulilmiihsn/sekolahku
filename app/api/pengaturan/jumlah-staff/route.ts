@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
+import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
 
 const jumlahStaffSchema = z.object({
   jumlah_staff: z.coerce.number().int().min(0).max(100_000),

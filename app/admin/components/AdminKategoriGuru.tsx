@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Settings, Plus, Edit, Trash2, Users } from 'lucide-react'
-import { AdminCard, AdminFormField, AdminInput, AdminButton } from './KomponenForm'
-import { AdminModal, AdminAlert } from './KomponenUi'
+import { Edit, Plus, Settings, Trash2, Users } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
+import { AdminButton, AdminCard, AdminFormField, AdminInput } from './KomponenForm'
+import { AdminAlert, AdminModal } from './KomponenUi'
 
 interface KategoriGuru {
   id: number
@@ -30,11 +30,7 @@ export default function AdminKategoriGuru() {
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
 
-  useEffect(() => {
-    fetchKategori()
-  }, [])
-
-  const fetchKategori = async () => {
+  const fetchKategori = useCallback(async () => {
     try {
       const res = await fetch('/api/pengaturan/kategori-guru')
       if (!res.ok) throw new Error('Gagal memuat kategori')
@@ -60,7 +56,11 @@ export default function AdminKategoriGuru() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    void fetchKategori()
+  }, [fetchKategori])
 
   const persistKategori = async (nextList: KategoriGuru[]) => {
     const res = await fetch('/api/pengaturan/kategori-guru', {
@@ -217,7 +217,7 @@ export default function AdminKategoriGuru() {
                 <div className="flex items-center gap-3">
                   <div
                     className="w-10 h-10 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: item.warna + '20' }}
+                    style={{ backgroundColor: `${item.warna}20` }}
                   >
                     <Users className="w-5 h-5" style={{ color: item.warna }} />
                   </div>
@@ -228,12 +228,16 @@ export default function AdminKategoriGuru() {
                 </div>
                 <div className="flex gap-1">
                   <button
+                    type="button"
+                    aria-label={`Edit kategori ${item.label}`}
                     onClick={() => handleEdit(item)}
                     className="p-1 text-blue-600 hover:bg-blue-50 rounded"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
+                    aria-label={`Hapus kategori ${item.label}`}
                     onClick={() => setShowConfirm({ id: item.id, label: item.label })}
                     className="p-1 text-red-600 hover:bg-red-50 rounded"
                   >

@@ -1,6 +1,6 @@
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryPrestasi } from '../utils/queries'
-import PrestasiClient, { PrestasiItem } from './PrestasiClient'
+import PrestasiClient, { type PrestasiItem } from './PrestasiClient'
 
 export const revalidate = 300
 

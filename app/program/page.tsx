@@ -1,4 +1,4 @@
-import { BookOpen, Clock, Users, DollarSign, CheckCircle } from 'lucide-react'
+import { BookOpen, CheckCircle, Clock, DollarSign, Users } from 'lucide-react'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryProgram } from '../utils/queries'
@@ -145,9 +145,9 @@ export default async function Program() {
                             <div className="mb-4">
                               <h4 className="font-semibold text-sm text-primary mb-2">Manfaat:</h4>
                               <ul className="space-y-1">
-                                {item.manfaat.slice(0, 3).map((manfaat, i) => (
+                                {item.manfaat.slice(0, 3).map((manfaat) => (
                                   <li
-                                    key={i}
+                                    key={manfaat}
                                     className="flex items-start gap-2 text-xs text-text/70"
                                   >
                                     <CheckCircle className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />

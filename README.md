@@ -3,6 +3,7 @@
 Website profil sekolah modern dengan Next.js 14, TypeScript, Tailwind CSS, Prisma, Framer Motion, dan Lucide React.
 
 ## Fitur Utama
+
 - Desain modern, elegan, dan profesional
 - Animasi interaktif dan micro-interactions
 - Efek glassmorphism dan aurora gradient
@@ -23,6 +24,7 @@ npm start
 ```
 
 ## Catatan Produksi
+
 - Halaman publik di-ISR (revalidate) agar cepat dan tetap up to date.
 - Library berat (Leaflet, editor markdown, DnD) lazy-load hanya saat diperlukan.
 - Gambar menggunakan `next/image` dengan `sizes` responsif.
@@ -30,4 +32,3 @@ npm start
 ---
 
 Dibuat dengan â¤ï¸ Zul Ilmi Ihsan
-

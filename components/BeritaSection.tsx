@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
+import { ArrowRight, Calendar } from 'lucide-react'
 import Image from 'next/image'
-import { Calendar, ArrowRight } from 'lucide-react'
-import { LoadingSpinner, CardSkeleton } from './LoadingSpinner'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { logError } from '../app/utils/logger'
+import { CardSkeleton, LoadingSpinner } from './LoadingSpinner'
 
 interface Berita {
   id: number

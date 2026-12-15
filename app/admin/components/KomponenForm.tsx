@@ -1,7 +1,8 @@
 'use client'
 
-import { ReactNode } from 'react'
-import { LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useId } from 'react'
 
 // ===== ADMIN BUTTON =====
 interface AdminButtonProps {
@@ -229,12 +230,13 @@ export function AdminFormField({
   children,
   className = '',
 }: AdminFormFieldProps) {
+  const labelId = useId()
   return (
-    <div className={`space-y-2 ${className}`}>
-      <label className="block text-sm font-medium text-gray-700">
+    <div className={`space-y-2 ${className}`} role="group" aria-labelledby={labelId}>
+      <div id={labelId} className="block text-sm font-medium text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
-      </label>
+      </div>
       {children}
     </div>
   )

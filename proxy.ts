@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 function buildCspHeader(nonce: string): string {
   const isDev = process.env.NODE_ENV === 'development'
@@ -20,11 +20,11 @@ function buildCspHeader(nonce: string): string {
 }
 
 /**
- * Edge middleware providing:
+ * Next.js 16 Edge Proxy providing:
  * 1. Per-request cryptographic nonce CSP header across all routes.
  * 2. Session-cookie guard redirecting unauthenticated /admin requests to /admin/masuk.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID())
   const csp = buildCspHeader(nonce)
   const { pathname } = request.nextUrl

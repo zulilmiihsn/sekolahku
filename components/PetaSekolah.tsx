@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo } from 'react'
 import L from 'leaflet'
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { useMemo } from 'react'
+import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
 interface PetaSekolahProps {

@@ -1,23 +1,24 @@
 'use client'
 
 import {
-  Newspaper,
-  Home,
-  User,
-  BookOpen,
-  Users,
   Award,
+  BookOpen,
   Building2,
-  Settings,
+  Home,
   LogOut,
   MapPin,
-  UploadCloud,
   Menu,
+  Newspaper,
+  Settings,
+  UploadCloud,
+  User,
+  Users,
   X,
 } from 'lucide-react'
-import { useEffect, useState, useRef } from 'react'
-import { clientFetchSiteName } from '../utils/api'
 import dynamic from 'next/dynamic'
+import { useEffect, useRef, useState } from 'react'
+import { clientFetchSiteName } from '../utils/api'
+
 const AdminBerita = dynamic(() => import('./components/AdminBerita'), { ssr: false })
 const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), { ssr: false })
 const AdminPrestasi = dynamic(() => import('./components/AdminPrestasi'), { ssr: false })
@@ -104,6 +105,7 @@ export default function AdminDashboardClient() {
             return (
               <button
                 key={item.key}
+                type="button"
                 onClick={() => setActiveTab(item.key)}
                 className={`group flex items-center gap-3 mx-3 px-4 py-3 rounded-xl text-sm font-medium transition-all flex-shrink-0 ${active ? 'bg-primary/10 text-primary shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
               >
@@ -119,6 +121,7 @@ export default function AdminDashboardClient() {
         </nav>
         <div className="mt-auto px-6 py-5 border-t border-gray-100 flex-shrink-0">
           <button
+            type="button"
             onClick={handleLogout}
             className="flex items-center gap-2 text-gray-600 hover:text-red-600 font-semibold text-sm transition-colors"
           >
@@ -134,6 +137,7 @@ export default function AdminDashboardClient() {
           {siteName || 'Sekolah Modern'}
         </span>
         <button
+          type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
         >
@@ -159,6 +163,7 @@ export default function AdminDashboardClient() {
             {siteName || 'Sekolah Modern'}
           </span>
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(false)}
             className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
           >
@@ -174,6 +179,7 @@ export default function AdminDashboardClient() {
               return (
                 <button
                   key={item.key}
+                  type="button"
                   onClick={() => {
                     setActiveTab(item.key)
                     setIsMobileMenuOpen(false)
@@ -195,6 +201,7 @@ export default function AdminDashboardClient() {
         {/* Mobile Sidebar Footer */}
         <div className="border-t border-gray-100 p-4 flex-shrink-0">
           <button
+            type="button"
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all"
           >

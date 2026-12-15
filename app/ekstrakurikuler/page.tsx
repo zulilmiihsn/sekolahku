@@ -1,6 +1,6 @@
 import AnimasiHalaman from '../../components/AnimasiHalaman'
-import EkstraClient from './EkstraClient'
 import { queryEkstrakurikuler } from '../utils/queries'
+import EkstraClient from './EkstraClient'
 
 export const revalidate = 120
 

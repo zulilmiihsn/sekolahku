@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, ChangeEvent, FormEvent } from 'react'
-import { User, GraduationCap, FileText, CheckCircle } from 'lucide-react'
+import { CheckCircle, FileText, GraduationCap, User } from 'lucide-react'
+import { type ChangeEvent, type FormEvent, useState } from 'react'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 
 const INITIAL_FORM = {

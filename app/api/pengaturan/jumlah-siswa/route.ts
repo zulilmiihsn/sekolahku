@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
+import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
 
 const jumlahSiswaSchema = z.object({
   jumlah_siswa: z.coerce.number().int().min(0).max(1_000_000),

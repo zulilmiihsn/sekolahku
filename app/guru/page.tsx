@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import { Users } from 'lucide-react'
+import Image from 'next/image'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryGuru } from '../utils/queries'
 

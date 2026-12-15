@@ -1,10 +1,10 @@
-import Hero from '../components/Sampul'
 import BeritaSection from '../components/BeritaSection'
-import GaleriSection, { GaleriSectionItem } from '../components/GaleriSection'
+import GaleriSection, { type GaleriSectionItem } from '../components/GaleriSection'
 import HomeKontakSection from '../components/HomeKontakSection'
 import LazyPetaSekolah from '../components/LazyPetaSekolah'
-import { querySiteName } from './utils/queries'
+import Hero from '../components/Sampul'
 import { logError } from './utils/logger'
+import { querySiteName } from './utils/queries'
 
 export const revalidate = 60
 

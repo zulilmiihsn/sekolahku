@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { ZodSchema } from 'zod'
+import { type NextRequest, NextResponse } from 'next/server'
+import type { ZodSchema } from 'zod'
 import { guardAdmin } from './auth'
+import type { JWTPayload } from './jwt'
 import { rateLimits } from './rateLimit'
-import { JWTPayload } from './jwt'
 
 export function parsePagination(searchParams: URLSearchParams, defaultLimit = 12, maxLimit = 50) {
   const rawPage = Number.parseInt(searchParams.get('page') || '1', 10)

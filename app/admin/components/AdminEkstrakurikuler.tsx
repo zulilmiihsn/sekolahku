@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, FormEvent, ChangeEvent } from 'react'
-import { BookOpen, Plus, Edit, Trash2 } from 'lucide-react'
-import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './KomponenForm'
-import { AdminModal, AdminAlert, AdminConfirmModal } from './KomponenUi'
+import { BookOpen, Edit, Plus, Trash2 } from 'lucide-react'
+import { type ChangeEvent, type FormEvent, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { useAdminCrud } from '../hooks/useAdminCrud'
 import { uploadAdminImage } from '../utils/uploadImage'
+import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
+import { AdminAlert, AdminConfirmModal, AdminModal } from './KomponenUi'
 
 interface Ekstrakurikuler {
   id: number

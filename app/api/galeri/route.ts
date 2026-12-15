@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { supabase } from '../../utils/supabaseClient'
-import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import { supabase } from '../../utils/supabaseClient'
 
 export const revalidate = 300
 

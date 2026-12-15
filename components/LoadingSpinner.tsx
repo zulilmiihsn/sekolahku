@@ -1,4 +1,4 @@
-import { LoadingSpinnerProps } from '@/types'
+import type { LoadingSpinnerProps } from '@/types'
 
 export function LoadingSpinner({ size = 'md', className = '', message }: LoadingSpinnerProps) {
   const sizeClasses = {
@@ -29,11 +29,13 @@ export function SkeletonLoader({
   lines?: number
   className?: string
 }) {
+  const rowIds = Array.from({ length: lines }, (_, idx) => `skeleton-row-${idx + 1}`)
+
   return (
     <div className={`animate-pulse ${className}`}>
-      {Array.from({ length: lines }).map((_, i) => (
+      {rowIds.map((rowId, i) => (
         <div
-          key={i}
+          key={rowId}
           className={`h-4 bg-gray-200 rounded mb-2 ${i === lines - 1 ? 'w-3/4' : 'w-full'}`}
         />
       ))}

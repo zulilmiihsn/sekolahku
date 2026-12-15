@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { verifyToken, generateTokenPair } from '../../utils/jwt'
-import { supabaseAdmin } from '../../utils/supabaseAdmin'
-import { rateLimits } from '../../utils/rateLimit'
+import { type NextRequest, NextResponse } from 'next/server'
+import { generateTokenPair, verifyToken } from '../../utils/jwt'
 import { logError } from '../../utils/logger'
+import { rateLimits } from '../../utils/rateLimit'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
 
 const COOKIE_OPTIONS = {
   httpOnly: true,

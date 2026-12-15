@@ -1,8 +1,8 @@
 import { cookies } from 'next/headers'
-import { NextRequest, NextResponse } from 'next/server'
-import { verifyToken, extractTokenFromHeader, JWTPayload } from './jwt'
-import { supabaseAdmin } from './supabaseAdmin'
+import { type NextRequest, NextResponse } from 'next/server'
+import { extractTokenFromHeader, type JWTPayload, verifyToken } from './jwt'
 import { logError } from './logger'
+import { supabaseAdmin } from './supabaseAdmin'
 
 async function verifyActiveUser(token: string): Promise<JWTPayload | null> {
   const payload = verifyToken(token, 'access')
@@ -38,7 +38,7 @@ export async function authenticateToken(request: NextRequest): Promise<JWTPayloa
 
 export async function requireAdmin(request: NextRequest): Promise<JWTPayload | null> {
   const user = await authenticateToken(request)
-  if (!user || user.role !== 'admin') return null
+  if (user?.role !== 'admin') return null
   return user
 }
 
@@ -65,7 +65,7 @@ export async function guardAdmin(
 /** Server Component helper to verify the admin session cookie. */
 export async function verifyAdminSession(): Promise<JWTPayload | null> {
   try {
-    const cookieStore = cookies()
+    const cookieStore = await cookies()
     const accessToken = cookieStore.get('access_token')?.value
     if (accessToken) {
       const user = await verifyActiveUser(accessToken)

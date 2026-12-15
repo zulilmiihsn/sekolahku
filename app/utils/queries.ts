@@ -1,6 +1,6 @@
-import { supabase } from './supabaseClient'
-import { getSettingValue, getSettingValues } from './settingsStore'
 import { logError } from './logger'
+import { getSettingValue, getSettingValues } from './settingsStore'
+import { supabase } from './supabaseClient'
 
 export interface KontakInfo {
   alamat: string

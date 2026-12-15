@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { ZodObject, ZodRawShape, z } from 'zod'
-import { supabase } from './supabaseClient'
-import { supabaseAdmin } from './supabaseAdmin'
-import { CacheContentType, getCacheHeaders } from './cache'
+import { type NextRequest, NextResponse } from 'next/server'
+import { type ZodObject, type ZodRawShape, z } from 'zod'
 import { guardAdminRequest, parseValidatedBody } from './apiHelpers'
+import { type CacheContentType, getCacheHeaders } from './cache'
 import { logError } from './logger'
+import { supabaseAdmin } from './supabaseAdmin'
+import { supabase } from './supabaseClient'
 
 interface CrudRouteConfig<T extends ZodRawShape> {
   table: string
@@ -35,7 +35,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
     id: z.union([z.number().int().positive(), z.string().min(1)]),
   })
 
-  async function GET() {
+  async function handleGet() {
     try {
       const { data, error } = await supabase
         .from(table)
@@ -59,7 +59,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
     }
   }
 
-  async function POST(req: NextRequest) {
+  async function handlePost(req: NextRequest) {
     const { response: authRes } = await guardAdminRequest(req)
     if (authRes) return authRes
 
@@ -82,7 +82,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
     return NextResponse.json(data?.[0] || {}, { status: 201 })
   }
 
-  async function PUT(req: NextRequest) {
+  async function handlePut(req: NextRequest) {
     const { response: authRes } = await guardAdminRequest(req)
     if (authRes) return authRes
 
@@ -107,7 +107,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
     return NextResponse.json(data?.[0] || {})
   }
 
-  async function DELETE(req: NextRequest) {
+  async function handleDelete(req: NextRequest) {
     const { response: authRes } = await guardAdminRequest(req)
     if (authRes) return authRes
 
@@ -125,5 +125,5 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
     return NextResponse.json({ success: true })
   }
 
-  return { GET, POST, PUT, DELETE }
+  return { GET: handleGet, POST: handlePost, PUT: handlePut, DELETE: handleDelete }
 }

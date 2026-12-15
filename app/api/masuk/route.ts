@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
+import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { generateTokenPair } from '../../utils/jwt'
-import { rateLimits } from '../../utils/rateLimit'
 import { logError } from '../../utils/logger'
+import { rateLimits } from '../../utils/rateLimit'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, 'Username wajib diisi'),

@@ -1,5 +1,5 @@
-import { supabase } from './supabaseClient'
 import { supabaseAdmin } from './supabaseAdmin'
+import { supabase } from './supabaseClient'
 
 /** Reads a single key from the Setting table. */
 export async function getSettingValue(key: string): Promise<string | null> {

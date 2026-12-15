@@ -1,7 +1,7 @@
 'use client'
 
-import { Save, Check } from 'lucide-react'
-import { AdminFormField, AdminInput, AdminButton } from './KomponenForm'
+import { Check, Save } from 'lucide-react'
+import { AdminButton, AdminFormField, AdminInput } from './KomponenForm'
 
 interface ProfilStatFieldProps {
   label: string

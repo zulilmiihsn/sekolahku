@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { X, ChevronLeft, ChevronRight, Trophy, Award, Calendar } from 'lucide-react'
+import { Award, Calendar, ChevronLeft, ChevronRight, Trophy, X } from 'lucide-react'
 import Image from 'next/image'
+import { useCallback, useEffect, useState } from 'react'
 import AnimasiSection from '../../components/AnimasiSection'
 
 export interface PrestasiItem {

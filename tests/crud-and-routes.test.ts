@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll } from 'bun:test'
+import { beforeAll, describe, expect, it } from 'bun:test'
 import { NextRequest } from 'next/server'
 
 beforeAll(() => {
@@ -8,12 +8,12 @@ beforeAll(() => {
   process.env.JWT_SECRET = 'test-jwt-secret-must-be-at-least-32-characters-long'
 })
 
-describe('Nonce-based CSP middleware', () => {
+describe('Nonce-based CSP proxy', () => {
   it('emits unique per-request nonces and strict CSP headers on public routes', async () => {
-    const { middleware } = await import('../middleware')
+    const { proxy } = await import('../proxy')
 
-    const res1 = middleware(new NextRequest('http://localhost:3000/'))
-    const res2 = middleware(new NextRequest('http://localhost:3000/berita'))
+    const res1 = proxy(new NextRequest('http://localhost:3000/'))
+    const res2 = proxy(new NextRequest('http://localhost:3000/berita'))
 
     const csp1 = res1.headers.get('Content-Security-Policy') || ''
     const csp2 = res2.headers.get('Content-Security-Policy') || ''
@@ -25,21 +25,21 @@ describe('Nonce-based CSP middleware', () => {
   })
 
   it('redirects unauthenticated /admin requests while preserving CSP header', async () => {
-    const { middleware } = await import('../middleware')
+    const { proxy } = await import('../proxy')
 
-    const res = middleware(new NextRequest('http://localhost:3000/admin'))
+    const res = proxy(new NextRequest('http://localhost:3000/admin'))
     expect(res.status).toBe(307)
     expect(res.headers.get('location')).toContain('/admin/masuk')
     expect(res.headers.get('Content-Security-Policy')).toContain("'nonce-")
   })
 
   it('allows /admin when session cookie is present', async () => {
-    const { middleware } = await import('../middleware')
+    const { proxy } = await import('../proxy')
 
     const req = new NextRequest('http://localhost:3000/admin', {
       headers: { cookie: 'access_token=dummy-token' },
     })
-    const res = middleware(req)
+    const res = proxy(req)
     expect(res.status).toBe(200)
   })
 })
@@ -113,7 +113,9 @@ describe('API route auth & validation guards', () => {
     expect((await pendaftaran.POST(badRegReq)).status).toBe(400)
 
     const badIdReq = new NextRequest('http://localhost:3000/api/berita/abc')
-    expect((await beritaDetail.GET(badIdReq, { params: { id: 'abc' } })).status).toBe(400)
+    expect(
+      (await beritaDetail.GET(badIdReq, { params: Promise.resolve({ id: 'abc' }) })).status
+    ).toBe(400)
   })
 })
 

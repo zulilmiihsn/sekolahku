@@ -1,8 +1,8 @@
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
-import { ErrorBoundary } from '../components/ErrorBoundary'
 import AppShell from '../components/AppShell'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { queryKontak, querySiteName } from './utils/queries'
 
 const plusJakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' })

@@ -1,6 +1,6 @@
+import { ArrowRight, Calendar, Newspaper } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Newspaper, Calendar, ArrowRight } from 'lucide-react'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryBeritaList } from '../utils/queries'

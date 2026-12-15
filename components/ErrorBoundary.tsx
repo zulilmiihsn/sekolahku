@@ -1,7 +1,7 @@
 'use client'
 
-import { Component, ErrorInfo, ReactNode } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { logError } from '../app/utils/logger'
 
 interface Props {

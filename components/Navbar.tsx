@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
-import { useState, useEffect } from 'react'
 import { Menu, X } from 'lucide-react'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 const NAV_LINKS = [
   { href: '/', label: 'Beranda' },
@@ -64,7 +64,6 @@ export default function Navbar({
   return (
     <nav
       className="bg-white/95 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50"
-      role="navigation"
       aria-label="Main navigation"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -111,6 +110,7 @@ export default function Navbar({
           {/* Mobile menu button */}
           <div className="lg:hidden">
             <button
+              type="button"
               onClick={() => setIsOpen(!isOpen)}
               className="text-gray-600 hover:text-primary focus:outline-none focus:text-primary p-2 rounded-lg hover:bg-gray-50 transition-colors duration-200 min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label={isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 interface RateLimitEntry {
   count: number
@@ -24,7 +24,7 @@ function getClientIp(req: NextRequest): string {
     const first = forwarded.split(',')[0]?.trim()
     if (first) return first
   }
-  return req.ip || req.headers.get('x-real-ip') || 'unknown'
+  return req.headers.get('x-real-ip') || 'unknown'
 }
 
 function incrementMemory(key: string, maxRequests: number, windowMs: number): RateLimitResult {

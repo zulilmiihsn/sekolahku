@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
-import AdminDashboardClient from './AdminDashboardClient'
 import { verifyAdminSession } from '../utils/auth'
+import AdminDashboardClient from './AdminDashboardClient'
 
 export const dynamic = 'force-dynamic'
 

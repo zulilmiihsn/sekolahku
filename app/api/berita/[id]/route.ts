@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { supabase } from '../../../utils/supabaseClient'
-import { supabaseAdmin } from '../../../utils/supabaseAdmin'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
+import { supabaseAdmin } from '../../../utils/supabaseAdmin'
+import { supabase } from '../../../utils/supabaseClient'
 
 const updateBeritaSchema = z.object({
   judul: z.string().trim().min(2).max(200).optional(),
@@ -13,8 +13,9 @@ const updateBeritaSchema = z.object({
   gambar: z.string().trim().optional(),
 })
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
-  const numericId = Number.parseInt(params.id, 10)
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const numericId = Number.parseInt(id, 10)
   if (!Number.isFinite(numericId) || numericId <= 0) {
     return NextResponse.json({ error: 'ID berita tidak valid' }, { status: 400 })
   }
@@ -50,17 +51,18 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   }
 }
 
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { response: authRes } = await guardAdminRequest(req)
   if (authRes) return authRes
 
   const { data: body, response } = await parseValidatedBody(req, updateBeritaSchema)
   if (response) return response
 
+  const { id } = await params
   const { data, error } = await supabaseAdmin
     .from('Berita')
     .update(body)
-    .eq('id', params.id)
+    .eq('id', id)
     .select('id, judul, deskripsi, gambar, tanggal, konten')
 
   if (error) {
@@ -71,11 +73,12 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   return NextResponse.json(data?.[0] || {})
 }
 
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { response: authRes } = await guardAdminRequest(req)
   if (authRes) return authRes
 
-  const { error } = await supabaseAdmin.from('Berita').delete().eq('id', params.id)
+  const { id } = await params
+  const { error } = await supabaseAdmin.from('Berita').delete().eq('id', id)
   if (error) {
     logError('Berita DELETE error', error.message, 'API')
     return NextResponse.json({ error: 'Gagal menghapus berita' }, { status: 500 })

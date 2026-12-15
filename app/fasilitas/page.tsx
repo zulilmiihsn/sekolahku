@@ -1,4 +1,4 @@
-import { Building2, Users, Wifi, Car, BookOpen, Monitor } from 'lucide-react'
+import { BookOpen, Building2, Car, Monitor, Users, Wifi } from 'lucide-react'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryFasilitas } from '../utils/queries'

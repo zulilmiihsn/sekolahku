@@ -3,6 +3,7 @@
 ## ❌ Masalah yang Ditemukan
 
 Error 500 pada API routes disebabkan oleh:
+
 1. **Row Level Security (RLS)** aktif di tabel Setting
 2. **Tabel Setting** belum memiliki data awal
 
@@ -142,6 +143,7 @@ ALTER TABLE Berita DISABLE ROW LEVEL SECURITY;
 ## 🔍 Troubleshooting
 
 Jika masih ada error:
+
 1. Pastikan file `.env` sudah ada dengan konfigurasi Supabase yang benar
 2. Pastikan RLS sudah dimatikan untuk semua tabel
 3. Cek console browser untuk error detail
@@ -150,6 +152,7 @@ Jika masih ada error:
 ## 📞 Bantuan
 
 Jika masih ada masalah, periksa:
+
 - Konfigurasi Supabase di `.env`
 - Status RLS di Supabase Dashboard
 - Log error di browser console

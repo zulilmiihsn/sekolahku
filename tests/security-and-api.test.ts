@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll } from 'bun:test'
+import { beforeAll, describe, expect, it } from 'bun:test'
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 
@@ -113,9 +113,9 @@ describe('API helpers: pagination, validation, and admin guard', () => {
     expect(validRes.data).toEqual({ nama: 'Matematika' })
   })
 
-  it('rejects unauthenticated requests on admin guard and middleware', async () => {
+  it('rejects unauthenticated requests on admin guard and proxy', async () => {
     const { guardAdmin } = await import('../app/utils/auth')
-    const { middleware } = await import('../middleware')
+    const { proxy } = await import('../proxy')
 
     const anonApiReq = new NextRequest('http://localhost:3000/api/fasilitas', { method: 'POST' })
     const guarded = await guardAdmin(anonApiReq)
@@ -123,11 +123,11 @@ describe('API helpers: pagination, validation, and admin guard', () => {
     expect(guarded.response?.status).toBe(401)
 
     const anonAdminPageReq = new NextRequest('http://localhost:3000/admin')
-    const mwRes = middleware(anonAdminPageReq)
+    const mwRes = proxy(anonAdminPageReq)
     expect(mwRes.status).toBe(307)
     expect(mwRes.headers.get('location')).toContain('/admin/masuk')
 
     const loginPageReq = new NextRequest('http://localhost:3000/admin/masuk')
-    expect(middleware(loginPageReq).status).toBe(200)
+    expect(proxy(loginPageReq).status).toBe(200)
   })
 })

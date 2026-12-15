@@ -1,4 +1,4 @@
-import { Camera, Calendar } from 'lucide-react'
+import { Calendar, Camera } from 'lucide-react'
 import Image from 'next/image'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'

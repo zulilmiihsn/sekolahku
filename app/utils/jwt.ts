@@ -71,7 +71,7 @@ export function verifyToken(token: string, expectedType?: TokenType): JWTPayload
 }
 
 export function extractTokenFromHeader(authHeader: string | undefined): string | null {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!authHeader?.startsWith('Bearer ')) {
     return null
   }
   return authHeader.slice(7).trim() || null

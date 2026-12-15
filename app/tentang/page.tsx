@@ -1,4 +1,4 @@
-import { BookOpen, Target, Users, Heart } from 'lucide-react'
+import { BookOpen, Heart, Target, Users } from 'lucide-react'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryTentang } from '../utils/queries'
@@ -67,7 +67,7 @@ export default async function Tentang() {
                       </div>
                       <ul className="space-y-3">
                         {tentang.misi.map((misi: string, index: number) => (
-                          <li key={index} className="flex items-start gap-3">
+                          <li key={misi} className="flex items-start gap-3">
                             <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
                               <span className="text-primary text-sm font-bold">{index + 1}</span>
                             </div>
@@ -115,8 +115,8 @@ export default async function Tentang() {
                         title: 'Responsibility',
                         desc: 'Bertanggung jawab atas tindakan dan keputusan yang diambil',
                       },
-                    ].map((nilai, index) => (
-                      <div key={index} className="text-center">
+                    ].map((nilai) => (
+                      <div key={nilai.title} className="text-center">
                         <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
                           <Heart className="w-8 h-8 text-primary" />
                         </div>

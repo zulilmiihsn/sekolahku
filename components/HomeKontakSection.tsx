@@ -1,5 +1,5 @@
+import { GraduationCap, Mail, MapPin, Phone } from 'lucide-react'
 import Link from 'next/link'
-import { MapPin, Phone, Mail, GraduationCap } from 'lucide-react'
 import type { KontakInfo } from '../app/utils/queries'
 
 interface HomeKontakSectionProps {

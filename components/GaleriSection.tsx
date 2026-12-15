@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import Image from 'next/image'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { LoadingSpinner } from './LoadingSpinner'
+import Image from 'next/image'
+import { useCallback, useEffect, useState } from 'react'
 import { logError } from '../app/utils/logger'
+import { LoadingSpinner } from './LoadingSpinner'
 
 export interface GaleriSectionItem {
   id: number
@@ -114,18 +114,11 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {galeri.map((item) => (
-          <article
+          <button
             key={item.id}
-            className="bg-white/80 rounded-xl sm:rounded-2xl shadow-lg overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer group"
+            type="button"
+            className="text-left bg-white/80 rounded-xl sm:rounded-2xl shadow-lg overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer group"
             onClick={() => openLightbox(item, 0)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                openLightbox(item, 0)
-              }
-            }}
             aria-label={`Lihat galeri: ${item.judul}`}
           >
             {item.foto.length > 0 && (
@@ -157,7 +150,7 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
               </h3>
               <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">{item.deskripsi}</p>
             </div>
-          </article>
+          </button>
         ))}
       </div>
 

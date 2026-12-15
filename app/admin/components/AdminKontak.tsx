@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { MapPin, Save, Phone, Mail, Clock, Globe } from 'lucide-react'
-import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './KomponenForm'
-import { AdminAlert } from './KomponenUi'
+import { Clock, Globe, Mail, MapPin, Phone, Save } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
+import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
+import { AdminAlert } from './KomponenUi'
 
 interface KontakData {
   alamat: string
@@ -65,11 +65,7 @@ export default function AdminKontak() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const res = await fetch('/api/pengaturan/kontak')
       if (!res.ok) throw new Error('Gagal memuat data kontak')
@@ -101,7 +97,11 @@ export default function AdminKontak() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    void fetchData()
+  }, [fetchData])
 
   const handleSave = async () => {
     setSaving(true)

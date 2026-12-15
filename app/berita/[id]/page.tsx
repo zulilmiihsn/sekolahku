@@ -1,15 +1,20 @@
-import Link from 'next/link'
-import Image from 'next/image'
-import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import Image from 'next/image'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import AnimasiHalaman from '../../../components/AnimasiHalaman'
 import { queryBeritaById } from '../../utils/queries'
 
 export const revalidate = 300
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const numericId = Number.parseInt(params.id, 10)
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const numericId = Number.parseInt(id, 10)
   if (!Number.isFinite(numericId)) return { title: 'Berita Tidak Ditemukan' }
 
   const berita = await queryBeritaById(numericId)
@@ -21,8 +26,9 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   }
 }
 
-export default async function DetailBerita({ params }: { params: { id: string } }) {
-  const numericId = Number.parseInt(params.id, 10)
+export default async function DetailBerita({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const numericId = Number.parseInt(id, 10)
   if (!Number.isFinite(numericId)) notFound()
 
   const berita = await queryBeritaById(numericId)

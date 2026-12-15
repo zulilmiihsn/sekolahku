@@ -1,7 +1,7 @@
 'use client'
 
-import { ReactNode, useEffect } from 'react'
-import { X, CheckCircle, AlertCircle, Info } from 'lucide-react'
+import { AlertCircle, CheckCircle, Info, X } from 'lucide-react'
+import { type ReactNode, useEffect } from 'react'
 
 interface AdminModalProps {
   isOpen: boolean
