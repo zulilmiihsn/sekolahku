@@ -3,7 +3,13 @@
  * FAQ list). Split from `contentQueries` because these read key/value
  * settings via `settingsStore` rather than entity tables.
  */
-import { DEFAULT_FAQ_ITEMS, DEFAULT_KONTAK, DEFAULT_SITE_NAME } from '../defaults'
+import {
+  DEFAULT_FAQ_ITEMS,
+  DEFAULT_IDENTITAS_SEKOLAH,
+  DEFAULT_KONTAK,
+  DEFAULT_SITE_NAME,
+  type IdentitasSekolah,
+} from '../defaults'
 import { logError } from '../logger'
 import {
   getSettingValue,
@@ -66,5 +72,31 @@ export async function queryFaq() {
   } catch (error) {
     logError('queryFaq exception', error instanceof Error ? error.message : String(error), 'QUERY')
     return DEFAULT_FAQ_ITEMS
+  }
+}
+
+export async function queryIdentitasSekolah(): Promise<IdentitasSekolah> {
+  try {
+    const raw = await getSettingValue(SETTING_KEYS.identitasSekolah)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<IdentitasSekolah>
+      return {
+        ...DEFAULT_IDENTITAS_SEKOLAH,
+        ...parsed,
+        agenda: Array.isArray(parsed.agenda) ? parsed.agenda : DEFAULT_IDENTITAS_SEKOLAH.agenda,
+        dokumen: Array.isArray(parsed.dokumen) ? parsed.dokumen : DEFAULT_IDENTITAS_SEKOLAH.dokumen,
+        testimoni: Array.isArray(parsed.testimoni)
+          ? parsed.testimoni
+          : DEFAULT_IDENTITAS_SEKOLAH.testimoni,
+      }
+    }
+    return DEFAULT_IDENTITAS_SEKOLAH
+  } catch (error) {
+    logError(
+      'queryIdentitasSekolah exception',
+      error instanceof Error ? error.message : String(error),
+      'QUERY'
+    )
+    return DEFAULT_IDENTITAS_SEKOLAH
   }
 }

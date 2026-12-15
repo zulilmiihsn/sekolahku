@@ -4,14 +4,16 @@ import { usePathname } from 'next/navigation'
 import type { KontakInfo } from '../app/utils/queries'
 import Footer from './Footer'
 import Navbar from './Navbar'
+import WhatsAppButton from './WhatsAppButton'
 
 interface AppShellProps {
   children: React.ReactNode
   siteName: string
   kontak: KontakInfo
+  whatsapp?: string
 }
 
-export default function AppShell({ children, siteName, kontak }: AppShellProps) {
+export default function AppShell({ children, siteName, kontak, whatsapp }: AppShellProps) {
   const pathname = usePathname()
   const isAdmin = pathname?.startsWith('/admin')
 
@@ -29,6 +31,7 @@ export default function AppShell({ children, siteName, kontak }: AppShellProps) 
         {children}
       </main>
       <Footer initialSiteName={siteName} initialKontak={kontak} />
+      <WhatsAppButton phone={whatsapp} siteName={siteName} />
     </div>
   )
 }

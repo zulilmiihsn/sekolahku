@@ -1,0 +1,100 @@
+import { type NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
+import { getCacheHeaders } from '../../../utils/cache'
+import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from '../../../utils/defaults'
+import { logError } from '../../../utils/logger'
+import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
+
+const agendaItemSchema = z.object({
+  id: z.string().min(1).max(60),
+  judul: z.string().trim().min(1).max(160),
+  tanggal: z.string().trim().min(1).max(80),
+  kategori: z.string().trim().min(1).max(60),
+  keterangan: z.string().trim().max(400).optional().default(''),
+})
+
+const dokumenItemSchema = z.object({
+  id: z.string().min(1).max(60),
+  judul: z.string().trim().min(1).max(160),
+  kategori: z.string().trim().min(1).max(60),
+  ukuran: z.string().trim().max(60).optional().default(''),
+  url: z
+    .string()
+    .trim()
+    .min(1)
+    .max(500)
+    .refine((u) => u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'), {
+      message: 'URL dokumen harus diawali / atau https://',
+    }),
+})
+
+const testimoniItemSchema = z.object({
+  id: z.string().min(1).max(60),
+  nama: z.string().trim().min(1).max(120),
+  peran: z.string().trim().min(1).max(120),
+  isi: z.string().trim().min(5).max(600),
+})
+
+const identitasSchema = z.object({
+  npsn: z.string().trim().max(30).default(''),
+  akreditasi: z.string().trim().max(60).default(''),
+  tahunAkreditasi: z.string().trim().max(10).default(''),
+  kurikulum: z.string().trim().max(100).default(''),
+  whatsapp: z.string().trim().max(30).default(''),
+  kepsekNama: z.string().trim().max(150).default(''),
+  kepsekJabatan: z.string().trim().max(100).default('Kepala Sekolah'),
+  kepsekSambutan: z.string().trim().max(2000).default(''),
+  kepsekFoto: z.string().trim().max(500).default(''),
+  pengumumanAktif: z.boolean().default(false),
+  pengumumanTeks: z.string().trim().max(300).default(''),
+  pengumumanLink: z.string().trim().max(200).default('/pendaftaran'),
+  agenda: z.array(agendaItemSchema).max(30).default([]),
+  dokumen: z.array(dokumenItemSchema).max(30).default([]),
+  testimoni: z.array(testimoniItemSchema).max(20).default([]),
+})
+
+export async function GET() {
+  try {
+    const { value: raw, error } = await getSettingValueResult(SETTING_KEYS.identitasSekolah)
+    if (error) {
+      logError('Setting identitas GET error', error, 'API')
+      return degradedResponse(DEFAULT_IDENTITAS_SEKOLAH)
+    }
+
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<IdentitasSekolah>
+      return NextResponse.json(
+        { ...DEFAULT_IDENTITAS_SEKOLAH, ...parsed },
+        { headers: getCacheHeaders('settings') }
+      )
+    }
+
+    return NextResponse.json(DEFAULT_IDENTITAS_SEKOLAH, { headers: getCacheHeaders('settings') })
+  } catch (error) {
+    logError(
+      'Setting identitas GET exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
+    return degradedResponse(DEFAULT_IDENTITAS_SEKOLAH)
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, identitasSchema)
+  if (response) return response
+
+  const { error } = await upsertSettings([
+    { key: SETTING_KEYS.identitasSekolah, value: JSON.stringify(body) },
+  ])
+  if (error) {
+    logError('Setting identitas POST error', error, 'API')
+    return NextResponse.json({ error: 'Gagal menyimpan identitas sekolah' }, { status: 500 })
+  }
+
+  return NextResponse.json({ success: true, data: body })
+}

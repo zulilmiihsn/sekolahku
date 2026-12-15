@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { guardAdminRequest, parsePagination, parseValidatedBody } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
+import { formatRegistrationCode, PENDAFTARAN_STATUSES } from '../../utils/pendaftaranHelpers'
 import { rateLimits } from '../../utils/rateLimit'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 
@@ -16,6 +17,11 @@ const pendaftaranSchema = z.object({
   teleponOrangTua: z.string().trim().min(8, 'Nomor telepon orang tua tidak valid').max(30),
   pekerjaanOrangTua: z.string().trim().max(150).optional().default(''),
   alamatOrangTua: z.string().trim().max(500).optional().default(''),
+})
+
+const updateStatusSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  status: z.enum(PENDAFTARAN_STATUSES),
 })
 
 export async function GET(req: NextRequest) {
@@ -37,7 +43,12 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Gagal memuat data pendaftaran' }, { status: 500 })
     }
 
-    return NextResponse.json(data || [])
+    const enriched = (data || []).map((row) => ({
+      ...row,
+      kode_pendaftaran: formatRegistrationCode(row.id, row.created_at),
+    }))
+
+    return NextResponse.json(enriched, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     logError(
       'Pendaftaran GET exception',
@@ -80,10 +91,78 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Gagal menyimpan pendaftaran' }, { status: 500 })
     }
 
-    return NextResponse.json({ success: true, data: data?.[0] || payload }, { status: 201 })
+    const created = data?.[0]
+    const kodePendaftaran = created
+      ? formatRegistrationCode(created.id, created.created_at)
+      : formatRegistrationCode(0)
+
+    return NextResponse.json(
+      {
+        success: true,
+        kodePendaftaran,
+        data: created ? { ...created, kode_pendaftaran: kodePendaftaran } : payload,
+      },
+      { status: 201 }
+    )
   } catch (error) {
     logError(
       'Pendaftaran POST exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
+    return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const { data: body, response } = await parseValidatedBody(req, updateStatusSchema)
+  if (response) return response
+
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('Pendaftaran')
+      .update({ status: body.status })
+      .eq('id', body.id)
+      .select('id, nama_lengkap, status, created_at')
+
+    if (error) {
+      logError('Pendaftaran PATCH error', error.message, 'API')
+      return NextResponse.json({ error: 'Gagal memperbarui status pendaftaran' }, { status: 500 })
+    }
+
+    return NextResponse.json({ success: true, data: data?.[0] || null })
+  } catch (error) {
+    logError(
+      'Pendaftaran PATCH exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
+    return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  const id = new URL(req.url).searchParams.get('id')
+  if (!id) {
+    return NextResponse.json({ error: 'ID pendaftaran wajib diisi' }, { status: 400 })
+  }
+
+  try {
+    const { error } = await supabaseAdmin.from('Pendaftaran').delete().eq('id', id)
+    if (error) {
+      logError('Pendaftaran DELETE error', error.message, 'API')
+      return NextResponse.json({ error: 'Gagal menghapus pendaftaran' }, { status: 500 })
+    }
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    logError(
+      'Pendaftaran DELETE exception',
       error instanceof Error ? error.message : String(error),
       'API'
     )

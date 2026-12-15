@@ -23,6 +23,19 @@ export async function generateMetadata({
   return {
     title: berita.judul,
     description: berita.deskripsi,
+    openGraph: {
+      type: 'article',
+      title: berita.judul,
+      description: berita.deskripsi,
+      publishedTime: berita.tanggal,
+      images: berita.gambar ? [{ url: berita.gambar, alt: berita.judul }] : undefined,
+    },
+    twitter: {
+      card: berita.gambar ? 'summary_large_image' : 'summary',
+      title: berita.judul,
+      description: berita.deskripsi,
+      images: berita.gambar ? [berita.gambar] : undefined,
+    },
   }
 }
 

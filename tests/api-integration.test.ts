@@ -34,7 +34,9 @@ const MUTATION_ROUTES: RouteCase[] = [
   { path: 'prestasi', methods: ['POST', 'PUT', 'DELETE'] },
   { path: 'program', methods: ['POST', 'PUT', 'DELETE'] },
   { path: 'faq', methods: ['POST', 'PUT', 'DELETE'] },
+  { path: 'pendaftaran', methods: ['PATCH', 'DELETE'] },
   { path: 'pengaturan/deskripsi', methods: ['POST', 'PUT'] },
+  { path: 'pengaturan/identitas', methods: ['POST'] },
   { path: 'pengaturan/jumlah-guru', methods: ['POST', 'PUT'] },
   { path: 'pengaturan/jumlah-siswa', methods: ['POST', 'PUT'] },
   { path: 'pengaturan/jumlah-staff', methods: ['POST', 'PUT'] },
@@ -91,7 +93,7 @@ async function withFailingSupabase<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 describe('API integration: anonymous mutation guard', () => {
-  it('rejects every exported mutation handler with 401 (exact 29 handlers)', async () => {
+  it('rejects every exported mutation handler with 401 (exact 32 handlers)', async () => {
     const statuses: string[] = []
 
     for (const route of MUTATION_ROUTES) {
@@ -107,7 +109,7 @@ describe('API integration: anonymous mutation guard', () => {
       }
     }
 
-    expect(statuses.length).toBe(29)
+    expect(statuses.length).toBe(32)
   })
 
   it('rejects mutations bearing a forged access-token cookie', async () => {
@@ -122,6 +124,7 @@ describe('API integration: anonymous mutation guard', () => {
     await withFailingSupabase(async () => {
       const profil = await import('../app/api/profil-sekolah/route')
       const kontak = await import('../app/api/pengaturan/kontak/route')
+      const identitas = await import('../app/api/pengaturan/identitas/route')
       const namaSitus = await import('../app/api/pengaturan/nama-situs/route')
       const faq = await import('../app/api/faq/route')
       const fasilitas = await import('../app/api/fasilitas/route')
@@ -130,6 +133,7 @@ describe('API integration: anonymous mutation guard', () => {
       const cases: Array<[string, Response]> = [
         ['profil-sekolah', await profil.GET()],
         ['pengaturan/kontak', await kontak.GET()],
+        ['pengaturan/identitas', await identitas.GET()],
         ['pengaturan/nama-situs', await namaSitus.GET()],
         ['faq', await faq.GET()],
         ['fasilitas', await fasilitas.GET(new NextRequest('http://localhost:3000/api/fasilitas'))],
@@ -187,5 +191,50 @@ describe('API integration: anonymous mutation guard', () => {
     })
     const res = await pendaftaran.POST(req)
     expect(res.status).toBe(400)
+  })
+
+  it('rejects malformed PPDB status lookup requests with 400 before DB access', async () => {
+    const cek = await import('../app/api/pendaftaran/cek/route')
+    const req = new NextRequest('http://localhost:3000/api/pendaftaran/cek', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': '198.51.100.5' },
+      body: JSON.stringify({ kode: 'INVALID', email: 'bukan-email' }),
+    })
+    const res = await cek.POST(req)
+    expect(res.status).toBe(400)
+  })
+
+  it('formats/parses PPDB registration codes and neutralizes CSV formula injection', async () => {
+    const { formatRegistrationCode, parseRegistrationCode, sanitizeCsvCell } = await import(
+      '../app/utils/pendaftaranHelpers'
+    )
+    const code = formatRegistrationCode(42, '2026-07-10T00:00:00.000Z')
+    expect(code).toBe('PPDB-2026-0042')
+    expect(parseRegistrationCode(code)).toBe(42)
+    expect(parseRegistrationCode('ppdb-2026-0007')).toBe(7)
+    expect(parseRegistrationCode('BAD-CODE')).toBeNull()
+
+    expect(sanitizeCsvCell('=SUM(A1:A5)')).toBe(`"'=SUM(A1:A5)"`)
+    expect(sanitizeCsvCell('+cmd|"/C calc"!A0')).toBe(`"'+cmd|""/C calc""!A0"`)
+    expect(sanitizeCsvCell('-1+1')).toBe(`"'-1+1"`)
+    expect(sanitizeCsvCell('@evil')).toBe(`"'@evil"`)
+    expect(sanitizeCsvCell('Budi Santoso')).toBe('"Budi Santoso"')
+  })
+
+  it('generates valid robots.txt rules and sitemap entries resilient to DB outage', async () => {
+    const { default: robots } = await import('../app/robots')
+    const { default: sitemap } = await import('../app/sitemap')
+
+    const robotsConfig = robots()
+    const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules]
+    expect(rules[0]?.disallow).toEqual(expect.arrayContaining(['/admin', '/api']))
+    expect(String(robotsConfig.sitemap)).toContain('/sitemap.xml')
+
+    await withFailingSupabase(async () => {
+      const entries = await sitemap()
+      expect(entries.length).toBeGreaterThanOrEqual(11)
+      expect(entries.some((e) => e.url.endsWith('/pendaftaran'))).toBe(true)
+      expect(entries.some((e) => e.url.endsWith('/berita'))).toBe(true)
+    })
   })
 })

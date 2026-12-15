@@ -4,12 +4,15 @@ import {
   Award,
   BookOpen,
   Building2,
+  ClipboardList,
+  HelpCircle,
   Home,
   LogOut,
   MapPin,
   Menu,
   Newspaper,
   Settings,
+  ShieldCheck,
   UploadCloud,
   User,
   Users,
@@ -20,6 +23,10 @@ import { useEffect, useRef, useState } from 'react'
 import { clientFetchSiteName } from '../utils/api'
 import { adminFetch, adminJsonInit } from './utils/adminApi'
 
+const AdminOverview = dynamic(() => import('./components/AdminOverview'), { ssr: false })
+const AdminPendaftaran = dynamic(() => import('./components/AdminPendaftaran'), { ssr: false })
+const AdminIdentitas = dynamic(() => import('./components/AdminIdentitas'), { ssr: false })
+const AdminFaq = dynamic(() => import('./components/AdminFaq'), { ssr: false })
 const AdminBerita = dynamic(() => import('./components/AdminBerita'), { ssr: false })
 const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), { ssr: false })
 const AdminPrestasi = dynamic(() => import('./components/AdminPrestasi'), { ssr: false })
@@ -36,6 +43,8 @@ const AdminKontak = dynamic(() => import('./components/AdminKontak'), { ssr: fal
 
 const menu = [
   { key: 'dashboard', label: 'Dashboard', icon: <Home className="w-5 h-5" /> },
+  { key: 'pendaftaran', label: 'Pendaftaran PPDB', icon: <ClipboardList className="w-5 h-5" /> },
+  { key: 'identitas', label: 'Identitas & Agenda', icon: <ShieldCheck className="w-5 h-5" /> },
   { key: 'profil', label: 'Profil', icon: <User className="w-5 h-5" /> },
   { key: 'program', label: 'Program', icon: <BookOpen className="w-5 h-5" /> },
   { key: 'berita', label: 'Berita', icon: <Newspaper className="w-5 h-5" /> },
@@ -47,6 +56,7 @@ const menu = [
   { key: 'kontak', label: 'Kontak & Lokasi', icon: <MapPin className="w-5 h-5" /> },
   { key: 'galeri', label: 'Galeri', icon: <UploadCloud className="w-5 h-5" /> },
   { key: 'ekstrakurikuler', label: 'Ekstrakurikuler', icon: <BookOpen className="w-5 h-5" /> },
+  { key: 'faq', label: 'Tanya Jawab (FAQ)', icon: <HelpCircle className="w-5 h-5" /> },
 ]
 
 export default function AdminDashboardClient() {
@@ -92,7 +102,7 @@ export default function AdminDashboardClient() {
   }
 
   return (
-    <div className="h-screen w-screen flex bg-gray-50 overflow-hidden">
+    <div className="min-h-[100dvh] h-[100dvh] w-screen flex bg-gray-50 overflow-hidden">
       {/* Sidebar */}
       <aside className="hidden md:flex flex-col w-72 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-r border-gray-100 h-full shadow-sm z-20">
         <div className="px-6 py-6 border-b border-gray-100 flex-shrink-0">
@@ -241,19 +251,9 @@ export default function AdminDashboardClient() {
         <main className="flex-1 p-4 md:p-8 bg-gray-50 overflow-y-auto pt-16 md:pt-4">
           <div className="max-w-5xl mx-auto">
             {/* Tab content */}
-            {activeTab === 'dashboard' && (
-              <div className="grid gap-6">
-                <div className="bg-white rounded-2xl shadow border border-gray-100 p-6 md:p-8 flex flex-col gap-3">
-                  <h2 className="text-lg font-bold text-primary">
-                    Selamat datang di Dashboard Admin
-                  </h2>
-                  <p className="text-text/70">
-                    Kelola seluruh konten website sekolah modern Anda dengan mudah dan cepat melalui
-                    menu di samping.
-                  </p>
-                </div>
-              </div>
-            )}
+            {activeTab === 'dashboard' && <AdminOverview onNavigate={setActiveTab} />}
+            {activeTab === 'pendaftaran' && <AdminPendaftaran />}
+            {activeTab === 'identitas' && <AdminIdentitas />}
             {activeTab === 'profil' && <AdminProfil />}
             {activeTab === 'program' && <AdminProgram />}
             {activeTab === 'berita' && <AdminBerita />}
@@ -265,6 +265,7 @@ export default function AdminDashboardClient() {
             {activeTab === 'kontak' && <AdminKontak />}
             {activeTab === 'galeri' && <AdminGaleri />}
             {activeTab === 'ekstrakurikuler' && <AdminEkstrakurikuler />}
+            {activeTab === 'faq' && <AdminFaq />}
           </div>
         </main>
       </div>

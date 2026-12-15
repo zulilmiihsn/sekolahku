@@ -19,6 +19,7 @@ export const SETTING_KEYS = {
   jumlahStaff: 'jumlah_staff',
   kategoriGuru: 'kategori_guru',
   faqList: 'faq_list',
+  identitasSekolah: 'identitas_sekolah',
 } as const
 
 /** Canonical database keys for the kontak settings group. */

@@ -3,10 +3,20 @@ import GaleriSection, { type GaleriSectionItem } from '../components/GaleriSecti
 import HomeKontakSection from '../components/HomeKontakSection'
 import LazyPetaSekolah from '../components/LazyPetaSekolah'
 import Hero from '../components/Sampul'
+import {
+  AgendaSection,
+  AnnouncementBanner,
+  DokumenPublikSection,
+  PrincipalGreetingSection,
+  SchoolIdentityBadges,
+  TestimoniSection,
+} from '../components/SchoolIdentitySections'
+import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from './utils/defaults'
 import { logError } from './utils/logger'
 import {
   queryBeritaList,
   queryGaleri,
+  queryIdentitasSekolah,
   queryKontak,
   queryProgram,
   querySiteName,
@@ -58,16 +68,19 @@ async function getServerData() {
     }>,
     galeri: [] as GaleriSectionItem[],
     kontak: { alamat: '', email: '', telepon: '', lat: '', lng: '' },
+    identitas: DEFAULT_IDENTITAS_SEKOLAH as IdentitasSekolah,
   }
 
   try {
-    const [profilRes, beritaRes, programRes, galeriRes, kontakRes] = await Promise.allSettled([
-      getSettingValue(SETTING_KEYS.deskripsi),
-      queryBeritaList(3),
-      queryProgram(),
-      queryGaleri(6),
-      queryKontak(),
-    ])
+    const [profilRes, beritaRes, programRes, galeriRes, kontakRes, identitasRes] =
+      await Promise.allSettled([
+        getSettingValue(SETTING_KEYS.deskripsi),
+        queryBeritaList(3),
+        queryProgram(),
+        queryGaleri(6),
+        queryKontak(),
+        queryIdentitasSekolah(),
+      ])
 
     const profilData =
       profilRes.status === 'fulfilled' && profilRes.value
@@ -112,6 +125,8 @@ async function getServerData() {
         : fallbackData.galeri
 
     const kontakData = kontakRes.status === 'fulfilled' ? kontakRes.value : fallbackData.kontak
+    const identitasData =
+      identitasRes.status === 'fulfilled' ? identitasRes.value : fallbackData.identitas
 
     return {
       profil: profilData,
@@ -119,6 +134,7 @@ async function getServerData() {
       berita: beritaData,
       galeri: galeriData,
       kontak: kontakData,
+      identitas: identitasData,
     }
   } catch (error) {
     logError(
@@ -132,12 +148,16 @@ async function getServerData() {
 
 export default async function Home() {
   const [serverData, siteName] = await Promise.all([getServerData(), querySiteName()])
-  const { profil, program: programs, berita, galeri, kontak } = serverData
+  const { profil, program: programs, berita, galeri, kontak, identitas } = serverData
 
   return (
     <div className="pt-16">
+      <AnnouncementBanner identitas={identitas} />
       <Hero initialSiteName={siteName} />
-      <div className="bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="bg-gradient-to-br from-background via-background to-primary/5 pb-8">
+        <SchoolIdentityBadges identitas={identitas} />
+        <PrincipalGreetingSection identitas={identitas} />
+
         <Section id="profil" title="Profil Sekolah">
           {profil.deskripsi && profil.deskripsi !== 'Belum ada deskripsi sekolah yang tersedia.' ? (
             <p className="text-lg text-text/80 text-center max-w-3xl mx-auto leading-relaxed">
@@ -186,6 +206,10 @@ export default async function Home() {
         <Section id="berita" title="Berita & Artikel">
           <BeritaSection initialBerita={berita} />
         </Section>
+
+        <AgendaSection agenda={identitas.agenda} />
+        <DokumenPublikSection dokumen={identitas.dokumen} />
+        <TestimoniSection testimoni={identitas.testimoni} />
 
         <Section id="kontak" title="Kontak">
           <HomeKontakSection kontak={kontak} />
