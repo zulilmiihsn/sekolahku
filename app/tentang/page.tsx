@@ -31,10 +31,8 @@ export default async function Tentang() {
               {tentang.sejarah && (
                 <AnimasiSection>
                   <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                        <BookOpen className="w-5 h-5" />
-                      </div>
+                    <div className="flex items-center gap-3 mb-5">
+                      <BookOpen className="w-6 h-6 text-primary flex-shrink-0" strokeWidth={1.75} />
                       <h2 className="text-2xl font-bold text-slate-900">Sejarah</h2>
                     </div>
                     <p className="text-slate-600 leading-relaxed">{tentang.sejarah}</p>
@@ -48,10 +46,8 @@ export default async function Tentang() {
                 {tentang.visi && (
                   <AnimasiSection>
                     <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                          <Target className="w-5 h-5" />
-                        </div>
+                      <div className="flex items-center gap-3 mb-5">
+                        <Target className="w-6 h-6 text-primary flex-shrink-0" strokeWidth={1.75} />
                         <h2 className="text-2xl font-bold text-slate-900">Visi</h2>
                       </div>
                       <p className="text-slate-700 leading-relaxed text-lg font-medium">
@@ -65,10 +61,8 @@ export default async function Tentang() {
                 {tentang.misi && tentang.misi.length > 0 && (
                   <AnimasiSection>
                     <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                          <Heart className="w-5 h-5" />
-                        </div>
+                      <div className="flex items-center gap-3 mb-5">
+                        <Heart className="w-6 h-6 text-primary flex-shrink-0" strokeWidth={1.75} />
                         <h2 className="text-2xl font-bold text-slate-900">Misi</h2>
                       </div>
                       <ul className="space-y-3">
@@ -89,10 +83,8 @@ export default async function Tentang() {
               {/* Nilai-nilai */}
               <AnimasiSection>
                 <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
-                  <div className="flex items-center gap-3 mb-8">
-                    <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                      <Users className="w-5 h-5" />
-                    </div>
+                  <div className="flex items-center gap-3 mb-7">
+                    <Users className="w-6 h-6 text-primary flex-shrink-0" strokeWidth={1.75} />
                     <h2 className="text-2xl font-bold text-slate-900">Nilai-nilai Kami</h2>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -137,9 +129,7 @@ export default async function Tentang() {
           ) : (
             <AnimasiSection>
               <div className="text-center py-16">
-                <div className="w-16 h-16 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <BookOpen className="w-8 h-8 text-primary/60" />
-                </div>
+                <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-4" strokeWidth={1.5} />
                 <h3 className="text-xl font-semibold text-primary mb-2">
                   Informasi belum tersedia
                 </h3>

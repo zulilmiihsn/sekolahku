@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import type { KontakInfo } from '../app/utils/queries'
-import Footer, { type SocialLinksConfig } from './Footer'
+import Footer, { type FooterIdentitasMeta, type SocialLinksConfig } from './Footer'
 import Navbar from './Navbar'
 import WhatsAppButton from './WhatsAppButton'
 
@@ -12,9 +12,17 @@ interface AppShellProps {
   kontak: KontakInfo
   whatsapp?: string
   socials?: SocialLinksConfig
+  identitas?: FooterIdentitasMeta
 }
 
-export default function AppShell({ children, siteName, kontak, whatsapp, socials }: AppShellProps) {
+export default function AppShell({
+  children,
+  siteName,
+  kontak,
+  whatsapp,
+  socials,
+  identitas,
+}: AppShellProps) {
   const pathname = usePathname()
   const isAdmin = pathname?.startsWith('/admin')
 
@@ -31,7 +39,12 @@ export default function AppShell({ children, siteName, kontak, whatsapp, socials
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <Footer initialSiteName={siteName} initialKontak={kontak} initialSocials={socials} />
+      <Footer
+        initialSiteName={siteName}
+        initialKontak={kontak}
+        initialSocials={socials}
+        initialIdentitas={identitas}
+      />
       <WhatsAppButton phone={whatsapp} siteName={siteName} />
     </div>
   )

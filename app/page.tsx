@@ -234,9 +234,11 @@ export default async function Home() {
                   className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 hover:bg-white hover:border-primary/40 hover:shadow-sm transition-all group active:scale-[0.98]"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
-                      <Icon className="w-5 h-5" aria-hidden="true" />
-                    </div>
+                    <Icon
+                      className="w-6 h-6 text-primary group-hover:text-accent transition-colors"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <ArrowUpRight
                       className="w-4 h-4 text-slate-400 group-hover:text-primary transition-colors"
                       aria-hidden="true"
@@ -340,7 +342,7 @@ export default async function Home() {
       <Section id="lokasi" title="Lokasi Sekolah" muted>
         {kontak.lat && kontak.lng ? (
           <div className="space-y-4">
-            <div className="rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-sm">
+            <div className="relative z-0 isolate rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-sm">
               <LazyPetaSekolah
                 lat={Number.parseFloat(kontak.lat)}
                 lng={Number.parseFloat(kontak.lng)}

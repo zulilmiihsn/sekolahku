@@ -69,6 +69,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               facebook: identitas.facebook,
               youtube: identitas.youtube,
             }}
+            identitas={{
+              npsn: identitas.npsn,
+              akreditasi: identitas.akreditasi,
+              kurikulum: identitas.kurikulum,
+            }}
           >
             {children}
           </AppShell>

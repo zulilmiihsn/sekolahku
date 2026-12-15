@@ -88,6 +88,10 @@ export async function queryIdentitasSekolah(): Promise<IdentitasSekolah> {
         testimoni: Array.isArray(parsed.testimoni)
           ? parsed.testimoni
           : DEFAULT_IDENTITAS_SEKOLAH.testimoni,
+        struktur:
+          Array.isArray(parsed.struktur) && parsed.struktur.length > 0
+            ? parsed.struktur
+            : DEFAULT_IDENTITAS_SEKOLAH.struktur,
       }
     }
     return DEFAULT_IDENTITAS_SEKOLAH

@@ -116,9 +116,11 @@ export function SchoolIdentityBadges({ identitas }: { identitas: IdentitasSekola
               key={badge.key}
               className={`${colSpan} bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex items-start gap-4`}
             >
-              <div className="p-2.5 rounded-xl bg-primary/10 text-primary flex-shrink-0">
-                <Icon className="w-5 h-5" />
-              </div>
+              <Icon
+                className="w-5 h-5 text-primary mt-0.5 flex-shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-500">{badge.label}</p>
                 <p className="text-lg font-bold text-slate-900 mt-0.5 truncate">{badge.value}</p>
@@ -158,8 +160,8 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
             />
           ) : (
             <div className="flex flex-col items-center justify-center p-8 text-center">
-              <div className="w-24 h-24 rounded-2xl bg-primary text-white flex items-center justify-center mb-4 shadow-sm">
-                <User className="w-11 h-11" aria-hidden="true" />
+              <div className="w-24 h-24 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-4">
+                <User className="w-11 h-11" strokeWidth={1.6} aria-hidden="true" />
               </div>
               <p className="text-base font-bold text-slate-900">
                 {identitas.kepsekNama || 'Kepala Sekolah'}
@@ -236,7 +238,7 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
           {agenda.map((item, idx) => (
             <article key={item.id} className="relative flex flex-col">
               <div className="flex items-center gap-3 mb-4 relative z-10">
-                <span className="w-12 h-12 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center shadow-sm flex-shrink-0">
+                <span className="w-9 h-9 rounded-full bg-white border-2 border-primary text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
                   0{idx + 1}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
@@ -267,9 +269,11 @@ function DokumenCardContent({ doc, isExternal }: { doc: DokumenPublikItem; isExt
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:border-primary/40 hover:shadow-md transition-all flex items-center justify-between gap-4 active:scale-[0.98] group">
       <div className="flex items-start gap-3.5 min-w-0">
-        <div className="p-2.5 rounded-xl bg-primary/10 text-primary flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
-          <FileDown className="w-5 h-5" />
-        </div>
+        <FileDown
+          className="w-5 h-5 text-primary mt-0.5 flex-shrink-0 group-hover:text-accent transition-colors"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
         <div className="min-w-0">
           <h3 className="text-base font-bold text-slate-900 truncate">{doc.judul}</h3>
           <p className="text-xs text-slate-500 mt-1">

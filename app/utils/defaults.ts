@@ -31,6 +31,10 @@ export const DEFAULT_FAQ_ITEMS = [
   },
 ]
 
+import type { StrukturNode } from './strukturHelpers'
+
+export type { StrukturNode }
+
 export interface AgendaItem {
   id: string
   judul: string
@@ -73,6 +77,7 @@ export interface IdentitasSekolah {
   agenda: AgendaItem[]
   dokumen: DokumenPublikItem[]
   testimoni: TestimoniItem[]
+  struktur: StrukturNode[]
 }
 
 export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
@@ -143,6 +148,50 @@ export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
       nama: 'Dimas Pratama',
       peran: 'Alumni 2024 • Mahasiswa Teknik Informatika',
       isi: 'Pembinaan olimpiade dan ekstrakurikuler teknologi sangat membantu persiapan saya masuk perguruan tinggi negeri.',
+    },
+  ],
+  struktur: [
+    {
+      id: 'str-kepsek',
+      jabatan: 'Kepala Sekolah',
+      nama: 'Dr. Ahmad Wijaya, M.Pd.',
+      parentId: null,
+    },
+    {
+      id: 'str-tu',
+      jabatan: 'Kepala Tata Usaha',
+      nama: 'Siti Rahmawati, S.E.',
+      parentId: 'str-kepsek',
+    },
+    {
+      id: 'str-waka-kurikulum',
+      jabatan: 'Wakil Kepala Bidang Kurikulum',
+      nama: 'Budi Santoso, M.Pd.',
+      parentId: 'str-kepsek',
+    },
+    {
+      id: 'str-waka-kesiswaan',
+      jabatan: 'Wakil Kepala Bidang Kesiswaan',
+      nama: 'Nadia Kusuma, S.Pd.',
+      parentId: 'str-kepsek',
+    },
+    {
+      id: 'str-waka-sarpras',
+      jabatan: 'Wakil Kepala Bidang Sarana & Prasarana',
+      nama: 'Hendra Gunawan, S.T.',
+      parentId: 'str-kepsek',
+    },
+    {
+      id: 'str-guru',
+      jabatan: 'Dewan Guru & Wali Kelas',
+      nama: 'Seluruh Tenaga Pendidik',
+      parentId: 'str-waka-kurikulum',
+    },
+    {
+      id: 'str-bk',
+      jabatan: 'Koordinator Bimbingan Konseling & Ekstrakurikuler',
+      nama: 'Tim Pembina & BK',
+      parentId: 'str-waka-kesiswaan',
     },
   ],
 }

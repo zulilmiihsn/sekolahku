@@ -65,9 +65,11 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
     return (
       <AnimasiSection>
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Trophy className="w-8 h-8 text-primary/60" aria-hidden="true" />
-          </div>
+          <Trophy
+            className="w-10 h-10 text-slate-300 mx-auto mb-4"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           <h2 className="text-xl font-semibold text-primary mb-2">Belum ada prestasi</h2>
           <p className="text-text/60">Prestasi akan ditampilkan di sini</p>
         </div>

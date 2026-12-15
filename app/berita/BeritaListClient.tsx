@@ -121,9 +121,11 @@ export default function BeritaListClient({ initialBerita }: { initialBerita: Pub
         </>
       ) : (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Newspaper className="w-8 h-8 text-primary/60" aria-hidden="true" />
-          </div>
+          <Newspaper
+            className="w-10 h-10 text-slate-300 mx-auto mb-4"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           <h2 className="text-xl font-semibold text-primary mb-2">
             {query.trim() ? 'Berita tidak ditemukan' : 'Belum ada berita'}
           </h2>

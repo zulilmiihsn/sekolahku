@@ -114,9 +114,7 @@ export default async function Fasilitas() {
                   <section className="mb-16">
                     <div className="text-center mb-12">
                       <div className="inline-flex items-center gap-3 mb-4">
-                        <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
-                          {getKategoriIcon(kategori)}
-                        </div>
+                        <span className="text-primary">{getKategoriIcon(kategori)}</span>
                         <h2 className="text-3xl font-bold text-primary">{kategori}</h2>
                       </div>
                       <p className="text-text/60">Total {data.length} fasilitas</p>
@@ -129,9 +127,7 @@ export default async function Fasilitas() {
                           className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-200 border border-slate-200/80"
                         >
                           <div className="flex items-start justify-between mb-4">
-                            <div className="w-11 h-11 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
-                              {getKategoriIcon(item.kategori)}
-                            </div>
+                            <span className="text-primary">{getKategoriIcon(item.kategori)}</span>
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}
                             >
@@ -158,9 +154,7 @@ export default async function Fasilitas() {
           ) : (
             <AnimasiSection>
               <div className="text-center py-16">
-                <div className="w-16 h-16 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <Building2 className="w-8 h-8 text-primary/60" />
-                </div>
+                <Building2 className="w-10 h-10 text-slate-300 mx-auto mb-4" strokeWidth={1.5} />
                 <h3 className="text-xl font-semibold text-primary mb-2">Belum ada fasilitas</h3>
                 <p className="text-text/60">Fasilitas akan ditampilkan di sini</p>
               </div>

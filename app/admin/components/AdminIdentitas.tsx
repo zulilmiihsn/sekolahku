@@ -5,6 +5,7 @@ import {
   FileText,
   Megaphone,
   MessageSquareQuote,
+  Network,
   Plus,
   Save,
   ShieldCheck,
@@ -21,7 +22,9 @@ import {
   type TestimoniItem,
 } from '../../utils/defaults'
 import { logError } from '../../utils/logger'
+import { buildStrukturFromGuru, type GuruLike } from '../../utils/strukturHelpers'
 import { adminFetch, adminJsonInit } from '../utils/adminApi'
+import AdminStrukturEditor from './AdminStrukturEditor'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
 
@@ -31,23 +34,37 @@ function generateItemId(prefix: string): string {
 
 export default function AdminIdentitas() {
   const [form, setForm] = useState<IdentitasSekolah>(DEFAULT_IDENTITAS_SEKOLAH)
+  const [guruList, setGuruList] = useState<GuruLike[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [syncingGuru, setSyncingGuru] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const fetchIdentitas = useCallback(async () => {
     try {
-      const data = await adminFetch<IdentitasSekolah>(
-        '/api/pengaturan/identitas',
-        undefined,
-        'Gagal memuat identitas sekolah'
-      )
+      const [data, guruRows] = await Promise.all([
+        adminFetch<IdentitasSekolah>(
+          '/api/pengaturan/identitas',
+          undefined,
+          'Gagal memuat identitas sekolah'
+        ),
+        adminFetch<GuruLike[]>('/api/guru?all=1', undefined, 'Gagal memuat data guru').catch(
+          () => [] as GuruLike[]
+        ),
+      ])
+      if (Array.isArray(guruRows)) {
+        setGuruList(guruRows)
+      }
       setForm({
         ...DEFAULT_IDENTITAS_SEKOLAH,
         ...data,
         agenda: Array.isArray(data.agenda) ? data.agenda : [],
         dokumen: Array.isArray(data.dokumen) ? data.dokumen : [],
         testimoni: Array.isArray(data.testimoni) ? data.testimoni : [],
+        struktur:
+          Array.isArray(data.struktur) && data.struktur.length > 0
+            ? data.struktur
+            : DEFAULT_IDENTITAS_SEKOLAH.struktur,
       })
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Gagal memuat identitas sekolah'
@@ -173,6 +190,39 @@ export default function AdminIdentitas() {
       ...prev,
       testimoni: prev.testimoni.filter((item) => item.id !== id),
     }))
+  }
+
+  const syncStrukturFromGuru = async () => {
+    setSyncingGuru(true)
+    setAlert(null)
+    try {
+      const guruRows = await adminFetch<GuruLike[]>(
+        '/api/guru?all=1',
+        undefined,
+        'Gagal memuat data guru untuk sinkronisasi struktur'
+      )
+      if (!Array.isArray(guruRows) || guruRows.length === 0) {
+        setAlert({
+          type: 'error',
+          text: 'Data guru masih kosong. Tambahkan data di menu Guru terlebih dahulu.',
+        })
+        return
+      }
+      setGuruList(guruRows)
+      const generated = buildStrukturFromGuru(guruRows, form.kepsekNama || 'Kepala Sekolah')
+      setForm((prev) => ({ ...prev, struktur: generated }))
+      setAlert({
+        type: 'success',
+        text: `Bagan struktur otomatis disusun dari ${guruRows.length} data guru. Klik Simpan untuk menerbitkan.`,
+      })
+    } catch (error) {
+      setAlert({
+        type: 'error',
+        text: error instanceof Error ? error.message : 'Gagal menyinkronkan data guru',
+      })
+    } finally {
+      setSyncingGuru(false)
+    }
   }
 
   if (loading) {
@@ -521,6 +571,22 @@ export default function AdminIdentitas() {
             Tambah Testimoni
           </AdminButton>
         </div>
+      </AdminCard>
+
+      <AdminCard
+        title="Susunan Struktur Organisasi Sekolah"
+        description="Seret dan lepas kartu langsung di bagan untuk mengatur hirarki atau urutan — garis dan tata letak merapikan sendiri secara otomatis."
+        icon={Network}
+      >
+        <AdminStrukturEditor
+          nodes={form.struktur}
+          guruList={guruList}
+          syncingGuru={syncingGuru}
+          onChange={(nextNodes) => setForm((prev) => ({ ...prev, struktur: nextNodes }))}
+          onSyncFromGuru={() => {
+            void syncStrukturFromGuru()
+          }}
+        />
       </AdminCard>
 
       <div className="flex justify-end">

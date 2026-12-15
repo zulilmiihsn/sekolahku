@@ -1,9 +1,10 @@
 'use client'
 
-import { ChevronDown, Menu, School, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import SchoolLogoMark from './SchoolLogoMark'
 
 interface NavLinkItem {
   href: string
@@ -22,7 +23,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Profil',
     items: [
       { href: '/tentang', label: 'Tentang Sekolah' },
-      { href: '/guru', label: 'Guru & Staff' },
+      { href: '/guru', label: 'Struktur & Guru' },
       { href: '/fasilitas', label: 'Fasilitas' },
       { href: '/prestasi', label: 'Prestasi' },
     ],
@@ -115,9 +116,7 @@ export default function Navbar({
               className="inline-flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg pr-1"
               aria-label={`Beranda - ${siteName}`}
             >
-              <span className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-accent transition-colors">
-                <School className="w-5 h-5" aria-hidden="true" />
-              </span>
+              <SchoolLogoMark className="w-8 h-8 text-primary group-hover:text-accent transition-colors flex-shrink-0" />
               <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 group-hover:text-primary transition-colors">
                 {siteName}
               </span>

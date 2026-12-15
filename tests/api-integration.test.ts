@@ -238,4 +238,104 @@ describe('API integration: anonymous mutation guard', () => {
       expect(entries.some((e) => e.url.endsWith('/privasi'))).toBe(true)
     })
   })
+
+  it('builds cycle-safe auto-layout org trees and syncs from live Guru records', async () => {
+    const { buildStrukturFromGuru, buildStrukturTree, getDescendantIds } = await import(
+      '../app/utils/strukturHelpers'
+    )
+
+    const tree = buildStrukturTree(
+      [
+        { id: 'root', jabatan: 'Kepala Sekolah', nama: 'Dr. Ahmad', parentId: null },
+        { id: 'w1', jabatan: 'Waka Kurikulum', nama: 'Budi Santoso', parentId: 'root' },
+        { id: 'w2', jabatan: 'Waka Kesiswaan', nama: 'Nadia Kusuma', parentId: 'root' },
+        { id: 'k1', jabatan: 'Dewan Guru', nama: 'Tim Guru', parentId: 'w1' },
+        // Deliberate cycle & orphan should never loop or crash
+        { id: 'cycA', jabatan: 'Loop A', nama: 'A', parentId: 'cycB' },
+        { id: 'cycB', jabatan: 'Loop B', nama: 'B', parentId: 'cycA' },
+      ],
+      [
+        {
+          id: 1,
+          nama: 'budi santoso',
+          jabatan: 'Waka Kurikulum',
+          foto: 'https://cdn.test/budi.jpg',
+        },
+      ]
+    )
+
+    const rootNode = tree.find((n) => n.id === 'root')
+    expect(rootNode).toBeDefined()
+    expect(rootNode?.children.map((c) => c.id)).toEqual(['w1', 'w2'])
+    expect(rootNode?.children[0]?.foto).toBe('https://cdn.test/budi.jpg')
+    expect(rootNode?.children[0]?.children[0]?.id).toBe('k1')
+    expect(rootNode?.children[0]?.children[0]?.depth).toBe(2)
+    // Cyclic nodes promoted cleanly without infinite recursion
+    expect(tree.some((n) => n.id === 'cycA')).toBe(true)
+
+    const descendants = getDescendantIds(
+      [
+        { id: 'root', jabatan: 'Kepsek', nama: 'A', parentId: null },
+        { id: 'w1', jabatan: 'Waka', nama: 'B', parentId: 'root' },
+        { id: 'k1', jabatan: 'Koord', nama: 'C', parentId: 'w1' },
+      ],
+      'root'
+    )
+    expect(descendants.has('w1')).toBe(true)
+    expect(descendants.has('k1')).toBe(true)
+
+    const synced = buildStrukturFromGuru([
+      { id: 1, nama: 'Ibu Kepsek', jabatan: 'Kepala Sekolah', kategori: 'kepala_sekolah' },
+      { id: 2, nama: 'Pak Waka', jabatan: 'Waka Kurikulum', kategori: 'wakil_kepala' },
+      { id: 3, nama: 'Bu TU', jabatan: 'Kepala TU', kategori: 'staff' },
+      { id: 4, nama: 'Guru 1', jabatan: 'Matematika', kategori: 'guru' },
+    ])
+    expect(synced.length).toBe(4)
+    expect(synced[0]?.parentId).toBeNull()
+    expect(synced.some((n) => n.parentId === synced[0]?.id)).toBe(true)
+  })
+
+  it('supports drag-and-drop reparenting, sibling reordering, cycle rejection, and safe node removal', async () => {
+    const { moveStrukturNode, removeStrukturNode, reorderSiblingStrukturNode } = await import(
+      '../app/utils/strukturHelpers'
+    )
+
+    const base = [
+      { id: 'root', jabatan: 'Kepsek', nama: 'A', parentId: null },
+      { id: 'w1', jabatan: 'Waka 1', nama: 'B', parentId: 'root' },
+      { id: 'w2', jabatan: 'Waka 2', nama: 'C', parentId: 'root' },
+      { id: 'w3', jabatan: 'Waka 3', nama: 'D', parentId: 'root' },
+      { id: 'k1', jabatan: 'Koord 1', nama: 'E', parentId: 'w1' },
+    ]
+
+    // Drop w3 inside w2 -> reparents under w2
+    const reparented = moveStrukturNode(base, 'w3', 'w2', 'inside')
+    expect(reparented.find((n) => n.id === 'w3')?.parentId).toBe('w2')
+
+    // Reject dropping root onto its own descendant (cycle guard)
+    const blocked = moveStrukturNode(base, 'root', 'k1', 'inside')
+    expect(blocked).toBe(base)
+
+    // Drop k1 before w1 -> becomes sibling before w1 under root
+    const promotedSibling = moveStrukturNode(base, 'k1', 'w1', 'before')
+    const rootChildren = promotedSibling.filter((n) => n.parentId === 'root').map((n) => n.id)
+    expect(rootChildren).toEqual(['k1', 'w1', 'w2', 'w3'])
+
+    // Drop w2 to root -> becomes top-level node
+    const promotedRoot = moveStrukturNode(base, 'w2', null, 'root')
+    expect(promotedRoot.find((n) => n.id === 'w2')?.parentId).toBeNull()
+
+    // Reorder siblings left/right without disturbing other branches
+    const swapped = reorderSiblingStrukturNode(base, 'w2', -1)
+    expect(swapped.filter((n) => n.parentId === 'root').map((n) => n.id)).toEqual([
+      'w2',
+      'w1',
+      'w3',
+    ])
+
+    // Removing w1 lifts k1 up to root cleanly
+    const afterRemove = removeStrukturNode(base, 'w1')
+    expect(afterRemove.some((n) => n.id === 'w1')).toBe(false)
+    expect(afterRemove.find((n) => n.id === 'k1')?.parentId).toBe('root')
+  })
 })

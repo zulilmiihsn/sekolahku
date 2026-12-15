@@ -37,6 +37,14 @@ const testimoniItemSchema = z.object({
   isi: z.string().trim().min(5).max(600),
 })
 
+const strukturNodeSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  jabatan: z.string().trim().min(1).max(140),
+  nama: z.string().trim().min(1).max(140),
+  parentId: z.string().trim().max(60).nullable().default(null),
+  foto: z.string().trim().max(500).optional().default(''),
+})
+
 const optionalHttpUrlSchema = z
   .string()
   .trim()
@@ -65,6 +73,7 @@ const identitasSchema = z.object({
   agenda: z.array(agendaItemSchema).max(30).default([]),
   dokumen: z.array(dokumenItemSchema).max(30).default([]),
   testimoni: z.array(testimoniItemSchema).max(20).default([]),
+  struktur: z.array(strukturNodeSchema).max(60).default([]),
 })
 
 export async function GET() {
@@ -110,6 +119,6 @@ export async function POST(req: NextRequest) {
   }
 
   revalidatePublicPaths(['/'], 'layout')
-  revalidatePublicPaths(['/opengraph-image', '/privasi'])
+  revalidatePublicPaths(['/opengraph-image', '/privasi', '/guru'])
   return NextResponse.json({ success: true, data: body })
 }

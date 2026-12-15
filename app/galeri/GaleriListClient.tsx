@@ -155,9 +155,11 @@ export default function GaleriListClient({ initialGaleri }: { initialGaleri: Pub
         </>
       ) : (
         <div className="text-center py-16">
-          <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Camera className="w-8 h-8 text-primary/60" aria-hidden="true" />
-          </div>
+          <Camera
+            className="w-10 h-10 text-slate-300 mx-auto mb-4"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           <h2 className="text-xl font-semibold text-primary mb-2">
             {query.trim() ? 'Dokumentasi tidak ditemukan' : 'Belum ada galeri'}
           </h2>
