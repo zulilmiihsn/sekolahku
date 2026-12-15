@@ -1,3 +1,9 @@
+/**
+ * JWT issuance and verification with strict token-type separation:
+ * access and refresh tokens carry different `type` claims, and
+ * verification requires the expected type so the two cannot be
+ * substituted for each other.
+ */
 import jwt from 'jsonwebtoken'
 import { getServerEnv } from './env'
 import { logError } from './logger'

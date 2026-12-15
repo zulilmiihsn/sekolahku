@@ -133,11 +133,14 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
           role="dialog"
           aria-modal="true"
           aria-label={selectedPrestasi.judul}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal()
-          }}
         >
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+          <button
+            type="button"
+            aria-label="Tutup detail prestasi"
+            onClick={closeModal}
+            className="absolute inset-0 h-full w-full cursor-default"
+          />
+          <div className="relative bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
             <div className="flex flex-col md:flex-row">
               <div className="flex-1 p-6">
                 <div className="flex items-center justify-between mb-4">

@@ -4,6 +4,7 @@ import { Edit, Plus, Settings, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard, AdminFormField, AdminInput } from './KomponenForm'
 import { AdminAlert, AdminModal } from './KomponenUi'
 
@@ -32,9 +33,11 @@ export default function AdminKategoriGuru() {
 
   const fetchKategori = useCallback(async () => {
     try {
-      const res = await fetch('/api/pengaturan/kategori-guru')
-      if (!res.ok) throw new Error('Gagal memuat kategori')
-      const data = await res.json()
+      const data = await adminFetch<KategoriGuru[]>(
+        '/api/pengaturan/kategori-guru',
+        undefined,
+        'Gagal memuat kategori'
+      )
       if (Array.isArray(data)) {
         setKategori(
           data.map((item, idx) => ({
@@ -63,15 +66,11 @@ export default function AdminKategoriGuru() {
   }, [fetchKategori])
 
   const persistKategori = async (nextList: KategoriGuru[]) => {
-    const res = await fetch('/api/pengaturan/kategori-guru', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kategori: nextList }),
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err.error || 'Gagal menyimpan kategori!')
-    }
+    await adminFetch(
+      '/api/pengaturan/kategori-guru',
+      adminJsonInit('POST', { kategori: nextList }),
+      'Gagal menyimpan kategori!'
+    )
   }
 
   const handleSave = async (e: React.FormEvent) => {

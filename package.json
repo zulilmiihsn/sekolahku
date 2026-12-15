@@ -2,6 +2,7 @@
   "name": "sekolah-modern",
   "version": "0.2.0",
   "private": true,
+  "packageManager": "bun@1.4.2",
   "scripts": {
     "dev": "next dev",
     "dev:clean": "powershell -ExecutionPolicy Bypass -File scripts/clean-dev.ps1",
@@ -15,6 +16,7 @@
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
+    "lighthouse": "bun scripts/lighthouse.mjs",
     "clean": "powershell -ExecutionPolicy Bypass -File scripts/clean-dev.ps1",
     "postinstall": "next telemetry disable"
   },
@@ -36,7 +38,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "latest",
+    "@biomejs/biome": "2.6.11",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bcryptjs": "^3.0.0",
     "@types/jsonwebtoken": "^9.0.10",

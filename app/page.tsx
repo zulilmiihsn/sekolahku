@@ -4,7 +4,14 @@ import HomeKontakSection from '../components/HomeKontakSection'
 import LazyPetaSekolah from '../components/LazyPetaSekolah'
 import Hero from '../components/Sampul'
 import { logError } from './utils/logger'
-import { querySiteName } from './utils/queries'
+import {
+  queryBeritaList,
+  queryGaleri,
+  queryKontak,
+  queryProgram,
+  querySiteName,
+} from './utils/queries'
+import { getSettingValue, SETTING_KEYS } from './utils/settingsStore'
 
 export const revalidate = 60
 
@@ -54,73 +61,57 @@ async function getServerData() {
   }
 
   try {
-    const { supabase } = await import('./utils/supabaseClient')
-
     const [profilRes, beritaRes, programRes, galeriRes, kontakRes] = await Promise.allSettled([
-      supabase.from('Setting').select('value').eq('key', 'deskripsi').maybeSingle(),
-      supabase
-        .from('Berita')
-        .select('id, judul, deskripsi, konten, gambar, tanggal')
-        .eq('status', 'published')
-        .order('created_at', { ascending: false })
-        .limit(3),
-      supabase
-        .from('Program')
-        .select('id, nama, deskripsi, durasi')
-        .eq('aktif', true)
-        .order('created_at', { ascending: false })
-        .limit(4),
-      supabase
-        .from('Galeri')
-        .select('id, judul, deskripsi, foto, kategori, tanggal')
-        .eq('status', 'published')
-        .order('tanggal', { ascending: false })
-        .limit(6),
-      supabase
-        .from('Setting')
-        .select('key, value')
-        .in('key', ['alamat', 'email_kontak', 'telepon', 'lat_sekolah', 'lng_sekolah']),
+      getSettingValue(SETTING_KEYS.deskripsi),
+      queryBeritaList(3),
+      queryProgram(),
+      queryGaleri(6),
+      queryKontak(),
     ])
 
     const profilData =
-      profilRes.status === 'fulfilled' && profilRes.value.data
-        ? { deskripsi: profilRes.value.data.value || fallbackData.profil.deskripsi }
+      profilRes.status === 'fulfilled' && profilRes.value
+        ? { deskripsi: profilRes.value }
         : fallbackData.profil
 
     const beritaData =
-      beritaRes.status === 'fulfilled' && beritaRes.value.data
-        ? beritaRes.value.data
+      beritaRes.status === 'fulfilled'
+        ? beritaRes.value.map((r) => ({
+            id: r.id,
+            judul: r.judul,
+            deskripsi: r.deskripsi,
+            konten: '',
+            gambar: r.gambar ?? undefined,
+            tanggal: r.tanggal,
+          }))
         : fallbackData.berita
 
-    const programData =
-      programRes.status === 'fulfilled' && programRes.value.data
-        ? (programRes.value.data as HomeProgramItem[])
+    const programData: HomeProgramItem[] =
+      programRes.status === 'fulfilled'
+        ? programRes.value
+            .filter((p) => p.aktif)
+            .slice(0, 4)
+            .map((p) => ({
+              id: p.id,
+              nama: p.nama,
+              deskripsi: p.deskripsi,
+              durasi: p.durasi ?? undefined,
+            }))
         : fallbackData.program
 
     const galeriData: GaleriSectionItem[] =
-      galeriRes.status === 'fulfilled' && galeriRes.value.data
-        ? galeriRes.value.data.map((r) => ({
+      galeriRes.status === 'fulfilled'
+        ? galeriRes.value.map((r) => ({
             id: r.id,
             judul: r.judul,
             deskripsi: r.deskripsi || '',
-            foto: Array.isArray(r.foto) ? r.foto : r.foto ? [r.foto] : [],
-            kategori: r.kategori,
+            foto: r.foto,
+            kategori: r.kategori ?? undefined,
             tanggal: r.tanggal,
           }))
         : fallbackData.galeri
 
-    let kontakData = fallbackData.kontak
-    if (kontakRes.status === 'fulfilled' && kontakRes.value.data) {
-      const settings = kontakRes.value.data
-      const pick = (k: string) => settings.find((s) => s.key === k)?.value || ''
-      kontakData = {
-        alamat: pick('alamat'),
-        email: pick('email_kontak'),
-        telepon: pick('telepon'),
-        lat: pick('lat_sekolah'),
-        lng: pick('lng_sekolah'),
-      }
-    }
+    const kontakData = kontakRes.status === 'fulfilled' ? kontakRes.value : fallbackData.kontak
 
     return {
       profil: profilData,

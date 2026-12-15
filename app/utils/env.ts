@@ -1,3 +1,9 @@
+/**
+ * Centralised, Zod-validated environment access. Public values are safe
+ * for the browser; server values include secrets and must only be read
+ * from server code. Fail fast with a named variable, never a silent
+ * fallback to a hard-coded secret.
+ */
 import { z } from 'zod'
 
 const publicEnvSchema = z.object({

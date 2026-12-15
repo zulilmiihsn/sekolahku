@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('')
@@ -16,22 +17,22 @@ export default function AdminLogin() {
     setError('')
 
     try {
-      const res = await fetch('/api/masuk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      })
-
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        setError(data.error || 'Login gagal. Periksa kembali kredensial Anda.')
-        return
-      }
+      await adminFetch(
+        '/api/masuk',
+        adminJsonInit('POST', { username, password }),
+        'Login gagal. Periksa kembali kredensial Anda.'
+      )
 
       router.push('/admin')
       router.refresh()
-    } catch {
-      setError('Tidak dapat terhubung ke server.')
+    } catch (error) {
+      setError(
+        error instanceof TypeError
+          ? 'Tidak dapat terhubung ke server.'
+          : error instanceof Error
+            ? error.message
+            : 'Login gagal. Periksa kembali kredensial Anda.'
+      )
     } finally {
       setLoading(false)
     }

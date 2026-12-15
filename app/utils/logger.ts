@@ -1,3 +1,8 @@
+/**
+ * The only module allowed to call `console.*` directly (enforced by
+ * Biome's `noConsole` rule with an override for this file). Everything
+ * else logs through these leveled helpers for consistent formatting.
+ */
 type LogLevel = 'error' | 'warn' | 'info' | 'debug'
 
 interface LogEntry {

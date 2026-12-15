@@ -16,7 +16,14 @@ interface BeritaItem {
 }
 
 export default async function Berita() {
-  const berita = (await queryBeritaList(50)) as BeritaItem[]
+  const rows = await queryBeritaList(50)
+  const berita: BeritaItem[] = rows.map((r) => ({
+    id: r.id,
+    judul: r.judul,
+    deskripsi: r.deskripsi,
+    gambar: r.gambar ?? undefined,
+    tanggal: r.tanggal,
+  }))
 
   return (
     <AnimasiHalaman>

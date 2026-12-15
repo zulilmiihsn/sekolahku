@@ -1,3 +1,9 @@
+/**
+ * Scoped rate limiting. Each sensitive action (login, pendaftaran,
+ * uploads) gets an isolated bucket via `rateLimit(scope, ...)`. The
+ * `RateLimitStore` interface lets the in-memory store be swapped for a
+ * distributed store (e.g. Upstash Redis REST) without touching callers.
+ */
 import { type NextRequest, NextResponse } from 'next/server'
 
 interface RateLimitEntry {

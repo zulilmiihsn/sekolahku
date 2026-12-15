@@ -4,7 +4,6 @@ import { guardAdminRequest, parseValidatedBody } from './apiHelpers'
 import { type CacheContentType, getCacheHeaders } from './cache'
 import { logError } from './logger'
 import { supabaseAdmin } from './supabaseAdmin'
-import { supabase } from './supabaseClient'
 
 interface CrudRouteConfig<T extends ZodRawShape> {
   table: string
@@ -37,7 +36,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
 
   async function handleGet() {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabaseAdmin
         .from(table)
         .select(columns)
         .order(orderBy, { ascending })

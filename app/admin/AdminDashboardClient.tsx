@@ -18,6 +18,7 @@ import {
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { clientFetchSiteName } from '../utils/api'
+import { adminFetch, adminJsonInit } from './utils/adminApi'
 
 const AdminBerita = dynamic(() => import('./components/AdminBerita'), { ssr: false })
 const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), { ssr: false })
@@ -63,10 +64,10 @@ export default function AdminDashboardClient() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/logout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      })
+      await adminFetch('/api/logout', adminJsonInit('POST', {}), 'Logout gagal')
+    } catch {
+      // Redirect tetap dilakukan: sesi lokal dibersihkan di sisi server
+      // bila memungkinkan, dan halaman login adalah target yang aman.
     } finally {
       window.location.href = '/admin/masuk'
     }
@@ -147,7 +148,9 @@ export default function AdminDashboardClient() {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Tutup menu"
           className="md:hidden fixed inset-0 z-40 bg-black/50"
           onClick={() => setIsMobileMenuOpen(false)}
         />

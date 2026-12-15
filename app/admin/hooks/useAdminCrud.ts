@@ -1,7 +1,13 @@
+/**
+ * Client hook encapsulating the state and actions shared by every
+ * admin CRUD panel (load, create, update, delete, alerts), so panel
+ * components only declare their fields and endpoints.
+ */
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
 import { logError } from '../../utils/logger'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 
 export interface CrudAlert {
   type: 'success' | 'error'
@@ -35,14 +41,10 @@ export function useAdminCrud<T extends { id: number | string }>({
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch(endpoint)
-      if (!res.ok) {
-        setItems([])
-        return
-      }
-      const json = await res.json()
-      const list = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : []
-      setItems(list)
+      const json = await adminFetch<unknown>(endpoint, undefined, `Gagal memuat ${resourceLabel}`)
+      const data = (json as { data?: unknown } | null)?.data
+      const list = Array.isArray(json) ? json : Array.isArray(data) ? data : []
+      setItems(list as T[])
     } catch (error) {
       logError(
         `Error fetching ${resourceLabel}`,
@@ -83,20 +85,7 @@ export function useAdminCrud<T extends { id: number | string }>({
           }
         }
 
-        const res = await fetch(url, {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        })
-
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          setAlert({
-            type: 'error',
-            text: err.error || `Gagal menyimpan ${resourceLabel}!`,
-          })
-          return false
-        }
+        await adminFetch(url, adminJsonInit(method, body), `Gagal menyimpan ${resourceLabel}!`)
 
         await refresh()
         setAlert({
@@ -112,7 +101,10 @@ export function useAdminCrud<T extends { id: number | string }>({
           error instanceof Error ? error.message : String(error),
           'ADMIN'
         )
-        setAlert({ type: 'error', text: `Gagal menyimpan ${resourceLabel}!` })
+        setAlert({
+          type: 'error',
+          text: error instanceof Error ? error.message : `Gagal menyimpan ${resourceLabel}!`,
+        })
         return false
       } finally {
         setSaving(false)
@@ -140,15 +132,7 @@ export function useAdminCrud<T extends { id: number | string }>({
           init.body = JSON.stringify({ id })
         }
 
-        const res = await fetch(url, init)
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          setAlert({
-            type: 'error',
-            text: err.error || `Gagal menghapus ${resourceLabel}!`,
-          })
-          return false
-        }
+        await adminFetch(url, init, `Gagal menghapus ${resourceLabel}!`)
 
         await refresh()
         setAlert({ type: 'success', text: `${resourceLabel} berhasil dihapus!` })
@@ -159,7 +143,10 @@ export function useAdminCrud<T extends { id: number | string }>({
           error instanceof Error ? error.message : String(error),
           'ADMIN'
         )
-        setAlert({ type: 'error', text: `Gagal menghapus ${resourceLabel}!` })
+        setAlert({
+          type: 'error',
+          text: error instanceof Error ? error.message : `Gagal menghapus ${resourceLabel}!`,
+        })
         return false
       } finally {
         setDeleteLoading(false)

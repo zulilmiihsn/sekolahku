@@ -2,20 +2,16 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
+import { DEFAULT_KONTAK } from '../../../utils/defaults'
 import { logError } from '../../../utils/logger'
-import { getSettingValues, upsertSettings } from '../../../utils/settingsStore'
+import {
+  getSettingValues,
+  KONTAK_SETTING_KEYS,
+  type SettingKey,
+  upsertSettings,
+} from '../../../utils/settingsStore'
 
-const KONTAK_KEYS = [
-  'alamat',
-  'email_kontak',
-  'telepon',
-  'lat_sekolah',
-  'lng_sekolah',
-  'fax',
-  'website',
-  'jam_operasional',
-  'media_sosial',
-]
+const KONTAK_KEYS = Object.values(KONTAK_SETTING_KEYS)
 
 const kontakSchema = z.object({
   alamat: z.string().trim().max(500).optional(),
@@ -43,15 +39,17 @@ export async function GET() {
     const result = await getSettingValues(KONTAK_KEYS)
     return NextResponse.json(
       {
-        alamat: result.alamat || 'Jl. Pendidikan No. 123, Jakarta',
-        email: result.email_kontak || 'info@sekolahmodern.com',
-        telepon: result.telepon || '021-12345678',
-        lat: result.lat_sekolah || '-6.2',
-        lng: result.lng_sekolah || '106.816666',
-        fax: result.fax || '',
-        website: result.website || '',
-        jamOperasional: safeJsonParse<Record<string, string>>(result.jam_operasional),
-        mediaSosial: safeJsonParse<Record<string, string>>(result.media_sosial),
+        alamat: result[KONTAK_SETTING_KEYS.alamat] || DEFAULT_KONTAK.alamat,
+        email: result[KONTAK_SETTING_KEYS.email] || DEFAULT_KONTAK.email,
+        telepon: result[KONTAK_SETTING_KEYS.telepon] || DEFAULT_KONTAK.telepon,
+        lat: result[KONTAK_SETTING_KEYS.lat] || DEFAULT_KONTAK.lat,
+        lng: result[KONTAK_SETTING_KEYS.lng] || DEFAULT_KONTAK.lng,
+        fax: result[KONTAK_SETTING_KEYS.fax] || '',
+        website: result[KONTAK_SETTING_KEYS.website] || '',
+        jamOperasional: safeJsonParse<Record<string, string>>(
+          result[KONTAK_SETTING_KEYS.jamOperasional]
+        ),
+        mediaSosial: safeJsonParse<Record<string, string>>(result[KONTAK_SETTING_KEYS.mediaSosial]),
       },
       { headers: getCacheHeaders('settings') }
     )
@@ -72,19 +70,28 @@ export async function POST(req: NextRequest) {
   const { data: body, response } = await parseValidatedBody(req, kontakSchema)
   if (response) return response
 
-  const entries: Array<{ key: string; value: string }> = []
-  if (body.alamat !== undefined) entries.push({ key: 'alamat', value: body.alamat })
-  if (body.email !== undefined) entries.push({ key: 'email_kontak', value: body.email })
-  if (body.telepon !== undefined) entries.push({ key: 'telepon', value: body.telepon })
-  if (body.lat !== undefined) entries.push({ key: 'lat_sekolah', value: body.lat })
-  if (body.lng !== undefined) entries.push({ key: 'lng_sekolah', value: body.lng })
-  if (body.fax !== undefined) entries.push({ key: 'fax', value: body.fax })
-  if (body.website !== undefined) entries.push({ key: 'website', value: body.website })
+  const entries: Array<{ key: SettingKey; value: string }> = []
+  if (body.alamat !== undefined)
+    entries.push({ key: KONTAK_SETTING_KEYS.alamat, value: body.alamat })
+  if (body.email !== undefined) entries.push({ key: KONTAK_SETTING_KEYS.email, value: body.email })
+  if (body.telepon !== undefined)
+    entries.push({ key: KONTAK_SETTING_KEYS.telepon, value: body.telepon })
+  if (body.lat !== undefined) entries.push({ key: KONTAK_SETTING_KEYS.lat, value: body.lat })
+  if (body.lng !== undefined) entries.push({ key: KONTAK_SETTING_KEYS.lng, value: body.lng })
+  if (body.fax !== undefined) entries.push({ key: KONTAK_SETTING_KEYS.fax, value: body.fax })
+  if (body.website !== undefined)
+    entries.push({ key: KONTAK_SETTING_KEYS.website, value: body.website })
   if (body.jamOperasional !== undefined) {
-    entries.push({ key: 'jam_operasional', value: JSON.stringify(body.jamOperasional) })
+    entries.push({
+      key: KONTAK_SETTING_KEYS.jamOperasional,
+      value: JSON.stringify(body.jamOperasional),
+    })
   }
   if (body.mediaSosial !== undefined) {
-    entries.push({ key: 'media_sosial', value: JSON.stringify(body.mediaSosial) })
+    entries.push({
+      key: KONTAK_SETTING_KEYS.mediaSosial,
+      value: JSON.stringify(body.mediaSosial),
+    })
   }
 
   if (entries.length === 0) {

@@ -3,7 +3,9 @@
 import { Edit, Plus, Trash2, User, Users } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import { logError } from '../../utils/logger'
 import { useAdminCrud } from '../hooks/useAdminCrud'
+import { adminFetch } from '../utils/adminApi'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminSelect } from './KomponenForm'
 import { AdminAlert, AdminConfirmModal, AdminModal } from './KomponenUi'
 
@@ -43,16 +45,23 @@ export default function AdminGuru() {
   const [confirmTarget, setConfirmTarget] = useState<{ id: number; nama: string } | null>(null)
 
   useEffect(() => {
-    fetch('/api/pengaturan/kategori-guru')
-      .then((res) => (res.ok ? res.json() : null))
+    adminFetch<Array<{ key: string; label: string }>>(
+      '/api/pengaturan/kategori-guru',
+      undefined,
+      'Gagal memuat kategori guru'
+    )
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          setKategoriOptions(
-            data.map((k: { key: string; label: string }) => ({ value: k.key, label: k.label }))
-          )
+          setKategoriOptions(data.map((k) => ({ value: k.key, label: k.label })))
         }
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        logError(
+          'Error fetching kategori guru options',
+          error instanceof Error ? error.message : String(error),
+          'ADMIN'
+        )
+      })
   }, [])
 
   const grouped = useMemo(() => {

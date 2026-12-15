@@ -2,8 +2,9 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
+import { DEFAULT_FAQ_ITEMS } from '../../utils/defaults'
 import { logError } from '../../utils/logger'
-import { getSettingValue, upsertSettings } from '../../utils/settingsStore'
+import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../utils/settingsStore'
 
 export interface FaqItem {
   id: number
@@ -11,23 +12,7 @@ export interface FaqItem {
   a: string
 }
 
-const DEFAULT_FAQ: FaqItem[] = [
-  {
-    id: 1,
-    q: 'Bagaimana cara mendaftar?',
-    a: 'Silakan kunjungi halaman Pendaftaran dan isi formulir yang tersedia.',
-  },
-  {
-    id: 2,
-    q: 'Apakah ada beasiswa?',
-    a: 'Ya, tersedia program beasiswa untuk siswa berprestasi dan kurang mampu.',
-  },
-  {
-    id: 3,
-    q: 'Dimana lokasi sekolah?',
-    a: 'Sekolah Modern berlokasi di pusat kota dengan akses mudah.',
-  },
-]
+const DEFAULT_FAQ: FaqItem[] = DEFAULT_FAQ_ITEMS
 
 const faqItemSchema = z.object({
   id: z.number().int().positive(),
@@ -39,7 +24,7 @@ const faqBodySchema = z.union([z.array(faqItemSchema), z.object({ items: z.array
 
 export async function GET() {
   try {
-    const raw = await getSettingValue('faq_list')
+    const raw = await getSettingValue(SETTING_KEYS.faqList)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -61,7 +46,9 @@ export async function POST(req: NextRequest) {
   if (response) return response
 
   const items = Array.isArray(data) ? data : data.items
-  const { error } = await upsertSettings([{ key: 'faq_list', value: JSON.stringify(items) }])
+  const { error } = await upsertSettings([
+    { key: SETTING_KEYS.faqList, value: JSON.stringify(items) },
+  ])
   if (error) {
     logError('FAQ POST error', error, 'API')
     return NextResponse.json({ error: 'Gagal menyimpan FAQ' }, { status: 500 })

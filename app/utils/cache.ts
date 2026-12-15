@@ -1,3 +1,8 @@
+/**
+ * Cache presets keyed by content type. Centralising durations and
+ * `Cache-Control` values keeps public pages and API routes consistent
+ * instead of scattering ad-hoc TTLs across callers.
+ */
 export const CACHE_TIMES = {
   STATIC: 3600,
   DYNAMIC: 300,

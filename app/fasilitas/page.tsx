@@ -16,7 +16,16 @@ interface FasilitasItem {
 }
 
 async function getFasilitas(): Promise<FasilitasItem[]> {
-  return (await queryFasilitas()) as FasilitasItem[]
+  const rows = await queryFasilitas()
+  return rows.map((r) => ({
+    id: r.id,
+    nama: r.nama,
+    deskripsi: r.deskripsi,
+    kategori: r.kategori || '',
+    foto: Array.isArray(r.foto) ? r.foto[0] : r.foto || undefined,
+    kapasitas: r.kapasitas ?? undefined,
+    status: r.status as FasilitasItem['status'],
+  }))
 }
 
 const getKategoriIcon = (kategori: string) => {

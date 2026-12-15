@@ -3,6 +3,8 @@
 import { Check, MapPin, Save, School, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SkeletonLoader } from '../../../components/LoadingSpinner'
+import { logError } from '../../utils/logger'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
 import { ProfilStatField } from './ProfilStatField'
@@ -27,12 +29,14 @@ export default function AdminProfil() {
       try {
         const [siteNameRes, deskripsiRes, siswaRes, guruRes, staffRes, kontakRes] =
           await Promise.all([
-            fetch('/api/pengaturan/nama-situs').then((r) => r.json()),
-            fetch('/api/pengaturan/deskripsi').then((r) => r.json()),
-            fetch('/api/pengaturan/jumlah-siswa').then((r) => r.json()),
-            fetch('/api/pengaturan/jumlah-guru').then((r) => r.json()),
-            fetch('/api/pengaturan/jumlah-staff').then((r) => r.json()),
-            fetch('/api/pengaturan/kontak').then((r) => r.json()),
+            adminFetch<{ site_name?: string }>('/api/pengaturan/nama-situs'),
+            adminFetch<{ deskripsi?: string }>('/api/pengaturan/deskripsi'),
+            adminFetch<{ jumlah_siswa?: number }>('/api/pengaturan/jumlah-siswa'),
+            adminFetch<{ jumlah_guru?: number }>('/api/pengaturan/jumlah-guru'),
+            adminFetch<{ jumlah_staff?: number }>('/api/pengaturan/jumlah-staff'),
+            adminFetch<{ alamat?: string; email?: string; telepon?: string }>(
+              '/api/pengaturan/kontak'
+            ),
           ])
 
         if (!active) return
@@ -44,7 +48,12 @@ export default function AdminProfil() {
         setAlamat(kontakRes.alamat || '')
         setEmail(kontakRes.email || '')
         setTelepon(kontakRes.telepon || '')
-      } catch {
+      } catch (error) {
+        logError(
+          'Error fetching profil',
+          error instanceof Error ? error.message : String(error),
+          'ADMIN'
+        )
         if (active) setMessage('Gagal memuat data profil')
       } finally {
         if (active) setLoading(false)
@@ -98,21 +107,25 @@ export default function AdminProfil() {
       const target = requests[field]
       if (!target) throw new Error('Field tidak valid')
 
-      const response = await fetch(target.endpoint, {
-        method: target.method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(target.body),
-      })
-      const result = await response.json().catch(() => ({}))
+      await adminFetch(
+        target.endpoint,
+        adminJsonInit(target.method, target.body),
+        'Terjadi kesalahan'
+      )
 
-      if (!response.ok || result.error) {
-        setMessage(`Gagal menyimpan ${field}: ${result.error || 'Terjadi kesalahan'}`)
-      } else {
-        setMessage(`${field} berhasil disimpan!`)
-        setSavedFields((prev) => new Set([...prev, field]))
-      }
-    } catch {
-      setMessage(`Terjadi kesalahan saat menyimpan ${field}`)
+      setMessage(`${field} berhasil disimpan!`)
+      setSavedFields((prev) => new Set([...prev, field]))
+    } catch (error) {
+      logError(
+        `Error saving profil field ${field}`,
+        error instanceof Error ? error.message : String(error),
+        'ADMIN'
+      )
+      setMessage(
+        error instanceof Error
+          ? `Gagal menyimpan ${field}: ${error.message}`
+          : `Terjadi kesalahan saat menyimpan ${field}`
+      )
     } finally {
       setSaving((prev) => ({ ...prev, [field]: false }))
     }

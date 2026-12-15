@@ -4,6 +4,7 @@ import { Trash2, UploadCloud } from 'lucide-react'
 import { type ChangeEvent, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { useAdminCrud } from '../hooks/useAdminCrud'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { uploadAdminImage } from '../utils/uploadImage'
 import { AdminButton, AdminCard } from './KomponenForm'
 import { AdminAlert, AdminConfirmModal } from './KomponenUi'
@@ -48,21 +49,19 @@ export default function AdminGaleri() {
   const handleConfirmDelete = async () => {
     if (!confirmPath) return
     try {
-      const res = await fetch('/api/galeri', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: confirmPath.path }),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        setAlert({ type: 'error', text: err.error || 'Gagal menghapus gambar!' })
-        return
-      }
+      await adminFetch(
+        '/api/galeri',
+        adminJsonInit('DELETE', { path: confirmPath.path }),
+        'Gagal menghapus gambar!'
+      )
       await refresh()
       setAlert({ type: 'success', text: 'Gambar berhasil dihapus!' })
       setConfirmPath(null)
-    } catch {
-      setAlert({ type: 'error', text: 'Gagal menghapus gambar!' })
+    } catch (error) {
+      setAlert({
+        type: 'error',
+        text: error instanceof Error ? error.message : 'Gagal menghapus gambar!',
+      })
     }
   }
 

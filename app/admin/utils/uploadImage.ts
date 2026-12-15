@@ -1,3 +1,8 @@
+/**
+ * Admin image upload with validation before storage: MIME type
+ * allow-list and a maximum file size are enforced here so panels
+ * cannot store arbitrary files in the bucket.
+ */
 import { supabase } from '../../utils/supabaseClient'
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])

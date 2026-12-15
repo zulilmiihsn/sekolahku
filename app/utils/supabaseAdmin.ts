@@ -1,3 +1,8 @@
+/**
+ * Service-role Supabase client. Bypasses row-level security, so it is
+ * server-only: never import this module from client components, and
+ * only call it after the admin guard has passed.
+ */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getServerEnv } from './env'
 

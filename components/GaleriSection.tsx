@@ -169,10 +169,13 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Galeri foto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeLightbox()
-          }}
         >
+          <button
+            type="button"
+            aria-label="Tutup galeri"
+            onClick={closeLightbox}
+            className="absolute inset-0 h-full w-full cursor-default"
+          />
           <div className="relative max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh]">
             <button
               type="button"

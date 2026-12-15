@@ -1,3 +1,9 @@
+/**
+ * Authentication boundary for the app: resolves the caller from the
+ * access-token cookie or `Authorization: Bearer` header, enforces the
+ * admin role for API routes, and verifies the session for server
+ * components (admin pages/layout).
+ */
 import { cookies } from 'next/headers'
 import { type NextRequest, NextResponse } from 'next/server'
 import { extractTokenFromHeader, type JWTPayload, verifyToken } from './jwt'

@@ -4,6 +4,7 @@ import { BookOpen, Heart, Save, Target, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
 
@@ -17,6 +18,11 @@ interface TentangData {
   visi: string
   misi: ListEntry[]
   nilai: ListEntry[]
+}
+
+interface ProfilSekolahRow {
+  section?: string
+  konten?: string | { sejarah?: string; visi?: string; misi?: unknown; nilai?: unknown }
 }
 
 function toEntries(items: unknown, prefix: string): ListEntry[] {
@@ -37,11 +43,13 @@ export default function AdminTentang() {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch('/api/profil-sekolah')
-      if (!res.ok) throw new Error('Gagal memuat data tentang sekolah')
-      const rows = await res.json()
+      const rows = await adminFetch<ProfilSekolahRow[]>(
+        '/api/profil-sekolah',
+        undefined,
+        'Gagal memuat data tentang sekolah'
+      )
       const tentangRow = Array.isArray(rows)
-        ? rows.find((item: { section?: string; konten?: string }) => item.section === 'tentang')
+        ? rows.find((item) => item.section === 'tentang')
         : null
       if (tentangRow?.konten) {
         const parsed =
@@ -74,10 +82,9 @@ export default function AdminTentang() {
     setMessage('')
 
     try {
-      const res = await fetch('/api/profil-sekolah', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      await adminFetch(
+        '/api/profil-sekolah',
+        adminJsonInit('POST', {
           section: 'tentang',
           konten: {
             sejarah: data.sejarah,
@@ -86,11 +93,8 @@ export default function AdminTentang() {
             nilai: data.nilai.map((n) => n.text.trim()).filter(Boolean),
           },
         }),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err.error || 'Gagal menyimpan data!')
-      }
+        'Gagal menyimpan data!'
+      )
       setMessage('Data tentang sekolah berhasil diperbarui!')
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Gagal menyimpan data!')

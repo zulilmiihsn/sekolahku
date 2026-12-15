@@ -23,7 +23,7 @@ async function getGaleri(): Promise<GaleriItem[]> {
     deskripsi: r.deskripsi || '',
     foto: Array.isArray(r.foto) ? r.foto[0] || '' : r.foto || '',
     tanggal: r.tanggal,
-    kategori: r.kategori,
+    kategori: r.kategori ?? undefined,
   }))
 }
 

@@ -2,14 +2,14 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
-import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
+import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const deskripsiSchema = z.object({
   deskripsi: z.string().trim().max(2000),
 })
 
 export async function GET() {
-  const value = await getSettingValue('deskripsi')
+  const value = await getSettingValue(SETTING_KEYS.deskripsi)
   return NextResponse.json({ deskripsi: value || '' }, { headers: getCacheHeaders('settings') })
 }
 
@@ -20,7 +20,7 @@ export async function PUT(req: NextRequest) {
   const { data, response } = await parseValidatedBody(req, deskripsiSchema)
   if (response) return response
 
-  const { error } = await upsertSettings([{ key: 'deskripsi', value: data.deskripsi }])
+  const { error } = await upsertSettings([{ key: SETTING_KEYS.deskripsi, value: data.deskripsi }])
   if (error) {
     return NextResponse.json({ error: 'Gagal menyimpan deskripsi' }, { status: 500 })
   }

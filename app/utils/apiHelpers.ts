@@ -1,3 +1,8 @@
+/**
+ * Shared request helpers for API route handlers: pagination clamping,
+ * the admin guard, and Zod-validated JSON body parsing. Route handlers
+ * compose these instead of re-implementing per-endpoint plumbing.
+ */
 import { type NextRequest, NextResponse } from 'next/server'
 import type { ZodSchema } from 'zod'
 import { guardAdmin } from './auth'

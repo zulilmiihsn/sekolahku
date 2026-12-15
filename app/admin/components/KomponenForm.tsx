@@ -232,12 +232,12 @@ export function AdminFormField({
 }: AdminFormFieldProps) {
   const labelId = useId()
   return (
-    <div className={`space-y-2 ${className}`} role="group" aria-labelledby={labelId}>
+    <fieldset className={`space-y-2 ${className}`} aria-labelledby={labelId}>
       <div id={labelId} className="block text-sm font-medium text-gray-700">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </div>
       {children}
-    </div>
+    </fieldset>
   )
 }

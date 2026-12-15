@@ -4,6 +4,7 @@ import { Clock, Globe, Mail, MapPin, Phone, Save } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
+import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
 
@@ -32,6 +33,18 @@ interface KontakData {
     twitter?: string
     youtube?: string
   }
+}
+
+interface KontakApiResponse {
+  alamat?: string
+  email?: string
+  telepon?: string
+  fax?: string
+  website?: string
+  lat?: string
+  lng?: string
+  jamOperasional?: KontakData['jamOperasional'] | null
+  mediaSosial?: KontakData['mediaSosial'] | null
 }
 
 export default function AdminKontak() {
@@ -67,9 +80,11 @@ export default function AdminKontak() {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch('/api/pengaturan/kontak')
-      if (!res.ok) throw new Error('Gagal memuat data kontak')
-      const json = await res.json()
+      const json = await adminFetch<KontakApiResponse>(
+        '/api/pengaturan/kontak',
+        undefined,
+        'Gagal memuat data kontak'
+      )
       setData((prev) => ({
         alamat: json.alamat ?? prev.alamat,
         email: json.email ?? prev.email,
@@ -108,10 +123,9 @@ export default function AdminKontak() {
     setMessage('')
 
     try {
-      const res = await fetch('/api/pengaturan/kontak', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      await adminFetch(
+        '/api/pengaturan/kontak',
+        adminJsonInit('POST', {
           alamat: data.alamat,
           email: data.email,
           telepon: data.telepon,
@@ -122,11 +136,8 @@ export default function AdminKontak() {
           jamOperasional: data.jamOperasional,
           mediaSosial: data.mediaSosial,
         }),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err.error || 'Gagal menyimpan data!')
-      }
+        'Gagal menyimpan data!'
+      )
       setMessage('Data kontak dan lokasi berhasil diperbarui!')
       setTimeout(() => setMessage(''), 3000)
     } catch (error) {

@@ -10,7 +10,7 @@ export default async function PrestasiPage() {
     id: r.id,
     judul: r.judul,
     deskripsi: r.deskripsi || '',
-    gambar: r.foto || '',
+    gambar: r.foto?.[0] || '',
     tanggal: r.created_at || `${r.tahun || new Date().getFullYear()}-01-01`,
     kategori: r.kategori || 'akademik',
     tingkat: r.tingkat || 'sekolah',

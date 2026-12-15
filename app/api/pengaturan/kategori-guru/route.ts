@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
-import { getSettingValue, upsertSettings } from '../../../utils/settingsStore'
+import { getSettingValue, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const DEFAULT_KATEGORI = [
   {
@@ -51,7 +51,7 @@ const kategoriBodySchema = z.union([
 
 export async function GET() {
   try {
-    const raw = await getSettingValue('kategori_guru')
+    const raw = await getSettingValue(SETTING_KEYS.kategoriGuru)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
 
   const kategori = Array.isArray(data) ? data : data.kategori
   const { error } = await upsertSettings([
-    { key: 'kategori_guru', value: JSON.stringify(kategori) },
+    { key: SETTING_KEYS.kategoriGuru, value: JSON.stringify(kategori) },
   ])
   if (error) {
     logError('KategoriGuru POST error', error, 'API')

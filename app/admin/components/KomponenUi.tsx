@@ -36,12 +36,15 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
     >
+      <button
+        type="button"
+        aria-label="Tutup modal"
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full cursor-default"
+      />
       <div
-        className={`bg-white rounded-2xl w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden shadow-2xl`}
+        className={`relative bg-white rounded-2xl w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden shadow-2xl`}
       >
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <h3 className="text-lg font-semibold text-primary">{title}</h3>
