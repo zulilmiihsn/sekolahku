@@ -2,47 +2,21 @@
 
 @theme {
   --color-primary: #005a9c;
-  --color-accent: #00c49a;
-  --color-background: #f8f9fa;
-  --color-text: #1a202c;
+  --color-accent: #0284c7;
+  --color-background: #f8fafc;
+  --color-text: #1e293b;
   --font-sans: "Plus Jakarta Sans", sans-serif;
-  --animate-page-enter: page-enter 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  --animate-aurora: aurora 8s ease-in-out infinite;
-  --animate-aurora2: aurora2 10s ease-in-out infinite;
+  --animate-page-enter: page-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes page-enter {
   0% {
     opacity: 0;
-    transform: translateX(32px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes aurora {
-  0% {
-    transform: scale(1) translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.1) translateY(-20px) rotate(8deg);
-  }
-  100% {
-    transform: scale(1) translateY(0) rotate(0deg);
-  }
-}
-
-@keyframes aurora2 {
-  0% {
-    transform: scale(1) translateX(0) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.08) translateX(30px) rotate(-6deg);
-  }
-  100% {
-    transform: scale(1) translateX(0) rotate(0deg);
+    transform: translateY(0);
   }
 }
 
@@ -66,7 +40,7 @@ body {
   overflow-x: hidden;
 }
 
-*:focus {
+*:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -146,9 +120,8 @@ button:focus-visible,
     scroll-behavior: auto !important;
   }
 
-  .animate-aurora,
-  .animate-aurora2 {
-    animation: none;
+  * {
+    scroll-behavior: auto !important;
   }
 }
 

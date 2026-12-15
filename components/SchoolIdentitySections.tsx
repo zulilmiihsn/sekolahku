@@ -28,6 +28,15 @@ function sanitizeHref(raw: string): string | null {
   return null
 }
 
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('')
+}
+
 export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah }) {
   if (!identitas.pengumumanAktif || !identitas.pengumumanTeks.trim()) return null
   const href = sanitizeHref(identitas.pengumumanLink)
@@ -35,10 +44,10 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
 
   return (
     <div className="bg-primary text-white border-b border-white/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm">
         <div className="flex items-start sm:items-center gap-2.5">
-          <Megaphone className="w-4 h-4 text-accent flex-shrink-0 mt-0.5 sm:mt-0" />
-          <p className="font-medium leading-snug">{identitas.pengumumanTeks}</p>
+          <Megaphone className="w-4 h-4 text-sky-200 flex-shrink-0 mt-0.5 sm:mt-0" />
+          <p className="font-medium leading-snug text-white/95">{identitas.pengumumanTeks}</p>
         </div>
         {href &&
           (isExternal ? (
@@ -46,7 +55,7 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition active:scale-[0.98] flex-shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition active:scale-[0.98] flex-shrink-0"
             >
               Selengkapnya
               <ExternalLink className="w-3.5 h-3.5" />
@@ -54,7 +63,7 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
           ) : (
             <Link
               href={href}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition active:scale-[0.98] flex-shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition active:scale-[0.98] flex-shrink-0"
             >
               Selengkapnya
               <ArrowRight className="w-3.5 h-3.5" />
@@ -79,7 +88,7 @@ export function SchoolIdentityBadges({ identitas }: { identitas: IdentitasSekola
       label: 'Status Akreditasi',
       value: identitas.akreditasi || '-',
       sub: identitas.tahunAkreditasi
-        ? `BAN-S/M • Berlaku sejak ${identitas.tahunAkreditasi}`
+        ? `BAN-S/M · Berlaku sejak ${identitas.tahunAkreditasi}`
         : 'Terakreditasi BAN-S/M',
       icon: Award,
     },
@@ -95,7 +104,7 @@ export function SchoolIdentityBadges({ identitas }: { identitas: IdentitasSekola
   return (
     <section
       aria-label="Identitas resmi sekolah"
-      className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10"
+      className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
         {badges.map((badge, idx) => {
@@ -111,9 +120,7 @@ export function SchoolIdentityBadges({ identitas }: { identitas: IdentitasSekola
                 <Icon className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {badge.label}
-                </p>
+                <p className="text-xs font-medium text-slate-500">{badge.label}</p>
                 <p className="text-lg font-bold text-slate-900 mt-0.5 truncate">{badge.value}</p>
                 <p className="text-xs text-slate-500 mt-1">{badge.sub}</p>
               </div>
@@ -139,7 +146,7 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
       aria-labelledby="sambutan-heading"
     >
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        <div className="md:col-span-4 bg-slate-100 relative min-h-[260px] flex items-center justify-center">
+        <div className="md:col-span-4 bg-gradient-to-b from-slate-100 to-slate-50 relative min-h-[280px] flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-200/80">
           {safePhoto ? (
             <Image
               src={safePhoto}
@@ -150,32 +157,44 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
               className="object-cover"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-slate-400 p-8 text-center">
-              <div className="w-20 h-20 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
-                <User className="w-10 h-10" />
+            <div className="flex flex-col items-center justify-center p-8 text-center">
+              <div className="w-24 h-24 rounded-2xl bg-primary text-white flex items-center justify-center mb-4 shadow-sm">
+                <User className="w-11 h-11" aria-hidden="true" />
               </div>
-              <p className="text-sm font-semibold text-slate-700">
+              <p className="text-base font-bold text-slate-900">
                 {identitas.kepsekNama || 'Kepala Sekolah'}
               </p>
-              <p className="text-xs text-slate-500">{identitas.kepsekJabatan}</p>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">{identitas.kepsekJabatan}</p>
             </div>
           )}
         </div>
 
-        <div className="md:col-span-8 p-6 sm:p-10 flex flex-col justify-center">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary mb-3">
-            <Quote className="w-4 h-4 text-accent" />
-            Sambutan Pimpinan
+        <div className="md:col-span-8 p-7 sm:p-10 lg:p-12 flex flex-col justify-center relative">
+          <Quote
+            className="w-12 h-12 text-primary/[0.08] absolute top-6 right-8 pointer-events-none"
+            aria-hidden="true"
+          />
+          <div className="flex items-center gap-3 mb-5">
+            <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
+            <h2 id="sambutan-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
+              Sambutan Kepala Sekolah
+            </h2>
           </div>
-          <h2 id="sambutan-heading" className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-            Komitmen Pendidikan Berkualitas
-          </h2>
-          <p className="text-slate-600 leading-relaxed whitespace-pre-line text-base sm:text-lg">
+          <p className="text-slate-600 leading-relaxed whitespace-pre-line text-base sm:text-lg relative">
             {identitas.kepsekSambutan}
           </p>
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <p className="font-bold text-slate-900">{identitas.kepsekNama}</p>
-            <p className="text-sm text-slate-500">{identitas.kepsekJabatan}</p>
+          <div className="mt-7 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="font-bold text-slate-900">{identitas.kepsekNama}</p>
+              <p className="text-sm text-slate-500">{identitas.kepsekJabatan}</p>
+            </div>
+            <Link
+              href="/tentang"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent transition-colors"
+            >
+              Visi &amp; Misi Sekolah
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>
@@ -189,16 +208,14 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
   return (
     <section
       id="agenda"
-      className="max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6 lg:px-8"
+      className="max-w-6xl mx-auto py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
       aria-labelledby="agenda-heading"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-1">
-            Kalender Akademik
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="flex items-center gap-3.5">
+          <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
           <h2 id="agenda-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Agenda & Jadwal Penting
+            Kalender &amp; Agenda Akademik
           </h2>
         </div>
         <Link
@@ -210,29 +227,37 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {agenda.map((item) => (
-          <article
-            key={item.id}
-            className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col justify-between gap-4"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-primary/10 text-primary">
-                  {item.kategori}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute top-6 left-0 right-0 h-px bg-slate-200"
+        />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {agenda.map((item, idx) => (
+            <article key={item.id} className="relative flex flex-col">
+              <div className="flex items-center gap-3 mb-4 relative z-10">
+                <span className="w-12 h-12 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center shadow-sm flex-shrink-0">
+                  0{idx + 1}
                 </span>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                  <Calendar className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                  <Calendar className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                   {item.tanggal}
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 leading-snug">{item.judul}</h3>
-              {item.keterangan && (
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">{item.keterangan}</p>
-              )}
-            </div>
-          </article>
-        ))}
+              <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <span className="inline-block text-xs font-semibold text-primary mb-1.5">
+                    {item.kategori}
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900 leading-snug">{item.judul}</h3>
+                  {item.keterangan && (
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed">{item.keterangan}</p>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -240,20 +265,20 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
 
 function DokumenCardContent({ doc, isExternal }: { doc: DokumenPublikItem; isExternal: boolean }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:border-primary/40 transition flex items-center justify-between gap-4 active:scale-[0.98]">
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:border-primary/40 hover:shadow-md transition-all flex items-center justify-between gap-4 active:scale-[0.98] group">
       <div className="flex items-start gap-3.5 min-w-0">
-        <div className="p-2.5 rounded-xl bg-primary/10 text-primary flex-shrink-0">
+        <div className="p-2.5 rounded-xl bg-primary/10 text-primary flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
           <FileDown className="w-5 h-5" />
         </div>
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-primary uppercase tracking-wider">
+          <h3 className="text-base font-bold text-slate-900 truncate">{doc.judul}</h3>
+          <p className="text-xs text-slate-500 mt-1">
             {doc.kategori}
+            {doc.ukuran ? ` · ${doc.ukuran}` : ''}
           </p>
-          <h3 className="text-base font-bold text-slate-900 truncate mt-0.5">{doc.judul}</h3>
-          {doc.ukuran && <p className="text-xs text-slate-500 mt-0.5">{doc.ukuran}</p>}
         </div>
       </div>
-      <span className="text-primary flex-shrink-0">
+      <span className="text-slate-400 group-hover:text-primary flex-shrink-0 transition-colors">
         {isExternal ? <ExternalLink className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
       </span>
     </div>
@@ -266,16 +291,19 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
   return (
     <section
       id="dokumen"
-      className="max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6 lg:px-8"
+      className="max-w-6xl mx-auto pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8"
       aria-labelledby="dokumen-heading"
     >
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-1">
-          Transparansi & Layanan
-        </p>
-        <h2 id="dokumen-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
-          Pusat Informasi & Unduhan
-        </h2>
+      <div className="mb-8 flex items-center gap-3.5">
+        <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
+        <div>
+          <h2 id="dokumen-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
+            Pusat Informasi &amp; Unduhan
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Panduan PPDB, daftar program, dan dokumen informasi resmi sekolah.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -304,15 +332,13 @@ export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) 
   return (
     <section
       id="testimoni"
-      className="max-w-6xl mx-auto py-12 sm:py-16 px-4 sm:px-6 lg:px-8"
+      className="max-w-6xl mx-auto py-14 sm:py-20 px-4 sm:px-6 lg:px-8"
       aria-labelledby="testimoni-heading"
     >
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-1">
-          Suara Komunitas
-        </p>
+      <div className="mb-10 flex items-center gap-3.5">
+        <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
         <h2 id="testimoni-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
-          Testimoni Orang Tua & Alumni
+          Testimoni Orang Tua &amp; Alumni
         </h2>
       </div>
 
@@ -320,17 +346,26 @@ export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) 
         {testimoni.map((item) => (
           <figure
             key={item.id}
-            className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-5"
+            className="bg-white rounded-2xl border border-slate-200/80 p-7 sm:p-8 shadow-sm flex flex-col justify-between gap-6 relative"
           >
-            <div>
-              <Quote className="w-7 h-7 text-accent/70 mb-3" />
-              <blockquote className="text-slate-700 leading-relaxed text-base">
-                &ldquo;{item.isi}&rdquo;
-              </blockquote>
-            </div>
-            <figcaption className="pt-4 border-t border-slate-100">
-              <div className="font-bold text-slate-900">{item.nama}</div>
-              <div className="text-xs text-slate-500 mt-0.5">{item.peran}</div>
+            <Quote
+              className="w-9 h-9 text-primary/15 absolute top-6 right-6 pointer-events-none"
+              aria-hidden="true"
+            />
+            <blockquote className="text-slate-700 leading-relaxed text-base sm:text-lg pr-8">
+              &ldquo;{item.isi}&rdquo;
+            </blockquote>
+            <figcaption className="pt-5 border-t border-slate-100 flex items-center gap-3.5">
+              <div
+                aria-hidden="true"
+                className="w-10 h-10 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center flex-shrink-0"
+              >
+                {getInitials(item.nama)}
+              </div>
+              <div>
+                <div className="font-bold text-slate-900 text-sm sm:text-base">{item.nama}</div>
+                <div className="text-xs text-slate-500">{item.peran}</div>
+              </div>
             </figcaption>
           </figure>
         ))}

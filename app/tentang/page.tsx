@@ -16,7 +16,7 @@ export default async function Tentang() {
 
   return (
     <AnimasiHalaman>
-      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-[100dvh] bg-slate-50/70">
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Tentang Sekolah</h1>
@@ -30,14 +30,14 @@ export default async function Tentang() {
               {/* Sejarah */}
               {tentang.sejarah && (
                 <AnimasiSection>
-                  <section className="bg-white/70 backdrop-blur-md rounded-2xl p-8 shadow-lg border border-white/40">
+                  <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
                     <div className="flex items-center gap-3 mb-6">
-                      <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white">
-                        <BookOpen className="w-6 h-6" />
+                      <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                        <BookOpen className="w-5 h-5" />
                       </div>
-                      <h2 className="text-2xl font-bold text-primary">Sejarah</h2>
+                      <h2 className="text-2xl font-bold text-slate-900">Sejarah</h2>
                     </div>
-                    <p className="text-text/70 leading-relaxed">{tentang.sejarah}</p>
+                    <p className="text-slate-600 leading-relaxed">{tentang.sejarah}</p>
                   </section>
                 </AnimasiSection>
               )}
@@ -47,14 +47,14 @@ export default async function Tentang() {
                 {/* Visi */}
                 {tentang.visi && (
                   <AnimasiSection>
-                    <section className="bg-white/70 backdrop-blur-md rounded-2xl p-8 shadow-lg border border-white/40">
+                    <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
                       <div className="flex items-center gap-3 mb-6">
-                        <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white">
-                          <Target className="w-6 h-6" />
+                        <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                          <Target className="w-5 h-5" />
                         </div>
-                        <h2 className="text-2xl font-bold text-primary">Visi</h2>
+                        <h2 className="text-2xl font-bold text-slate-900">Visi</h2>
                       </div>
-                      <p className="text-text/70 leading-relaxed text-lg font-medium">
+                      <p className="text-slate-700 leading-relaxed text-lg font-medium">
                         {tentang.visi}
                       </p>
                     </section>
@@ -64,20 +64,20 @@ export default async function Tentang() {
                 {/* Misi */}
                 {tentang.misi && tentang.misi.length > 0 && (
                   <AnimasiSection>
-                    <section className="bg-white/70 backdrop-blur-md rounded-2xl p-8 shadow-lg border border-white/40">
+                    <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
                       <div className="flex items-center gap-3 mb-6">
-                        <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white">
-                          <Heart className="w-6 h-6" />
+                        <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                          <Heart className="w-5 h-5" />
                         </div>
-                        <h2 className="text-2xl font-bold text-primary">Misi</h2>
+                        <h2 className="text-2xl font-bold text-slate-900">Misi</h2>
                       </div>
                       <ul className="space-y-3">
                         {tentang.misi.map((misi: string, index: number) => (
                           <li key={misi} className="flex items-start gap-3">
-                            <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                              <span className="text-primary text-sm font-bold">{index + 1}</span>
+                            <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <span className="text-primary text-xs font-bold">{index + 1}</span>
                             </div>
-                            <p className="text-text/70 leading-relaxed">{misi}</p>
+                            <p className="text-slate-600 leading-relaxed">{misi}</p>
                           </li>
                         ))}
                       </ul>
@@ -88,12 +88,12 @@ export default async function Tentang() {
 
               {/* Nilai-nilai */}
               <AnimasiSection>
-                <section className="bg-white/70 backdrop-blur-md rounded-2xl p-8 shadow-lg border border-white/40">
+                <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
                   <div className="flex items-center gap-3 mb-8">
-                    <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white">
-                      <Users className="w-6 h-6" />
+                    <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                      <Users className="w-5 h-5" />
                     </div>
-                    <h2 className="text-2xl font-bold text-primary">Nilai-nilai Kami</h2>
+                    <h2 className="text-2xl font-bold text-slate-900">Nilai-nilai Kami</h2>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {[
@@ -122,12 +122,12 @@ export default async function Tentang() {
                         desc: 'Bertanggung jawab atas tindakan dan keputusan yang diambil',
                       },
                     ].map((nilai) => (
-                      <div key={nilai.title} className="text-center">
-                        <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                          <Heart className="w-8 h-8 text-primary" />
-                        </div>
-                        <h3 className="font-bold text-lg text-primary mb-2">{nilai.title}</h3>
-                        <p className="text-text/70 text-sm leading-relaxed">{nilai.desc}</p>
+                      <div
+                        key={nilai.title}
+                        className="p-5 rounded-xl bg-slate-50 border border-slate-200/70"
+                      >
+                        <h3 className="font-bold text-base text-slate-900 mb-1.5">{nilai.title}</h3>
+                        <p className="text-slate-600 text-sm leading-relaxed">{nilai.desc}</p>
                       </div>
                     ))}
                   </div>

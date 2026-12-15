@@ -1,3 +1,5 @@
+import { ArrowUpRight, Award, Building2, Sparkles, Users } from 'lucide-react'
+import Link from 'next/link'
 import BeritaSection from '../components/BeritaSection'
 import GaleriSection, { type GaleriSectionItem } from '../components/GaleriSection'
 import HomeKontakSection from '../components/HomeKontakSection'
@@ -8,7 +10,6 @@ import {
   AnnouncementBanner,
   DokumenPublikSection,
   PrincipalGreetingSection,
-  SchoolIdentityBadges,
   TestimoniSection,
 } from '../components/SchoolIdentitySections'
 import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from './utils/defaults'
@@ -28,19 +29,34 @@ export const revalidate = 60
 interface SectionProps {
   id: string
   title: string
+  action?: { href: string; label: string }
+  muted?: boolean
   children: React.ReactNode
 }
 
-function Section({ id, title, children }: SectionProps) {
+function Section({ id, title, action, muted = false, children }: SectionProps) {
   return (
     <section
       id={id}
-      className="min-h-[60dvh] flex flex-col justify-center max-w-6xl mx-auto py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8"
+      className={`py-14 sm:py-20 border-b border-slate-200/70 ${muted ? 'bg-slate-50/70' : 'bg-white'}`}
     >
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-6 sm:mb-8 text-center">
-        {title}
-      </h2>
-      <div className="bg-white/75 rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 backdrop-blur-md border border-white/40 flex-1 flex flex-col justify-center">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
+          <div className="flex items-center gap-3.5">
+            <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              {title}
+            </h2>
+          </div>
+          {action && (
+            <Link
+              href={action.href}
+              className="text-sm font-semibold text-primary hover:text-accent transition-colors inline-flex items-center gap-1"
+            >
+              {action.label} &rarr;
+            </Link>
+          )}
+        </div>
         {children}
       </div>
     </section>
@@ -54,9 +70,39 @@ interface HomeProgramItem {
   durasi?: string
 }
 
+const DIRECTORY_PILLARS = [
+  {
+    href: '/guru',
+    title: 'Guru & Staff',
+    desc: 'Direktori tenaga pendidik dan kependidikan resmi sekolah.',
+    icon: Users,
+  },
+  {
+    href: '/fasilitas',
+    title: 'Fasilitas Kampus',
+    desc: 'Ruang kelas, laboratorium, perpustakaan, dan sarana pendukung.',
+    icon: Building2,
+  },
+  {
+    href: '/prestasi',
+    title: 'Prestasi Siswa',
+    desc: 'Rekam jejak capaian akademik, sains, olahraga, dan seni.',
+    icon: Award,
+  },
+  {
+    href: '/ekstrakurikuler',
+    title: 'Ekstrakurikuler',
+    desc: 'Pengembangan minat, bakat, dan kepemimpinan peserta didik.',
+    icon: Sparkles,
+  },
+]
+
 async function getServerData() {
   const fallbackData = {
-    profil: { deskripsi: 'Belum ada deskripsi sekolah yang tersedia.' },
+    profil: {
+      deskripsi:
+        'Lembaga pendidikan formal yang berkomitmen menumbuhkan prestasi akademik, kedisiplinan, dan karakter peserta didik dalam lingkungan belajar yang aman serta modern.',
+    },
     program: [] as HomeProgramItem[],
     berita: [] as Array<{
       id: number
@@ -151,87 +197,162 @@ export default async function Home() {
   const { profil, program: programs, berita, galeri, kontak, identitas } = serverData
 
   return (
-    <div className="pt-16">
+    <div>
       <AnnouncementBanner identitas={identitas} />
-      <Hero initialSiteName={siteName} />
-      <div className="bg-gradient-to-br from-background via-background to-primary/5 pb-8">
-        <SchoolIdentityBadges identitas={identitas} />
-        <PrincipalGreetingSection identitas={identitas} />
+      <Hero initialSiteName={siteName} identitas={identitas} />
 
-        <Section id="profil" title="Profil Sekolah">
-          {profil.deskripsi && profil.deskripsi !== 'Belum ada deskripsi sekolah yang tersedia.' ? (
-            <p className="text-lg text-text/80 text-center max-w-3xl mx-auto leading-relaxed">
+      <div className="bg-slate-50/70 border-b border-slate-200/70">
+        <PrincipalGreetingSection identitas={identitas} />
+      </div>
+
+      {/* Profil & 4-Pillar School Directory Bento */}
+      <Section
+        id="profil"
+        title="Mengenal Sekolah Kami"
+        action={{ href: '/tentang', label: 'Visi, Misi & Sejarah' }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
               {profil.deskripsi}
             </p>
-          ) : (
-            <p className="text-center py-8 text-gray-500">
-              Belum ada deskripsi sekolah yang tersedia.
-            </p>
-          )}
-        </Section>
+            <Link
+              href="/tentang"
+              className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-primary hover:text-white text-slate-800 text-sm font-semibold transition-colors active:scale-[0.98]"
+            >
+              Baca Profil Lengkap
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {DIRECTORY_PILLARS.map((pillar) => {
+              const Icon = pillar.icon
+              return (
+                <Link
+                  key={pillar.href}
+                  href={pillar.href}
+                  className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 hover:bg-white hover:border-primary/40 hover:shadow-sm transition-all group active:scale-[0.98]"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <ArrowUpRight
+                      className="w-4 h-4 text-slate-400 group-hover:text-primary transition-colors"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-base mb-1">{pillar.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{pillar.desc}</p>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </Section>
 
-        <Section id="program" title="Program Unggulan">
+      {/* Deep-Blue Contrast Showcase Band — Program Unggulan */}
+      <section id="program" className="bg-[#072B49] text-white py-16 sm:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="flex items-center gap-3.5">
+              <span className="w-1 h-7 rounded-full bg-sky-300 flex-shrink-0" aria-hidden="true" />
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Program Unggulan</h2>
+            </div>
+            <Link
+              href="/program"
+              className="text-sm font-semibold text-sky-200 hover:text-white transition-colors inline-flex items-center gap-1"
+            >
+              Lihat semua program &rarr;
+            </Link>
+          </div>
+
           {programs.length > 0 ? (
-            <div className="grid md:grid-cols-2 gap-6">
-              {programs.map((program) => (
+            <div className="grid md:grid-cols-2 gap-5">
+              {programs.map((program, idx) => (
                 <div
                   key={program.id}
-                  className="p-6 rounded-xl bg-background shadow transition hover:scale-[1.02]"
+                  className="p-6 sm:p-7 rounded-2xl bg-white/[0.06] border border-white/15 hover:border-sky-300/50 transition-colors"
                 >
-                  <h3 className="font-bold text-lg text-primary mb-2 text-center">
-                    {program.nama}
-                  </h3>
-                  <p className="text-text/70 text-sm leading-relaxed text-center">
-                    {program.deskripsi}
-                  </p>
-                  {program.durasi && (
-                    <div className="mt-3 text-xs text-text/50 text-center">
-                      Durasi: {program.durasi}
-                    </div>
-                  )}
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <span className="text-xs font-mono font-semibold text-sky-300">0{idx + 1}</span>
+                    {program.durasi && (
+                      <span className="text-xs text-sky-100/75">{program.durasi}</span>
+                    )}
+                  </div>
+                  <h3 className="font-bold text-lg text-white mb-2">{program.nama}</h3>
+                  <p className="text-sky-100/80 text-sm leading-relaxed">{program.deskripsi}</p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-center py-8 text-gray-500">
-              Belum ada program unggulan yang tersedia.
-            </p>
+            <div className="rounded-2xl bg-white/[0.06] border border-white/15 p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div>
+                <h3 className="text-lg font-bold text-white mb-1">
+                  Kurikulum &amp; Pembinaan Terpadu
+                </h3>
+                <p className="text-sm text-sky-100/80 max-w-xl leading-relaxed">
+                  Daftar program akademik, pembinaan olimpiade, dan pengembangan keterampilan dapat
+                  dikelola langsung melalui portal admin sekolah.
+                </p>
+              </div>
+              <Link
+                href="/program"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-[#072B49] font-semibold text-sm hover:bg-sky-50 active:scale-[0.98] transition-all flex-shrink-0"
+              >
+                Buka Halaman Program
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           )}
-        </Section>
+        </div>
+      </section>
 
-        <Section id="galeri" title="Galeri">
-          <GaleriSection initialGaleri={galeri} />
-        </Section>
+      <Section
+        id="galeri"
+        title="Galeri Kegiatan"
+        action={{ href: '/galeri', label: 'Buka semua galeri' }}
+      >
+        <GaleriSection initialGaleri={galeri} />
+      </Section>
 
-        <Section id="berita" title="Berita & Artikel">
-          <BeritaSection initialBerita={berita} />
-        </Section>
+      <Section
+        id="berita"
+        title="Berita & Pengumuman"
+        action={{ href: '/berita', label: 'Arsip berita' }}
+        muted
+      >
+        <BeritaSection initialBerita={berita} />
+      </Section>
 
+      <div className="bg-white border-b border-slate-200/70">
         <AgendaSection agenda={identitas.agenda} />
         <DokumenPublikSection dokumen={identitas.dokumen} />
+      </div>
+      <div className="bg-slate-50/70 border-b border-slate-200/70">
         <TestimoniSection testimoni={identitas.testimoni} />
+      </div>
 
-        <Section id="kontak" title="Kontak">
-          <HomeKontakSection kontak={kontak} />
-        </Section>
+      <Section id="kontak" title="Hubungi Kami">
+        <HomeKontakSection kontak={kontak} />
+      </Section>
 
-        <Section id="lokasi" title="Lokasi Sekolah">
-          {kontak.lat && kontak.lng ? (
-            <div className="flex flex-col items-center">
+      <Section id="lokasi" title="Lokasi Sekolah" muted>
+        {kontak.lat && kontak.lng ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-sm">
               <LazyPetaSekolah
                 lat={Number.parseFloat(kontak.lat)}
                 lng={Number.parseFloat(kontak.lng)}
                 alamat={kontak.alamat}
               />
-              <div className="mt-4 text-center text-text/70 text-sm">{kontak.alamat}</div>
             </div>
-          ) : (
-            <p className="text-center py-8 text-gray-500">
-              Informasi lokasi sekolah belum tersedia.
-            </p>
-          )}
-        </Section>
-      </div>
+            <div className="text-slate-600 text-sm">{kontak.alamat}</div>
+          </div>
+        ) : (
+          <p className="py-4 text-slate-500">Informasi lokasi sekolah belum tersedia.</p>
+        )}
+      </Section>
     </div>
   )
 }

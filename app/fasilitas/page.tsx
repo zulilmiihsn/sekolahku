@@ -98,7 +98,7 @@ export default async function Fasilitas() {
 
   return (
     <AnimasiHalaman>
-      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-[100dvh] bg-slate-50/70">
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Fasilitas Sekolah</h1>
@@ -114,7 +114,7 @@ export default async function Fasilitas() {
                   <section className="mb-16">
                     <div className="text-center mb-12">
                       <div className="inline-flex items-center gap-3 mb-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white">
+                        <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                           {getKategoriIcon(kategori)}
                         </div>
                         <h2 className="text-3xl font-bold text-primary">{kategori}</h2>
@@ -126,10 +126,10 @@ export default async function Fasilitas() {
                       {data.map((item) => (
                         <div
                           key={item.id}
-                          className="bg-white/70 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/40"
+                          className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-200 border border-slate-200/80"
                         >
                           <div className="flex items-start justify-between mb-4">
-                            <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl flex items-center justify-center">
+                            <div className="w-11 h-11 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
                               {getKategoriIcon(item.kategori)}
                             </div>
                             <span

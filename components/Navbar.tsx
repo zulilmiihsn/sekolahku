@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, School, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -112,10 +112,15 @@ export default function Navbar({
           <div className="flex-shrink-0">
             <Link
               href="/"
-              className="text-xl sm:text-2xl font-bold text-primary hover:text-accent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg px-1"
+              className="inline-flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg pr-1"
               aria-label={`Beranda - ${siteName}`}
             >
-              {siteName}
+              <span className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm group-hover:bg-accent transition-colors">
+                <School className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 group-hover:text-primary transition-colors">
+                {siteName}
+              </span>
             </Link>
           </div>
 

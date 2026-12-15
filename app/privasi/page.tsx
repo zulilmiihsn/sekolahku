@@ -1,4 +1,4 @@
-import { Lock, Mail, ShieldCheck } from 'lucide-react'
+import { Lock, Mail } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
@@ -40,16 +40,15 @@ export default async function PrivasiPage() {
 
   return (
     <AnimasiHalaman>
-      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-[100dvh] bg-slate-50/70">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="mb-10">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary mb-3">
-              <ShieldCheck className="w-4 h-4 text-accent" />
-              Perlindungan Data Pribadi
+            <div className="flex items-center gap-3.5 mb-4">
+              <span className="w-1 h-8 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                Kebijakan Privasi &amp; Data PPDB
+              </h1>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">
-              Kebijakan Privasi &amp; Data PPDB
-            </h1>
             <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
               {siteName} berkomitmen menjaga kerahasiaan dan keamanan data pribadi calon peserta
               didik serta orang tua/wali selaras dengan ketentuan Undang-Undang Perlindungan Data

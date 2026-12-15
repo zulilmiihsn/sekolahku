@@ -45,23 +45,6 @@ const getKategoriIcon = (kategori: string) => {
   }
 }
 
-const getKategoriColor = (kategori: string) => {
-  switch (kategori.toLowerCase()) {
-    case 'akademik':
-      return 'from-blue-500 to-blue-600'
-    case 'non-akademik':
-      return 'from-green-500 to-green-600'
-    case 'ekstrakurikuler':
-      return 'from-purple-500 to-purple-600'
-    case 'pendidikan karakter':
-      return 'from-orange-500 to-orange-600'
-    case 'keterampilan':
-      return 'from-pink-500 to-pink-600'
-    default:
-      return 'from-primary to-accent'
-  }
-}
-
 export default async function Program() {
   const program = await getProgram()
 
@@ -82,7 +65,7 @@ export default async function Program() {
 
   return (
     <AnimasiHalaman>
-      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-[100dvh] bg-slate-50/70">
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Program Unggulan</h1>
@@ -96,9 +79,7 @@ export default async function Program() {
                   <section className="mb-16">
                     <div className="text-center mb-12">
                       <div className="inline-flex items-center gap-3 mb-4">
-                        <div
-                          className={`w-12 h-12 bg-gradient-to-br ${getKategoriColor(kategori)} rounded-xl flex items-center justify-center text-white`}
-                        >
+                        <div className="w-11 h-11 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
                           {getKategoriIcon(kategori)}
                         </div>
                         <h2 className="text-3xl font-bold text-primary">{kategori}</h2>
@@ -110,12 +91,10 @@ export default async function Program() {
                       {data.map((item) => (
                         <div
                           key={item.id}
-                          className="bg-white/70 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/40"
+                          className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-200 border border-slate-200/80"
                         >
                           <div className="flex items-start justify-between mb-4">
-                            <div
-                              className={`w-12 h-12 bg-gradient-to-br ${getKategoriColor(item.kategori)} rounded-xl flex items-center justify-center text-white`}
-                            >
+                            <div className="w-11 h-11 bg-primary/10 text-primary rounded-xl flex items-center justify-center">
                               {getKategoriIcon(item.kategori)}
                             </div>
                             <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
