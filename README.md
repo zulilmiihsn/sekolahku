@@ -56,7 +56,7 @@ RATE_LIMIT_WINDOW_MS=900000
 LOG_LEVEL=info
 ```
 
-3. Siapkan tabel PPDB di Supabase SQL Editor menggunakan `scripts/create-pendaftaran-table.sql`, lalu jalankan seed admin bila belum tersedia.
+3. Siapkan tabel PPDB dan bucket penyimpanan media di Supabase SQL Editor menggunakan `scripts/create-pendaftaran-table.sql` dan `scripts/setup-storage.sql`, lalu jalankan seed admin bila belum tersedia.
 
 4. Jalankan server pengembangan:
 
