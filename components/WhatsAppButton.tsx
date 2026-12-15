@@ -22,10 +22,10 @@ export default function WhatsAppButton({ phone, siteName }: WhatsAppButtonProps)
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Hubungi admin sekolah via WhatsApp"
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 shadow-lg transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+      aria-label="Tanya Admin via WhatsApp"
+      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-3 shadow-lg transition-all duration-200 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
     >
-      <MessageCircle className="w-5 h-5" />
+      <MessageCircle className="w-5 h-5" aria-hidden="true" />
       <span className="hidden sm:inline text-sm font-semibold">Tanya Admin</span>
     </a>
   )

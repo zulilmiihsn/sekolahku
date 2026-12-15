@@ -167,7 +167,7 @@ function MobileTreeBranch({ node }: { node: StrukturTreeNode }) {
         <OrgCard node={node} fullWidth />
       </div>
       {node.children.length > 0 && (
-        <ul className="ml-5 pl-4 border-l-2 border-slate-200 space-y-2.5">
+        <ul className="ml-3 pl-3 sm:ml-5 sm:pl-4 border-l-2 border-slate-200 space-y-2.5">
           {node.children.map((child) => (
             <MobileTreeBranch key={child.id} node={child} />
           ))}

@@ -21,6 +21,8 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
           alt={`Lingkungan kampus ${initialSiteName}`}
           fill
           priority
+          fetchPriority="high"
+          quality={65}
           sizes="100vw"
           className="object-cover object-center"
         />
