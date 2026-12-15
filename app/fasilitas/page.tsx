@@ -1,6 +1,6 @@
 import { Building2, Users, Wifi, Car, BookOpen, Monitor } from 'lucide-react'
-import AnimasiHalaman from '../../components/animasiHalaman'
-import AnimasiSection from '../../components/animasiSection'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
+import AnimasiSection from '../../components/AnimasiSection'
 import { queryFasilitas } from '../utils/queries'
 
 export const revalidate = 300
@@ -70,13 +70,16 @@ export default async function Fasilitas() {
   const fasilitas = await getFasilitas()
 
   // Group fasilitas by kategori
-  const groupedFasilitas = fasilitas.reduce((acc, item) => {
-    if (!acc[item.kategori]) {
-      acc[item.kategori] = []
-    }
-    acc[item.kategori].push(item)
-    return acc
-  }, {} as Record<string, FasilitasItem[]>)
+  const groupedFasilitas = fasilitas.reduce(
+    (acc, item) => {
+      if (!acc[item.kategori]) {
+        acc[item.kategori] = []
+      }
+      acc[item.kategori].push(item)
+      return acc
+    },
+    {} as Record<string, FasilitasItem[]>
+  )
 
   return (
     <AnimasiHalaman>
@@ -84,9 +87,11 @@ export default async function Fasilitas() {
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Fasilitas Sekolah</h1>
-            <p className="text-text/70 text-lg">Sarana dan prasarana yang mendukung proses pembelajaran</p>
+            <p className="text-text/70 text-lg">
+              Sarana dan prasarana yang mendukung proses pembelajaran
+            </p>
           </div>
-          
+
           {Object.keys(groupedFasilitas).length > 0 ? (
             <div className="space-y-16">
               {Object.entries(groupedFasilitas).map(([kategori, data]) => (
@@ -101,10 +106,10 @@ export default async function Fasilitas() {
                       </div>
                       <p className="text-text/60">Total {data.length} fasilitas</p>
                     </div>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {data.map((item) => (
-                        <div 
+                        <div
                           key={item.id}
                           className="bg-white/70 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/40"
                         >
@@ -112,14 +117,16 @@ export default async function Fasilitas() {
                             <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl flex items-center justify-center">
                               {getKategoriIcon(item.kategori)}
                             </div>
-                            <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}>
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(item.status)}`}
+                            >
                               {getStatusLabel(item.status)}
                             </span>
                           </div>
-                          
+
                           <h3 className="font-bold text-lg text-primary mb-2">{item.nama}</h3>
                           <p className="text-text/70 text-sm mb-4 line-clamp-3">{item.deskripsi}</p>
-                          
+
                           {item.kapasitas && (
                             <div className="flex items-center gap-2 text-sm text-text/60">
                               <Users className="w-4 h-4" />

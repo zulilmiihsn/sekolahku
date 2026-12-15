@@ -15,7 +15,8 @@ const programSchema = z.object({
 
 export const { GET, POST, PUT, DELETE } = createCrudHandlers({
   table: 'Program',
-  columns: 'id, nama, deskripsi, kategori, durasi, target, manfaat, persyaratan, biaya, aktif, created_at',
+  columns:
+    'id, nama, deskripsi, kategori, durasi, target, manfaat, persyaratan, biaya, aktif, created_at',
   cacheType: 'program',
   createSchema: programSchema,
 })

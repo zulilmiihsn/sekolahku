@@ -41,7 +41,11 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 
     return NextResponse.json(data, { headers: getCacheHeaders('berita') })
   } catch (error) {
-    logError('Berita detail GET exception', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'Berita detail GET exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
   }
 }

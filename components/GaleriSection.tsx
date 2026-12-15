@@ -1,91 +1,122 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { LoadingSpinner, CardSkeleton } from './LoadingSpinner'
+import { LoadingSpinner } from './LoadingSpinner'
+import { logError } from '../app/utils/logger'
 
-interface GaleriItem {
+export interface GaleriSectionItem {
   id: number
   judul: string
   deskripsi: string
   foto: string[]
-  kategori: string
+  kategori?: string
   tanggal: string
 }
 
-export default function GaleriSection() {
-  const [galeri, setGaleri] = useState<GaleriItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [selectedImage, setSelectedImage] = useState<{ item: GaleriItem; index: number } | null>(null)
+interface GaleriSectionProps {
+  initialGaleri?: GaleriSectionItem[]
+}
+
+/** Interactive gallery grid with accessible keyboard-navigable lightbox modal. */
+export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
+  const hasInitial = initialGaleri !== undefined
+  const [galeri, setGaleri] = useState<GaleriSectionItem[]>(initialGaleri ?? [])
+  const [loading, setLoading] = useState(!hasInitial)
+  const [selectedImage, setSelectedImage] = useState<{
+    item: GaleriSectionItem
+    index: number
+  } | null>(null)
   const [currentSlide, setCurrentSlide] = useState(0)
 
   useEffect(() => {
-    fetchGaleri()
+    if (hasInitial) return
+
+    let active = true
+    const fetchGaleri = async () => {
+      try {
+        const res = await fetch('/api/galeri?limit=6')
+        if (res.ok && active) {
+          const response = await res.json()
+          const raw = Array.isArray(response) ? response : response.data || []
+          setGaleri(
+            raw.map(
+              (r: {
+                id: number
+                judul: string
+                deskripsi?: string
+                foto: string | string[]
+                kategori?: string
+                tanggal: string
+              }) => ({
+                ...r,
+                deskripsi: r.deskripsi || '',
+                foto: Array.isArray(r.foto) ? r.foto : r.foto ? [r.foto] : [],
+              })
+            )
+          )
+        }
+      } catch (error) {
+        logError(
+          'Error fetching galeri',
+          error instanceof Error ? error.message : String(error),
+          'UI'
+        )
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void fetchGaleri()
+    return () => {
+      active = false
+    }
+  }, [hasInitial])
+
+  const closeLightbox = useCallback(() => {
+    setSelectedImage(null)
+    setCurrentSlide(0)
   }, [])
 
-  const fetchGaleri = async () => {
-    try {
-      const res = await fetch('/api/galeri?limit=6')
-      if (res.ok) {
-        const response = await res.json()
-        // Handle both old format (response.data) and new format (direct array)
-        const data = Array.isArray(response) ? response : (response.data || [])
-        setGaleri(data)
-      }
-    } catch (error) {
-      console.error('Error fetching galeri:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const nextSlide = useCallback(() => {
+    if (!selectedImage || selectedImage.item.foto.length <= 1) return
+    setCurrentSlide((prev) => (prev + 1) % selectedImage.item.foto.length)
+  }, [selectedImage])
 
-  const nextSlide = () => {
-    if (selectedImage) {
-      const totalImages = selectedImage.item.foto.length
-      setCurrentSlide((prev) => (prev + 1) % totalImages)
-    }
-  }
+  const prevSlide = useCallback(() => {
+    if (!selectedImage || selectedImage.item.foto.length <= 1) return
+    setCurrentSlide(
+      (prev) => (prev - 1 + selectedImage.item.foto.length) % selectedImage.item.foto.length
+    )
+  }, [selectedImage])
 
-  const prevSlide = () => {
-    if (selectedImage) {
-      const totalImages = selectedImage.item.foto.length
-      setCurrentSlide((prev) => (prev - 1 + totalImages) % totalImages)
+  useEffect(() => {
+    if (!selectedImage) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeLightbox()
+      else if (e.key === 'ArrowRight') nextSlide()
+      else if (e.key === 'ArrowLeft') prevSlide()
     }
-  }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [selectedImage, closeLightbox, nextSlide, prevSlide])
 
-  const openLightbox = (item: GaleriItem, index: number) => {
+  const openLightbox = (item: GaleriSectionItem, index: number) => {
     setSelectedImage({ item, index })
     setCurrentSlide(index)
   }
 
-  const closeLightbox = () => {
-    setSelectedImage(null)
-    setCurrentSlide(0)
-  }
-
   if (loading) {
-    return (
-      <div className="text-center py-12">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        <p className="mt-2 text-gray-500">Memuat galeri...</p>
-      </div>
-    )
+    return <LoadingSpinner message="Memuat galeri..." />
   }
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Grid Galeri */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {galeri.map((item, index) => (
-          <motion.article
+        {galeri.map((item) => (
+          <article
             key={item.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            whileHover={{ y: -5 }}
-            className="bg-white/80 rounded-xl sm:rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer group"
+            className="bg-white/80 rounded-xl sm:rounded-2xl shadow-lg overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer group"
             onClick={() => openLightbox(item, 0)}
             role="button"
             tabIndex={0}
@@ -126,11 +157,10 @@ export default function GaleriSection() {
               </h3>
               <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">{item.deskripsi}</p>
             </div>
-          </motion.article>
+          </article>
         ))}
       </div>
 
-      {/* Empty State */}
       {galeri.length === 0 && (
         <div className="text-center py-6 sm:py-8">
           <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
@@ -140,37 +170,40 @@ export default function GaleriSection() {
         </div>
       )}
 
-      {/* Lightbox Modal */}
       {selectedImage && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Galeri foto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeLightbox()
+          }}
         >
           <div className="relative max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh]">
-            {/* Close Button */}
             <button
+              type="button"
               onClick={closeLightbox}
-              className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 bg-white/20 text-white rounded-full p-2 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 bg-white/20 text-white rounded-full p-2 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Tutup galeri"
             >
               <X className="w-4 h-4 sm:w-6 sm:h-6" />
             </button>
 
-            {/* Navigation Buttons */}
             {selectedImage.item.foto.length > 1 && (
               <>
                 <button
+                  type="button"
                   onClick={prevSlide}
-                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 text-white rounded-full p-2 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 text-white rounded-full p-2 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white min-h-[44px] min-w-[44px] flex items-center justify-center"
                   aria-label="Foto sebelumnya"
                 >
                   <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
                 </button>
                 <button
+                  type="button"
                   onClick={nextSlide}
-                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 text-white rounded-full p-2 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 bg-white/20 text-white rounded-full p-2 hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white min-h-[44px] min-w-[44px] flex items-center justify-center"
                   aria-label="Foto selanjutnya"
                 >
                   <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
@@ -178,7 +211,6 @@ export default function GaleriSection() {
               </>
             )}
 
-            {/* Image */}
             <div className="aspect-video relative rounded-lg overflow-hidden">
               <Image
                 src={selectedImage.item.foto[currentSlide]}
@@ -189,10 +221,13 @@ export default function GaleriSection() {
               />
             </div>
 
-            {/* Image Info */}
             <div className="mt-3 sm:mt-4 text-center text-white px-2">
-              <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2 line-clamp-2">{selectedImage.item.judul}</h3>
-              <p className="text-gray-300 text-sm sm:text-base line-clamp-2">{selectedImage.item.deskripsi}</p>
+              <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2 line-clamp-2">
+                {selectedImage.item.judul}
+              </h3>
+              <p className="text-gray-300 text-sm sm:text-base line-clamp-2">
+                {selectedImage.item.deskripsi}
+              </p>
               {selectedImage.item.foto.length > 1 && (
                 <p className="text-xs sm:text-sm text-gray-400 mt-1 sm:mt-2">
                   {currentSlide + 1} dari {selectedImage.item.foto.length}

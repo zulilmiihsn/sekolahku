@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import Navbar from './navbar'
+import Navbar from './Navbar'
 import Footer from './Footer'
 import type { KontakInfo } from '../app/utils/queries'
 

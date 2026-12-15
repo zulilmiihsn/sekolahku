@@ -40,7 +40,9 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className={`bg-white rounded-2xl w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden shadow-2xl`}>
+      <div
+        className={`bg-white rounded-2xl w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden shadow-2xl`}
+      >
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <h3 className="text-lg font-semibold text-primary">{title}</h3>
           <button
@@ -118,5 +120,48 @@ export function AdminAlert({ type, children, onClose, className = '' }: AdminAle
         </button>
       )}
     </div>
+  )
+}
+
+interface AdminConfirmModalProps {
+  isOpen: boolean
+  title: string
+  description: string
+  loading?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}
+
+/** Shared accessible confirmation dialog for destructive admin actions. */
+export function AdminConfirmModal({
+  isOpen,
+  title,
+  description,
+  loading = false,
+  onConfirm,
+  onCancel,
+}: AdminConfirmModalProps) {
+  return (
+    <AdminModal isOpen={isOpen} onClose={onCancel} title={title} size="sm">
+      <p className="text-gray-600 mb-6">{description}</p>
+      <div className="flex justify-end gap-3">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={loading}
+          className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={loading}
+          className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+        >
+          {loading ? 'Menghapus...' : 'Hapus'}
+        </button>
+      </div>
+    </AdminModal>
   )
 }

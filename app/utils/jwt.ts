@@ -61,7 +61,11 @@ export function verifyToken(token: string, expectedType?: TokenType): JWTPayload
     }
     return decoded
   } catch (error) {
-    logError('Token verification failed', error instanceof Error ? error.message : String(error), 'JWT')
+    logError(
+      'Token verification failed',
+      error instanceof Error ? error.message : String(error),
+      'JWT'
+    )
     return null
   }
 }

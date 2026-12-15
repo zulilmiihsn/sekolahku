@@ -1,10 +1,11 @@
-"use client"
+'use client'
 
 import { useState, useEffect } from 'react'
 import { Settings, Plus, Edit, Trash2, Users } from 'lucide-react'
-import { AdminCard, AdminFormField, AdminInput, AdminButton } from './komponenForm'
-import { AdminModal, AdminAlert } from './komponen-ui'
+import { AdminCard, AdminFormField, AdminInput, AdminButton } from './KomponenForm'
+import { AdminModal, AdminAlert } from './KomponenUi'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import { logError } from '../../utils/logger'
 
 interface KategoriGuru {
   id: number
@@ -21,11 +22,11 @@ export default function AdminKategoriGuru() {
     key: '',
     label: '',
     deskripsi: '',
-    warna: '#3B82F6'
+    warna: '#3B82F6',
   })
   const [notif, setNotif] = useState('')
   const [showModal, setShowModal] = useState(false)
-  const [showConfirm, setShowConfirm] = useState<{ id: number, label: string } | null>(null)
+  const [showConfirm, setShowConfirm] = useState<{ id: number; label: string } | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
 
@@ -39,16 +40,22 @@ export default function AdminKategoriGuru() {
       if (!res.ok) throw new Error('Gagal memuat kategori')
       const data = await res.json()
       if (Array.isArray(data)) {
-        setKategori(data.map((item, idx) => ({
-          id: item.id ?? idx + 1,
-          key: item.key,
-          label: item.label,
-          deskripsi: item.deskripsi || '',
-          warna: item.warna || '#3B82F6'
-        })))
+        setKategori(
+          data.map((item, idx) => ({
+            id: item.id ?? idx + 1,
+            key: item.key,
+            label: item.label,
+            deskripsi: item.deskripsi || '',
+            warna: item.warna || '#3B82F6',
+          }))
+        )
       }
     } catch (error) {
-      console.error('Error fetching kategori:', error)
+      logError(
+        'Error fetching kategori',
+        error instanceof Error ? error.message : String(error),
+        'ADMIN'
+      )
       setNotif('Gagal memuat kategori guru!')
     } finally {
       setLoading(false)
@@ -59,7 +66,7 @@ export default function AdminKategoriGuru() {
     const res = await fetch('/api/pengaturan/kategori-guru', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kategori: nextList })
+      body: JSON.stringify({ kategori: nextList }),
     })
     if (!res.ok) {
       const err = await res.json().catch(() => ({}))
@@ -70,14 +77,14 @@ export default function AdminKategoriGuru() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     setNotif('')
-    
+
     if (!formKategori.key || !formKategori.label) {
       setNotif('Key dan label wajib diisi!')
       return
     }
 
     // Validasi key unik
-    const existingKey = kategori.find(k => k.key === formKategori.key && k.id !== editId)
+    const existingKey = kategori.find((k) => k.key === formKategori.key && k.id !== editId)
     if (existingKey) {
       setNotif('Key sudah digunakan!')
       return
@@ -86,11 +93,11 @@ export default function AdminKategoriGuru() {
     try {
       const newKategori: KategoriGuru = {
         id: editId || Date.now(),
-        ...formKategori
+        ...formKategori,
       }
 
       const nextList = editId
-        ? kategori.map(k => k.id === editId ? newKategori : k)
+        ? kategori.map((k) => (k.id === editId ? newKategori : k))
         : [...kategori, newKategori]
 
       await persistKategori(nextList)
@@ -101,7 +108,7 @@ export default function AdminKategoriGuru() {
         key: '',
         label: '',
         deskripsi: '',
-        warna: '#3B82F6'
+        warna: '#3B82F6',
       })
       setEditId(null)
       setShowModal(false)
@@ -115,7 +122,7 @@ export default function AdminKategoriGuru() {
       key: item.key,
       label: item.label,
       deskripsi: item.deskripsi || '',
-      warna: item.warna || '#3B82F6'
+      warna: item.warna || '#3B82F6',
     })
     setEditId(item.id)
     setShowModal(true)
@@ -124,7 +131,7 @@ export default function AdminKategoriGuru() {
   const handleDelete = async (id: number) => {
     setDeleteLoading(true)
     try {
-      const nextList = kategori.filter(k => k.id !== id)
+      const nextList = kategori.filter((k) => k.id !== id)
       await persistKategori(nextList)
       setKategori(nextList)
       setNotif('Kategori berhasil dihapus!')
@@ -141,7 +148,7 @@ export default function AdminKategoriGuru() {
       key: '',
       label: '',
       deskripsi: '',
-      warna: '#3B82F6'
+      warna: '#3B82F6',
     })
     setEditId(null)
     setShowModal(false)
@@ -157,7 +164,7 @@ export default function AdminKategoriGuru() {
     '#84CC16', // Lime
     '#F97316', // Orange
     '#EC4899', // Pink
-    '#6B7280'  // Gray
+    '#6B7280', // Gray
   ]
 
   if (loading) {
@@ -177,7 +184,7 @@ export default function AdminKategoriGuru() {
   return (
     <div className="space-y-6">
       {notif && (
-        <AdminAlert 
+        <AdminAlert
           type={notif.includes('berhasil') ? 'success' : 'error'}
           onClose={() => setNotif('')}
         >
@@ -195,27 +202,24 @@ export default function AdminKategoriGuru() {
             <h3 className="text-lg font-semibold text-gray-900">Daftar Kategori</h3>
             <p className="text-sm text-gray-600">Total {kategori.length} kategori</p>
           </div>
-          <AdminButton
-            onClick={() => setShowModal(true)}
-            icon={Plus}
-          >
+          <AdminButton onClick={() => setShowModal(true)} icon={Plus}>
             Tambah Kategori
           </AdminButton>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {kategori.map((item) => (
-            <div key={item.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+            <div
+              key={item.id}
+              className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <div 
+                  <div
                     className="w-10 h-10 rounded-lg flex items-center justify-center"
                     style={{ backgroundColor: item.warna + '20' }}
                   >
-                    <Users 
-                      className="w-5 h-5" 
-                      style={{ color: item.warna }}
-                    />
+                    <Users className="w-5 h-5" style={{ color: item.warna }} />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900">{item.label}</h4>
@@ -237,14 +241,12 @@ export default function AdminKategoriGuru() {
                   </button>
                 </div>
               </div>
-              
-              {item.deskripsi && (
-                <p className="text-sm text-gray-600">{item.deskripsi}</p>
-              )}
-              
+
+              {item.deskripsi && <p className="text-sm text-gray-600">{item.deskripsi}</p>}
+
               <div className="mt-4 flex items-center gap-2">
                 <span className="text-xs text-gray-500">Warna:</span>
-                <div 
+                <div
                   className="w-4 h-4 rounded border border-gray-300"
                   style={{ backgroundColor: item.warna }}
                 ></div>
@@ -265,7 +267,12 @@ export default function AdminKategoriGuru() {
           <AdminFormField label="Key (Identifier)" required>
             <AdminInput
               value={formKategori.key}
-              onChange={(val) => setFormKategori(prev => ({ ...prev, key: val.toLowerCase().replace(/\s+/g, '_') }))}
+              onChange={(val) =>
+                setFormKategori((prev) => ({
+                  ...prev,
+                  key: val.toLowerCase().replace(/\s+/g, '_'),
+                }))
+              }
               placeholder="guru, staff, kepala_sekolah"
             />
             <p className="text-xs text-gray-500 mt-1">Key harus unik dan tidak boleh ada spasi</p>
@@ -274,7 +281,7 @@ export default function AdminKategoriGuru() {
           <AdminFormField label="Label" required>
             <AdminInput
               value={formKategori.label}
-              onChange={(val) => setFormKategori(prev => ({ ...prev, label: val }))}
+              onChange={(val) => setFormKategori((prev) => ({ ...prev, label: val }))}
               placeholder="Guru, Staff, Kepala Sekolah"
             />
           </AdminFormField>
@@ -282,7 +289,7 @@ export default function AdminKategoriGuru() {
           <AdminFormField label="Deskripsi">
             <AdminInput
               value={formKategori.deskripsi}
-              onChange={(val) => setFormKategori(prev => ({ ...prev, deskripsi: val }))}
+              onChange={(val) => setFormKategori((prev) => ({ ...prev, deskripsi: val }))}
               placeholder="Deskripsi singkat kategori"
             />
           </AdminFormField>
@@ -293,22 +300,22 @@ export default function AdminKategoriGuru() {
                 <input
                   type="color"
                   value={formKategori.warna}
-                  onChange={(e) => setFormKategori(prev => ({ ...prev, warna: e.target.value }))}
+                  onChange={(e) => setFormKategori((prev) => ({ ...prev, warna: e.target.value }))}
                   className="w-12 h-10 rounded border border-gray-300"
                 />
                 <AdminInput
                   value={formKategori.warna}
-                  onChange={(val) => setFormKategori(prev => ({ ...prev, warna: val }))}
+                  onChange={(val) => setFormKategori((prev) => ({ ...prev, warna: val }))}
                   placeholder="#3B82F6"
                 />
               </div>
-              
+
               <div className="grid grid-cols-5 gap-2">
                 {predefinedColors.map((color) => (
                   <button
                     key={color}
                     type="button"
-                    onClick={() => setFormKategori(prev => ({ ...prev, warna: color }))}
+                    onClick={() => setFormKategori((prev) => ({ ...prev, warna: color }))}
                     className={`w-8 h-8 rounded border-2 ${
                       formKategori.warna === color ? 'border-gray-400' : 'border-gray-200'
                     }`}
@@ -320,16 +327,10 @@ export default function AdminKategoriGuru() {
           </AdminFormField>
 
           <div className="flex gap-3 justify-end">
-            <AdminButton
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-            >
+            <AdminButton type="button" variant="outline" onClick={handleCancel}>
               Batal
             </AdminButton>
-            <AdminButton type="submit">
-              {editId ? 'Update' : 'Simpan'}
-            </AdminButton>
+            <AdminButton type="submit">{editId ? 'Update' : 'Simpan'}</AdminButton>
           </div>
         </form>
       </AdminModal>
@@ -345,10 +346,7 @@ export default function AdminKategoriGuru() {
             Yakin ingin menghapus kategori <strong>&quot;{showConfirm?.label}&quot;</strong>?
           </p>
           <div className="flex gap-3 justify-end">
-            <AdminButton
-              variant="outline"
-              onClick={() => setShowConfirm(null)}
-            >
+            <AdminButton variant="outline" onClick={() => setShowConfirm(null)}>
               Batal
             </AdminButton>
             <AdminButton

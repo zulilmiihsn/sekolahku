@@ -1,34 +1,50 @@
-"use client"
+'use client'
 
-import { Newspaper, Home, User, BookOpen, Users, Award, Building2, Settings, LogOut, MapPin, UploadCloud, Menu, X } from 'lucide-react'
+import {
+  Newspaper,
+  Home,
+  User,
+  BookOpen,
+  Users,
+  Award,
+  Building2,
+  Settings,
+  LogOut,
+  MapPin,
+  UploadCloud,
+  Menu,
+  X,
+} from 'lucide-react'
 import { useEffect, useState, useRef } from 'react'
 import { clientFetchSiteName } from '../utils/api'
 import dynamic from 'next/dynamic'
-const AdminBerita = dynamic(() => import('./components/adminBerita'), { ssr: false })
+const AdminBerita = dynamic(() => import('./components/AdminBerita'), { ssr: false })
 const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), { ssr: false })
 const AdminPrestasi = dynamic(() => import('./components/AdminPrestasi'), { ssr: false })
-const AdminGaleri = dynamic(() => import('./components/adminGaleri'), { ssr: false })
-const AdminEkstrakurikuler = dynamic(() => import('./components/adminEkstrakurikuler'), { ssr: false })
+const AdminGaleri = dynamic(() => import('./components/AdminGaleri'), { ssr: false })
+const AdminEkstrakurikuler = dynamic(() => import('./components/AdminEkstrakurikuler'), {
+  ssr: false,
+})
 const AdminProfil = dynamic(() => import('./components/AdminProfil'), { ssr: false })
-const AdminProgram = dynamic(() => import('./components/adminProgram'), { ssr: false })
-const AdminTentang = dynamic(() => import('./components/adminTentang'), { ssr: false })
-const AdminGuru = dynamic(() => import('./components/adminGuru'), { ssr: false })
-const AdminKategoriGuru = dynamic(() => import('./components/adminKategoriGuru'), { ssr: false })
-const AdminKontak = dynamic(() => import('./components/adminKontak'), { ssr: false })
+const AdminProgram = dynamic(() => import('./components/AdminProgram'), { ssr: false })
+const AdminTentang = dynamic(() => import('./components/AdminTentang'), { ssr: false })
+const AdminGuru = dynamic(() => import('./components/AdminGuru'), { ssr: false })
+const AdminKategoriGuru = dynamic(() => import('./components/AdminKategoriGuru'), { ssr: false })
+const AdminKontak = dynamic(() => import('./components/AdminKontak'), { ssr: false })
 
 const menu = [
-  { key: "dashboard", label: "Dashboard", icon: <Home className="w-5 h-5" /> },
-  { key: "profil", label: "Profil", icon: <User className="w-5 h-5" /> },
-  { key: "program", label: "Program", icon: <BookOpen className="w-5 h-5" /> },
-  { key: "berita", label: "Berita", icon: <Newspaper className="w-5 h-5" /> },
-  { key: "tentang", label: "Tentang", icon: <BookOpen className="w-5 h-5" /> },
-  { key: "guru", label: "Guru", icon: <Users className="w-5 h-5" /> },
-  { key: "kategori_guru", label: "Kategori Guru", icon: <Settings className="w-5 h-5" /> },
-  { key: "fasilitas", label: "Fasilitas", icon: <Building2 className="w-5 h-5" /> },
-  { key: "prestasi", label: "Prestasi", icon: <Award className="w-5 h-5" /> },
-  { key: "kontak", label: "Kontak & Lokasi", icon: <MapPin className="w-5 h-5" /> },
-  { key: "galeri", label: "Galeri", icon: <UploadCloud className="w-5 h-5" /> },
-  { key: "ekstrakurikuler", label: "Ekstrakurikuler", icon: <BookOpen className="w-5 h-5" /> },
+  { key: 'dashboard', label: 'Dashboard', icon: <Home className="w-5 h-5" /> },
+  { key: 'profil', label: 'Profil', icon: <User className="w-5 h-5" /> },
+  { key: 'program', label: 'Program', icon: <BookOpen className="w-5 h-5" /> },
+  { key: 'berita', label: 'Berita', icon: <Newspaper className="w-5 h-5" /> },
+  { key: 'tentang', label: 'Tentang', icon: <BookOpen className="w-5 h-5" /> },
+  { key: 'guru', label: 'Guru', icon: <Users className="w-5 h-5" /> },
+  { key: 'kategori_guru', label: 'Kategori Guru', icon: <Settings className="w-5 h-5" /> },
+  { key: 'fasilitas', label: 'Fasilitas', icon: <Building2 className="w-5 h-5" /> },
+  { key: 'prestasi', label: 'Prestasi', icon: <Award className="w-5 h-5" /> },
+  { key: 'kontak', label: 'Kontak & Lokasi', icon: <MapPin className="w-5 h-5" /> },
+  { key: 'galeri', label: 'Galeri', icon: <UploadCloud className="w-5 h-5" /> },
+  { key: 'ekstrakurikuler', label: 'Ekstrakurikuler', icon: <BookOpen className="w-5 h-5" /> },
 ]
 
 export default function AdminDashboardClient() {
@@ -79,11 +95,11 @@ export default function AdminDashboardClient() {
       <aside className="hidden md:flex flex-col w-72 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-r border-gray-100 h-full shadow-sm z-20">
         <div className="px-6 py-6 border-b border-gray-100 flex-shrink-0">
           <span className="font-extrabold text-xl tracking-wide bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            {siteName || "Sekolah Modern"}
+            {siteName || 'Sekolah Modern'}
           </span>
         </div>
         <nav className="flex-1 py-4 flex flex-col gap-1 overflow-y-auto scrollbar-hide">
-          {menu.map(item => {
+          {menu.map((item) => {
             const active = activeTab === item.key
             return (
               <button
@@ -91,25 +107,32 @@ export default function AdminDashboardClient() {
                 onClick={() => setActiveTab(item.key)}
                 className={`group flex items-center gap-3 mx-3 px-4 py-3 rounded-xl text-sm font-medium transition-all flex-shrink-0 ${active ? 'bg-primary/10 text-primary shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
               >
-                <span className={`transition-colors ${active ? 'text-primary' : 'text-gray-500 group-hover:text-primary'}`}>{item.icon}</span>
+                <span
+                  className={`transition-colors ${active ? 'text-primary' : 'text-gray-500 group-hover:text-primary'}`}
+                >
+                  {item.icon}
+                </span>
                 {item.label}
               </button>
             )
           })}
         </nav>
         <div className="mt-auto px-6 py-5 border-t border-gray-100 flex-shrink-0">
-          <button 
+          <button
             onClick={handleLogout}
             className="flex items-center gap-2 text-gray-600 hover:text-red-600 font-semibold text-sm transition-colors"
           >
-            <LogOut className="w-5 h-5" />Kembali ke Beranda
+            <LogOut className="w-5 h-5" />
+            Kembali ke Beranda
           </button>
         </div>
       </aside>
-      
+
       {/* Sidebar mobile */}
       <aside className="md:hidden fixed top-0 left-0 w-full bg-white/90 backdrop-blur border-b border-gray-100 text-gray-800 flex items-center justify-between px-4 py-3 z-30 shadow-sm">
-        <span className="font-extrabold text-lg bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">{siteName || "Sekolah Modern"}</span>
+        <span className="font-extrabold text-lg bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          {siteName || 'Sekolah Modern'}
+        </span>
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
@@ -120,18 +143,20 @@ export default function AdminDashboardClient() {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div 
-          className="md:hidden fixed inset-0 z-40 bg-black/50" 
+        <div
+          className="md:hidden fixed inset-0 z-40 bg-black/50"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Sidebar - Slide from left */}
-      <div className={`md:hidden fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <div
+        className={`md:hidden fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+      >
         {/* Mobile Sidebar Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-100 flex-shrink-0">
           <span className="font-extrabold text-lg bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            {siteName || "Sekolah Modern"}
+            {siteName || 'Sekolah Modern'}
           </span>
           <button
             onClick={() => setIsMobileMenuOpen(false)}
@@ -155,7 +180,11 @@ export default function AdminDashboardClient() {
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${active ? 'bg-primary/10 text-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
                 >
-                  <span className={`transition-colors ${active ? 'text-primary' : 'text-gray-500'}`}>{item.icon}</span>
+                  <span
+                    className={`transition-colors ${active ? 'text-primary' : 'text-gray-500'}`}
+                  >
+                    {item.icon}
+                  </span>
                   {item.label}
                 </button>
               )
@@ -165,7 +194,7 @@ export default function AdminDashboardClient() {
 
         {/* Mobile Sidebar Footer */}
         <div className="border-t border-gray-100 p-4 flex-shrink-0">
-          <button 
+          <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all"
           >
@@ -174,9 +203,9 @@ export default function AdminDashboardClient() {
           </button>
         </div>
       </div>
-      
+
       {/* Konten utama */}
-      <div 
+      <div
         className="flex-1 flex flex-col h-full overflow-hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -185,7 +214,9 @@ export default function AdminDashboardClient() {
         {/* Topbar */}
         <header className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-100 flex items-center justify-between px-6 md:px-8 py-4 flex-shrink-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg md:text-2xl font-bold text-primary">{menu.find(m => m.key === activeTab)?.label || "Dashboard"}</h1>
+            <h1 className="text-lg md:text-2xl font-bold text-primary">
+              {menu.find((m) => m.key === activeTab)?.label || 'Dashboard'}
+            </h1>
             {/* Mobile swipe indicator */}
             <div className="md:hidden flex items-center gap-1 text-xs text-gray-400">
               <span>←</span>
@@ -196,29 +227,34 @@ export default function AdminDashboardClient() {
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Online
           </div>
         </header>
-        
+
         <main className="flex-1 p-4 md:p-8 bg-gray-50 overflow-y-auto pt-16 md:pt-4">
           <div className="max-w-5xl mx-auto">
             {/* Tab content */}
-            {activeTab === "dashboard" && (
+            {activeTab === 'dashboard' && (
               <div className="grid gap-6">
                 <div className="bg-white rounded-2xl shadow border border-gray-100 p-6 md:p-8 flex flex-col gap-3">
-                  <h2 className="text-lg font-bold text-primary">Selamat datang di Dashboard Admin</h2>
-                  <p className="text-text/70">Kelola seluruh konten website sekolah modern Anda dengan mudah dan cepat melalui menu di samping.</p>
+                  <h2 className="text-lg font-bold text-primary">
+                    Selamat datang di Dashboard Admin
+                  </h2>
+                  <p className="text-text/70">
+                    Kelola seluruh konten website sekolah modern Anda dengan mudah dan cepat melalui
+                    menu di samping.
+                  </p>
                 </div>
               </div>
             )}
-            {activeTab === "profil" && <AdminProfil />}
-            {activeTab === "program" && <AdminProgram />}
-            {activeTab === "berita" && <AdminBerita siteName={siteName} onNotif={() => {}} />}
-            {activeTab === "tentang" && <AdminTentang />}
-            {activeTab === "guru" && <AdminGuru />}
-            {activeTab === "kategori_guru" && <AdminKategoriGuru />}
-            {activeTab === "fasilitas" && <AdminFasilitas />}
-            {activeTab === "prestasi" && <AdminPrestasi />}
-            {activeTab === "kontak" && <AdminKontak />}
-            {activeTab === "galeri" && <AdminGaleri />}
-            {activeTab === "ekstrakurikuler" && <AdminEkstrakurikuler />}
+            {activeTab === 'profil' && <AdminProfil />}
+            {activeTab === 'program' && <AdminProgram />}
+            {activeTab === 'berita' && <AdminBerita />}
+            {activeTab === 'tentang' && <AdminTentang />}
+            {activeTab === 'guru' && <AdminGuru />}
+            {activeTab === 'kategori_guru' && <AdminKategoriGuru />}
+            {activeTab === 'fasilitas' && <AdminFasilitas />}
+            {activeTab === 'prestasi' && <AdminPrestasi />}
+            {activeTab === 'kontak' && <AdminKontak />}
+            {activeTab === 'galeri' && <AdminGaleri />}
+            {activeTab === 'ekstrakurikuler' && <AdminEkstrakurikuler />}
           </div>
         </main>
       </div>

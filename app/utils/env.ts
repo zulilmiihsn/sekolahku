@@ -41,9 +41,7 @@ export function getServerEnv(): ServerEnv {
 
   const parsed = serverEnvSchema.safeParse(process.env)
   if (!parsed.success) {
-    const details = parsed.error.issues
-      .map((i) => `${i.path.join('.')}: ${i.message}`)
-      .join('; ')
+    const details = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')
     throw new Error(`Invalid server environment configuration: ${details}`)
   }
 

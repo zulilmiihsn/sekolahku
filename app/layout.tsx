@@ -29,7 +29,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="id" className="h-full">
-      <body className={`${plusJakarta.className} bg-background text-text min-h-[100dvh] flex flex-col`}>
+      <body
+        className={`${plusJakarta.className} bg-background text-text min-h-[100dvh] flex flex-col`}
+      >
         <ErrorBoundary>
           <AppShell siteName={siteName} kontak={kontak}>
             {children}

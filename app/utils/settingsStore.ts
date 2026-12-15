@@ -15,10 +15,7 @@ export async function getSettingValue(key: string): Promise<string | null> {
 
 /** Reads multiple keys from the Setting table in a single query. */
 export async function getSettingValues(keys: string[]): Promise<Record<string, string>> {
-  const { data, error } = await supabase
-    .from('Setting')
-    .select('key, value')
-    .in('key', keys)
+  const { data, error } = await supabase.from('Setting').select('key, value').in('key', keys)
 
   if (error || !data) return {}
   return Object.fromEntries(data.map((row) => [row.key, row.value ?? '']))
@@ -31,9 +28,7 @@ export async function upsertSettings(
   const now = new Date().toISOString()
   const payload = entries.map((e) => ({ key: e.key, value: e.value, updated_at: now }))
 
-  const { error } = await supabaseAdmin
-    .from('Setting')
-    .upsert(payload, { onConflict: 'key' })
+  const { error } = await supabaseAdmin.from('Setting').upsert(payload, { onConflict: 'key' })
 
   return { error: error ? error.message : null }
 }

@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Newspaper, Calendar, ArrowRight } from 'lucide-react'
-import AnimasiHalaman from '../../components/animasiHalaman'
-import AnimasiSection from '../../components/animasiSection'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
+import AnimasiSection from '../../components/AnimasiSection'
 import { queryBeritaList } from '../utils/queries'
 
 export const revalidate = 120
@@ -24,14 +24,16 @@ export default async function Berita() {
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Berita & Artikel</h1>
-            <p className="text-text/70 text-lg">Informasi terbaru dan artikel menarik dari sekolah kami</p>
+            <p className="text-text/70 text-lg">
+              Informasi terbaru dan artikel menarik dari sekolah kami
+            </p>
           </div>
-          
+
           {berita.length > 0 ? (
             <AnimasiSection>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {berita.map((item: BeritaItem) => (
-                  <article 
+                  <article
                     key={item.id}
                     className="bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/40 group"
                   >
@@ -59,10 +61,8 @@ export default async function Berita() {
                       <h2 className="font-bold text-lg text-primary mb-3 line-clamp-2 group-hover:text-accent transition-colors">
                         {item.judul}
                       </h2>
-                      <p className="text-text/70 text-sm line-clamp-3 mb-4">
-                        {item.deskripsi}
-                      </p>
-                      <Link 
+                      <p className="text-text/70 text-sm line-clamp-3 mb-4">{item.deskripsi}</p>
+                      <Link
                         href={`/berita/${item.id}`}
                         className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors text-sm font-medium"
                       >

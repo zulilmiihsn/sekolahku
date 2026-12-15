@@ -1,6 +1,6 @@
 import { BookOpen, Target, Users, Heart } from 'lucide-react'
-import AnimasiHalaman from '../../components/animasiHalaman'
-import AnimasiSection from '../../components/animasiSection'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
+import AnimasiSection from '../../components/AnimasiSection'
 import { queryTentang } from '../utils/queries'
 
 export const revalidate = 300
@@ -14,9 +14,11 @@ export default async function Tentang() {
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Tentang Sekolah</h1>
-            <p className="text-text/70 text-lg">Mengenal lebih dekat visi, misi, dan sejarah sekolah kami</p>
+            <p className="text-text/70 text-lg">
+              Mengenal lebih dekat visi, misi, dan sejarah sekolah kami
+            </p>
           </div>
-          
+
           {tentang ? (
             <div className="space-y-16">
               {/* Sejarah */}
@@ -46,7 +48,9 @@ export default async function Tentang() {
                         </div>
                         <h2 className="text-2xl font-bold text-primary">Visi</h2>
                       </div>
-                      <p className="text-text/70 leading-relaxed text-lg font-medium">{tentang.visi}</p>
+                      <p className="text-text/70 leading-relaxed text-lg font-medium">
+                        {tentang.visi}
+                      </p>
                     </section>
                   </AnimasiSection>
                 )}
@@ -87,12 +91,30 @@ export default async function Tentang() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {[
-                      { title: 'Integritas', desc: 'Menjunjung tinggi kejujuran dan transparansi dalam setiap tindakan' },
-                      { title: 'Inovasi', desc: 'Terus berinovasi dalam metode pembelajaran dan pengembangan diri' },
-                      { title: 'Kolaborasi', desc: 'Membangun kerja sama yang solid antara siswa, guru, dan orang tua' },
-                      { title: 'Excellence', desc: 'Berusaha mencapai keunggulan dalam setiap aspek pendidikan' },
-                      { title: 'Respect', desc: 'Menghargai perbedaan dan menghormati setiap individu' },
-                      { title: 'Responsibility', desc: 'Bertanggung jawab atas tindakan dan keputusan yang diambil' }
+                      {
+                        title: 'Integritas',
+                        desc: 'Menjunjung tinggi kejujuran dan transparansi dalam setiap tindakan',
+                      },
+                      {
+                        title: 'Inovasi',
+                        desc: 'Terus berinovasi dalam metode pembelajaran dan pengembangan diri',
+                      },
+                      {
+                        title: 'Kolaborasi',
+                        desc: 'Membangun kerja sama yang solid antara siswa, guru, dan orang tua',
+                      },
+                      {
+                        title: 'Excellence',
+                        desc: 'Berusaha mencapai keunggulan dalam setiap aspek pendidikan',
+                      },
+                      {
+                        title: 'Respect',
+                        desc: 'Menghargai perbedaan dan menghormati setiap individu',
+                      },
+                      {
+                        title: 'Responsibility',
+                        desc: 'Bertanggung jawab atas tindakan dan keputusan yang diambil',
+                      },
                     ].map((nilai, index) => (
                       <div key={index} className="text-center">
                         <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -112,7 +134,9 @@ export default async function Tentang() {
                 <div className="w-16 h-16 bg-gradient-to-br from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <BookOpen className="w-8 h-8 text-primary/60" />
                 </div>
-                <h3 className="text-xl font-semibold text-primary mb-2">Informasi belum tersedia</h3>
+                <h3 className="text-xl font-semibold text-primary mb-2">
+                  Informasi belum tersedia
+                </h3>
                 <p className="text-text/60">Informasi tentang sekolah akan ditampilkan di sini</p>
               </div>
             </AnimasiSection>

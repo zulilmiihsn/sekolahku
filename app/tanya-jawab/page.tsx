@@ -1,4 +1,4 @@
-import AnimasiHalaman from '../../components/animasiHalaman'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryFaq } from '../utils/queries'
 
 export const revalidate = 300
@@ -17,7 +17,10 @@ export default async function FAQPage() {
         ) : (
           <div className="space-y-4">
             {faq.map((item: { id: number; q: string; a: string }, i: number) => (
-              <div key={item.id ?? i} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+              <div
+                key={item.id ?? i}
+                className="bg-white rounded-xl shadow-sm border border-gray-100 p-5"
+              >
                 <h2 className="font-semibold text-primary mb-1.5">{item.q}</h2>
                 <p className="text-text/80 text-sm sm:text-base leading-relaxed">{item.a}</p>
               </div>

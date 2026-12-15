@@ -6,23 +6,25 @@
     "no-var": "error",
     "eqeqeq": ["error", "always"],
     "no-debugger": "error",
-    "unicorn/filename-case": [
-      "error",
-      {
-        "cases": {
-          "camelCase": true,
-          "pascalCase": true,
-          "kebabCase": true
-        }
-      }
-    ]
+    "no-console": "error"
   },
   "overrides": [
     {
-      "files": ["app/api/**/*.ts", "app/utils/**/*.ts"],
-      "excludedFiles": ["app/utils/logger.ts"],
+      "files": ["app/utils/logger.ts"],
       "rules": {
-        "no-console": "error"
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["components/**/*.tsx", "app/admin/components/**/*.tsx"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "pascalCase" }]
+      }
+    },
+    {
+      "files": ["app/utils/**/*.ts", "app/admin/hooks/**/*.ts", "app/admin/utils/**/*.ts"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "camelCase" }]
       }
     }
   ]

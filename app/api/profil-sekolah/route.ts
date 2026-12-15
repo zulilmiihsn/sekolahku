@@ -43,7 +43,11 @@ export async function GET() {
 
     return NextResponse.json(data, { headers: getCacheHeaders('profil') })
   } catch (error) {
-    logError('ProfilSekolah GET error', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'ProfilSekolah GET error',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Gagal memuat profil sekolah' }, { status: 500 })
   }
 }
@@ -89,7 +93,11 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json(data?.[0] || { success: true }, { status: 201 })
   } catch (error) {
-    logError('ProfilSekolah POST error', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'ProfilSekolah POST error',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
   }
 }

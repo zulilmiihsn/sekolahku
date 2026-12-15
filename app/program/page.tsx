@@ -1,6 +1,6 @@
 import { BookOpen, Clock, Users, DollarSign, CheckCircle } from 'lucide-react'
-import AnimasiHalaman from '../../components/animasiHalaman'
-import AnimasiSection from '../../components/animasiSection'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
+import AnimasiSection from '../../components/AnimasiSection'
 import { queryProgram } from '../utils/queries'
 
 export const revalidate = 300
@@ -60,16 +60,19 @@ export default async function Program() {
   const program = await getProgram()
 
   // Filter hanya program yang aktif
-  const activeProgram = program.filter(p => p.aktif)
+  const activeProgram = program.filter((p) => p.aktif)
 
   // Group program by kategori
-  const groupedProgram = activeProgram.reduce((acc, item) => {
-    if (!acc[item.kategori]) {
-      acc[item.kategori] = []
-    }
-    acc[item.kategori].push(item)
-    return acc
-  }, {} as Record<string, ProgramItem[]>)
+  const groupedProgram = activeProgram.reduce(
+    (acc, item) => {
+      if (!acc[item.kategori]) {
+        acc[item.kategori] = []
+      }
+      acc[item.kategori].push(item)
+      return acc
+    },
+    {} as Record<string, ProgramItem[]>
+  )
 
   return (
     <AnimasiHalaman>
@@ -79,7 +82,7 @@ export default async function Program() {
             <h1 className="text-4xl font-bold text-primary mb-4">Program Unggulan</h1>
             <p className="text-text/70 text-lg">Program-program terbaik yang kami tawarkan</p>
           </div>
-          
+
           {Object.keys(groupedProgram).length > 0 ? (
             <div className="space-y-16">
               {Object.entries(groupedProgram).map(([kategori, data]) => (
@@ -87,32 +90,36 @@ export default async function Program() {
                   <section className="mb-16">
                     <div className="text-center mb-12">
                       <div className="inline-flex items-center gap-3 mb-4">
-                        <div className={`w-12 h-12 bg-gradient-to-br ${getKategoriColor(kategori)} rounded-xl flex items-center justify-center text-white`}>
+                        <div
+                          className={`w-12 h-12 bg-gradient-to-br ${getKategoriColor(kategori)} rounded-xl flex items-center justify-center text-white`}
+                        >
                           {getKategoriIcon(kategori)}
                         </div>
                         <h2 className="text-3xl font-bold text-primary">{kategori}</h2>
                       </div>
                       <p className="text-text/60">Total {data.length} program</p>
                     </div>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {data.map((item) => (
-                        <div 
+                        <div
                           key={item.id}
                           className="bg-white/70 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/40"
                         >
                           <div className="flex items-start justify-between mb-4">
-                            <div className={`w-12 h-12 bg-gradient-to-br ${getKategoriColor(item.kategori)} rounded-xl flex items-center justify-center text-white`}>
+                            <div
+                              className={`w-12 h-12 bg-gradient-to-br ${getKategoriColor(item.kategori)} rounded-xl flex items-center justify-center text-white`}
+                            >
                               {getKategoriIcon(item.kategori)}
                             </div>
                             <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
                               Aktif
                             </span>
                           </div>
-                          
+
                           <h3 className="font-bold text-xl text-primary mb-3">{item.nama}</h3>
                           <p className="text-text/70 text-sm mb-4 line-clamp-3">{item.deskripsi}</p>
-                          
+
                           <div className="space-y-3 mb-6">
                             {item.durasi && (
                               <div className="flex items-center gap-2 text-sm text-text/60">
@@ -133,13 +140,16 @@ export default async function Program() {
                               </div>
                             )}
                           </div>
-                          
+
                           {item.manfaat.length > 0 && (
                             <div className="mb-4">
                               <h4 className="font-semibold text-sm text-primary mb-2">Manfaat:</h4>
                               <ul className="space-y-1">
                                 {item.manfaat.slice(0, 3).map((manfaat, i) => (
-                                  <li key={i} className="flex items-start gap-2 text-xs text-text/70">
+                                  <li
+                                    key={i}
+                                    className="flex items-start gap-2 text-xs text-text/70"
+                                  >
                                     <CheckCircle className="w-3 h-3 text-green-500 mt-0.5 flex-shrink-0" />
                                     <span>{manfaat}</span>
                                   </li>

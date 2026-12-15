@@ -61,7 +61,11 @@ export async function queryBeritaList(limit = 50) {
     }
     return data || []
   } catch (error) {
-    logError('queryBeritaList exception', error instanceof Error ? error.message : String(error), 'QUERY')
+    logError(
+      'queryBeritaList exception',
+      error instanceof Error ? error.message : String(error),
+      'QUERY'
+    )
     return []
   }
 }
@@ -159,6 +163,21 @@ export async function queryProgram() {
   }
 }
 
+export async function queryPrestasi() {
+  try {
+    const { data, error } = await supabase
+      .from('Prestasi')
+      .select('id, judul, deskripsi, kategori, tingkat, tahun, pencapaian, foto, created_at')
+      .order('created_at', { ascending: false })
+      .limit(50)
+
+    if (error) return []
+    return data || []
+  } catch {
+    return []
+  }
+}
+
 export async function queryTentang() {
   try {
     const { data, error } = await supabase
@@ -178,9 +197,21 @@ export async function queryTentang() {
 
 export async function queryFaq() {
   const defaultFaq = [
-    { id: 1, q: 'Bagaimana cara mendaftar?', a: 'Silakan kunjungi halaman Pendaftaran dan isi formulir yang tersedia.' },
-    { id: 2, q: 'Apakah ada beasiswa?', a: 'Ya, tersedia program beasiswa untuk siswa berprestasi dan kurang mampu.' },
-    { id: 3, q: 'Dimana lokasi sekolah?', a: 'Sekolah Modern berlokasi di pusat kota dengan akses mudah.' },
+    {
+      id: 1,
+      q: 'Bagaimana cara mendaftar?',
+      a: 'Silakan kunjungi halaman Pendaftaran dan isi formulir yang tersedia.',
+    },
+    {
+      id: 2,
+      q: 'Apakah ada beasiswa?',
+      a: 'Ya, tersedia program beasiswa untuk siswa berprestasi dan kurang mampu.',
+    },
+    {
+      id: 3,
+      q: 'Dimana lokasi sekolah?',
+      a: 'Sekolah Modern berlokasi di pusat kota dengan akses mudah.',
+    },
   ]
   try {
     const raw = await getSettingValue('faq_list')

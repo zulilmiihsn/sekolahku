@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 import { ReactNode } from 'react'
 import { LucideIcon } from 'lucide-react'
@@ -16,33 +16,38 @@ interface AdminButtonProps {
   className?: string
 }
 
-export function AdminButton({ 
-  children, 
-  onClick, 
+export function AdminButton({
+  children,
+  onClick,
   type = 'button',
   variant = 'primary',
   size = 'md',
   disabled = false,
   loading = false,
   icon: Icon,
-  className = ""
+  className = '',
 }: AdminButtonProps) {
-  const baseClasses = "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2"
-  
+  const baseClasses =
+    'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2'
+
   const variantClasses = {
-    primary: "bg-gradient-to-r from-primary to-accent text-white hover:from-primary/90 hover:to-accent/90 focus:ring-primary disabled:bg-gray-300 shadow-lg hover:shadow-xl transform hover:scale-105",
-    secondary: "bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-500 disabled:bg-gray-100",
-    danger: "bg-red-500 text-white hover:bg-red-600 focus:ring-red-500 disabled:bg-gray-300",
-    outline: "border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-500 disabled:bg-gray-50",
-    success: "bg-gradient-to-r from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700 focus:ring-green-500 shadow-lg hover:shadow-xl transform hover:scale-105"
+    primary:
+      'bg-gradient-to-r from-primary to-accent text-white hover:from-primary/90 hover:to-accent/90 focus:ring-primary disabled:bg-gray-300 shadow-lg hover:shadow-xl transform hover:scale-105',
+    secondary:
+      'bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-500 disabled:bg-gray-100',
+    danger: 'bg-red-500 text-white hover:bg-red-600 focus:ring-red-500 disabled:bg-gray-300',
+    outline:
+      'border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-500 disabled:bg-gray-50',
+    success:
+      'bg-gradient-to-r from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700 focus:ring-green-500 shadow-lg hover:shadow-xl transform hover:scale-105',
   }
-  
+
   const sizeClasses = {
-    sm: "px-3 py-2 text-sm",
-    md: "px-4 py-2 text-sm",
-    lg: "px-6 py-3 text-base"
+    sm: 'px-3 py-2 text-sm',
+    md: 'px-4 py-2 text-sm',
+    lg: 'px-6 py-3 text-base',
   }
-  
+
   return (
     <button
       type={type}
@@ -69,7 +74,13 @@ interface AdminCardProps {
   className?: string
 }
 
-export function AdminCard({ title, description, icon: Icon, children, className = "" }: AdminCardProps) {
+export function AdminCard({
+  title,
+  description,
+  icon: Icon,
+  children,
+  className = '',
+}: AdminCardProps) {
   return (
     <div className={`bg-white rounded-2xl shadow border border-gray-100 p-6 ${className}`}>
       <div className="flex items-center gap-3 mb-6">
@@ -100,7 +111,7 @@ interface AdminInputProps {
   className?: string
 }
 
-export function AdminInput({ 
+export function AdminInput({
   type = 'text',
   value,
   onChange,
@@ -110,7 +121,7 @@ export function AdminInput({
   min,
   max,
   step,
-  className = ""
+  className = '',
 }: AdminInputProps) {
   return (
     <input
@@ -139,14 +150,14 @@ interface AdminTextareaProps {
   className?: string
 }
 
-export function AdminTextarea({ 
+export function AdminTextarea({
   value,
   onChange,
   placeholder,
   disabled = false,
   required = false,
   rows = 3,
-  className = ""
+  className = '',
 }: AdminTextareaProps) {
   return (
     <textarea
@@ -177,14 +188,14 @@ interface AdminSelectProps {
   className?: string
 }
 
-export function AdminSelect({ 
+export function AdminSelect({
   value,
   onChange,
   options,
-  placeholder = "Pilih opsi",
+  placeholder = 'Pilih opsi',
   disabled = false,
   required = false,
-  className = ""
+  className = '',
 }: AdminSelectProps) {
   return (
     <select
@@ -212,7 +223,12 @@ interface AdminFormFieldProps {
   className?: string
 }
 
-export function AdminFormField({ label, required = false, children, className = "" }: AdminFormFieldProps) {
+export function AdminFormField({
+  label,
+  required = false,
+  children,
+  className = '',
+}: AdminFormFieldProps) {
   return (
     <div className={`space-y-2 ${className}`}>
       <label className="block text-sm font-medium text-gray-700">

@@ -1,5 +1,5 @@
-import AnimasiHalaman from '../../components/animasiHalaman'
-import EkstraClient from './ekstraClient'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
+import EkstraClient from './EkstraClient'
 import { queryEkstrakurikuler } from '../utils/queries'
 
 export const revalidate = 120
@@ -26,7 +26,8 @@ export default async function EkstrakurikulerPage() {
             Ekstrakurikuler
           </h1>
           <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
-            Beragam kegiatan pengembangan minat, bakat, dan kepemimpinan siswa di luar jam pelajaran.
+            Beragam kegiatan pengembangan minat, bakat, dan kepemimpinan siswa di luar jam
+            pelajaran.
           </p>
         </div>
         <EkstraClient ekstrakurikuler={ekstrakurikuler} />

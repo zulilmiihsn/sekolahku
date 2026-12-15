@@ -1,19 +1,15 @@
 import { LoadingSpinnerProps } from '@/types'
 
-export function LoadingSpinner({ 
-  size = 'md', 
-  className = '',
-  message
-}: LoadingSpinnerProps) {
+export function LoadingSpinner({ size = 'md', className = '', message }: LoadingSpinnerProps) {
   const sizeClasses = {
     sm: 'h-4 w-4',
     md: 'h-8 w-8',
-    lg: 'h-12 w-12'
+    lg: 'h-12 w-12',
   }
 
   return (
     <div className={`flex flex-col justify-center items-center gap-3 py-8 ${className}`}>
-      <div 
+      <div
         className={`animate-spin rounded-full border-b-2 border-primary ${sizeClasses[size]}`}
         role="status"
         aria-label={message || 'Loading'}
@@ -26,21 +22,19 @@ export function LoadingSpinner({
 }
 
 // Skeleton loader for content
-export function SkeletonLoader({ 
-  lines = 3, 
-  className = '' 
-}: { 
+export function SkeletonLoader({
+  lines = 3,
+  className = '',
+}: {
   lines?: number
-  className?: string 
+  className?: string
 }) {
   return (
     <div className={`animate-pulse ${className}`}>
       {Array.from({ length: lines }).map((_, i) => (
         <div
           key={i}
-          className={`h-4 bg-gray-200 rounded mb-2 ${
-            i === lines - 1 ? 'w-3/4' : 'w-full'
-          }`}
+          className={`h-4 bg-gray-200 rounded mb-2 ${i === lines - 1 ? 'w-3/4' : 'w-full'}`}
         />
       ))}
     </div>

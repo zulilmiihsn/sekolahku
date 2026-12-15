@@ -39,7 +39,11 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(data || [])
   } catch (error) {
-    logError('Pendaftaran GET exception', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'Pendaftaran GET exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Gagal memuat data pendaftaran' }, { status: 500 })
   }
 }
@@ -78,7 +82,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: data?.[0] || payload }, { status: 201 })
   } catch (error) {
-    logError('Pendaftaran POST exception', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'Pendaftaran POST exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Terjadi kesalahan server' }, { status: 500 })
   }
 }

@@ -1,33 +1,12 @@
-'use client'
-
 import Link from 'next/link'
-import { motion, useAnimation } from 'framer-motion'
 import { School } from 'lucide-react'
 
 interface HeroProps {
   initialSiteName?: string
 }
 
+/** Server-rendered hero banner with zero client JS overhead for fast LCP. */
 export default function Hero({ initialSiteName = 'Sekolah Modern' }: HeroProps) {
-  const controls = useAnimation()
-
-  const handleHoverStart = () => {
-    void controls.start({
-      y: [-4, -24, 0],
-      rotate: [0, 360, 0],
-      transition: {
-        times: [0, 0.6, 1],
-        duration: 0.7,
-        ease: 'easeInOut',
-      },
-    })
-  }
-
-  const handleHoverEnd = () => {
-    controls.stop()
-    controls.set({ y: 0, rotate: 0 })
-  }
-
   return (
     <section className="relative flex flex-col items-center justify-center min-h-[85dvh] sm:min-h-[90dvh] overflow-hidden px-4 sm:px-6 lg:px-8">
       <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none">
@@ -44,27 +23,23 @@ export default function Hero({ initialSiteName = 'Sekolah Modern' }: HeroProps) 
         </h1>
 
         <p className="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-center text-text/80 max-w-sm sm:max-w-md md:max-w-2xl mx-auto leading-relaxed">
-          Website profil sekolah dengan informasi akademik, fasilitas, dan kegiatan siswa yang terpadu.
+          Website profil sekolah dengan informasi akademik, fasilitas, dan kegiatan siswa yang
+          terpadu.
         </p>
 
         <div className="flex justify-center mt-8 sm:mt-10">
           <Link
             href="/tentang"
-            className="px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-primary text-white font-semibold shadow-lg hover:bg-accent active:scale-[0.98] transition-all duration-200 relative inline-flex items-center text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            onMouseEnter={handleHoverStart}
-            onMouseLeave={handleHoverEnd}
+            className="group px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-primary text-white font-semibold shadow-lg hover:bg-accent active:scale-[0.98] transition-all duration-200 relative inline-flex items-center text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             aria-label="Pelajari lebih lanjut tentang sekolah kami"
           >
             Tentang Kami
-            <motion.span
-              className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 bg-white/95 rounded-full shadow-md p-1 flex items-center justify-center z-10"
-              animate={controls}
-              initial={{ y: 0, rotate: 0 }}
-              style={{ originX: 0.5, originY: 0.5 }}
+            <span
+              className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 bg-white/95 rounded-full shadow-md p-1 flex items-center justify-center z-10 transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:rotate-12"
               aria-hidden="true"
             >
               <School className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-            </motion.span>
+            </span>
           </Link>
         </div>
       </div>

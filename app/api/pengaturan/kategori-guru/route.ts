@@ -6,10 +6,34 @@ import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
 
 const DEFAULT_KATEGORI = [
-  { id: 1, key: 'guru', label: 'Guru', deskripsi: 'Tenaga pendidik yang mengajar mata pelajaran', warna: '#3B82F6' },
-  { id: 2, key: 'staff', label: 'Staff', deskripsi: 'Tenaga kependidikan yang mendukung operasional sekolah', warna: '#10B981' },
-  { id: 3, key: 'kepala_sekolah', label: 'Kepala Sekolah', deskripsi: 'Pimpinan tertinggi di sekolah', warna: '#F59E0B' },
-  { id: 4, key: 'wakil_kepala', label: 'Wakil Kepala Sekolah', deskripsi: 'Wakil pimpinan sekolah', warna: '#8B5CF6' },
+  {
+    id: 1,
+    key: 'guru',
+    label: 'Guru',
+    deskripsi: 'Tenaga pendidik yang mengajar mata pelajaran',
+    warna: '#3B82F6',
+  },
+  {
+    id: 2,
+    key: 'staff',
+    label: 'Staff',
+    deskripsi: 'Tenaga kependidikan yang mendukung operasional sekolah',
+    warna: '#10B981',
+  },
+  {
+    id: 3,
+    key: 'kepala_sekolah',
+    label: 'Kepala Sekolah',
+    deskripsi: 'Pimpinan tertinggi di sekolah',
+    warna: '#F59E0B',
+  },
+  {
+    id: 4,
+    key: 'wakil_kepala',
+    label: 'Wakil Kepala Sekolah',
+    deskripsi: 'Wakil pimpinan sekolah',
+    warna: '#8B5CF6',
+  },
 ]
 
 const kategoriItemSchema = z.object({
@@ -36,7 +60,11 @@ export async function GET() {
     }
     return NextResponse.json(DEFAULT_KATEGORI, { headers: getCacheHeaders('settings') })
   } catch (error) {
-    logError('KategoriGuru GET error', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'KategoriGuru GET error',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json(DEFAULT_KATEGORI)
   }
 }
@@ -49,7 +77,9 @@ export async function POST(req: NextRequest) {
   if (response) return response
 
   const kategori = Array.isArray(data) ? data : data.kategori
-  const { error } = await upsertSettings([{ key: 'kategori_guru', value: JSON.stringify(kategori) }])
+  const { error } = await upsertSettings([
+    { key: 'kategori_guru', value: JSON.stringify(kategori) },
+  ])
   if (error) {
     logError('KategoriGuru POST error', error, 'API')
     return NextResponse.json({ error: 'Gagal menyimpan kategori guru' }, { status: 500 })

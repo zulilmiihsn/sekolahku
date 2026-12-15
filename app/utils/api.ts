@@ -11,7 +11,11 @@ export async function fetchSiteName(revalidateSeconds = 300): Promise<string> {
     const data = await res.json()
     return data.site_name || 'Sekolah Modern'
   } catch (error) {
-    logError('Error fetching site name', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'Error fetching site name',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return 'Sekolah Modern'
   }
 }

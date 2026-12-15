@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import ReactMarkdown from 'react-markdown'
-import AnimasiHalaman from '../../../components/animasiHalaman'
+import AnimasiHalaman from '../../../components/AnimasiHalaman'
 import { queryBeritaById } from '../../utils/queries'
 
 export const revalidate = 300

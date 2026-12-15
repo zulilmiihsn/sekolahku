@@ -23,7 +23,9 @@ export async function PUT(req: NextRequest) {
   const { data, response } = await parseValidatedBody(req, jumlahStaffSchema)
   if (response) return response
 
-  const { error } = await upsertSettings([{ key: 'jumlah_staff', value: String(data.jumlah_staff) }])
+  const { error } = await upsertSettings([
+    { key: 'jumlah_staff', value: String(data.jumlah_staff) },
+  ])
   if (error) {
     return NextResponse.json({ error: 'Gagal menyimpan jumlah staff' }, { status: 500 })
   }

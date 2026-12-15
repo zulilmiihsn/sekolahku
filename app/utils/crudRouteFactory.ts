@@ -50,7 +50,11 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
 
       return NextResponse.json(data || [], { headers: getCacheHeaders(cacheType) })
     } catch (error) {
-      logError(`${table} GET exception`, error instanceof Error ? error.message : String(error), 'API')
+      logError(
+        `${table} GET exception`,
+        error instanceof Error ? error.message : String(error),
+        'API'
+      )
       return NextResponse.json({ error: `Gagal memuat ${table.toLowerCase()}` }, { status: 500 })
     }
   }
@@ -64,12 +68,15 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
 
     const { data, error } = await supabaseAdmin
       .from(table)
-      .insert([body])
+      .insert([body as Record<string, unknown>])
       .select(columns)
 
     if (error) {
       logError(`${table} POST error`, error.message, 'API')
-      return NextResponse.json({ error: `Gagal menambahkan ${table.toLowerCase()}` }, { status: 500 })
+      return NextResponse.json(
+        { error: `Gagal menambahkan ${table.toLowerCase()}` },
+        { status: 500 }
+      )
     }
 
     return NextResponse.json(data?.[0] || {}, { status: 201 })
@@ -91,7 +98,10 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
 
     if (error) {
       logError(`${table} PUT error`, error.message, 'API')
-      return NextResponse.json({ error: `Gagal memperbarui ${table.toLowerCase()}` }, { status: 500 })
+      return NextResponse.json(
+        { error: `Gagal memperbarui ${table.toLowerCase()}` },
+        { status: 500 }
+      )
     }
 
     return NextResponse.json(data?.[0] || {})

@@ -1,6 +1,16 @@
 'use client'
 
-import { School, MapPin, Mail, Phone, ArrowUpRight, Instagram, Facebook, Youtube, Settings } from 'lucide-react'
+import {
+  School,
+  MapPin,
+  Mail,
+  Phone,
+  ArrowUpRight,
+  Instagram,
+  Facebook,
+  Youtube,
+  Settings,
+} from 'lucide-react'
 import Link from 'next/link'
 import type { KontakInfo } from '../app/utils/queries'
 
@@ -36,7 +46,10 @@ export default function Footer({
   const siteName = initialSiteName
 
   return (
-    <footer className="bg-gradient-to-br from-gray-50 to-white border-t border-gray-100" role="contentinfo">
+    <footer
+      className="bg-gradient-to-br from-gray-50 to-white border-t border-gray-100"
+      role="contentinfo"
+    >
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-12">
@@ -51,9 +64,10 @@ export default function Footer({
               </span>
             </div>
             <p className="text-gray-600 text-sm sm:text-base lg:text-lg leading-relaxed mb-6 sm:mb-8 max-w-md">
-              Membangun generasi unggul melalui pendidikan berkualitas dengan fasilitas modern dan tenaga pengajar profesional.
+              Membangun generasi unggul melalui pendidikan berkualitas dengan fasilitas modern dan
+              tenaga pengajar profesional.
             </p>
-            
+
             {/* Social Links */}
             <div className="flex gap-3 sm:gap-4">
               {socialLinks.map((social) => (
@@ -71,8 +85,14 @@ export default function Footer({
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Navigasi</h3>
-            <nav className="space-y-3 sm:space-y-4" role="navigation" aria-label="Footer navigation">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">
+              Navigasi
+            </h3>
+            <nav
+              className="space-y-3 sm:space-y-4"
+              role="navigation"
+              aria-label="Footer navigation"
+            >
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -91,18 +111,26 @@ export default function Footer({
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Kontak</h3>
+            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">
+              Kontak
+            </h3>
             <div className="space-y-3 sm:space-y-4">
               <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <MapPin
+                  className="w-4 h-4 sm:w-5 sm:h-5 text-primary mt-0.5 flex-shrink-0"
+                  aria-hidden="true"
+                />
                 <span className="text-gray-600 leading-relaxed text-sm sm:text-base">
                   {kontak.alamat || 'Alamat belum diatur'}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0" aria-hidden="true" />
-                <a 
-                  href={`mailto:${kontak.email}`} 
+                <Mail
+                  className="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <a
+                  href={`mailto:${kontak.email}`}
                   className="text-gray-600 hover:text-primary transition-colors text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded px-1 py-1"
                   aria-label={`Kirim email ke ${kontak.email || 'email sekolah'}`}
                 >
@@ -110,9 +138,12 @@ export default function Footer({
                 </a>
               </div>
               <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0" aria-hidden="true" />
-                <a 
-                  href={`tel:${kontak.telepon}`} 
+                <Phone
+                  className="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <a
+                  href={`tel:${kontak.telepon}`}
                   className="text-gray-600 hover:text-primary transition-colors text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded px-1 py-1"
                   aria-label={`Hubungi kami di ${kontak.telepon || 'nomor telepon sekolah'}`}
                 >
@@ -132,7 +163,7 @@ export default function Footer({
             <div className="text-gray-500 text-xs sm:text-sm text-center sm:text-left">
               © {new Date().getFullYear()} {siteName}. All rights reserved.
             </div>
-            
+
             {/* Admin Button */}
             <Link
               href="/admin"
@@ -147,5 +178,5 @@ export default function Footer({
         </div>
       </div>
     </footer>
-  );
-} 
+  )
+}

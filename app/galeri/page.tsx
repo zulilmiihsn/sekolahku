@@ -1,7 +1,7 @@
 import { Camera, Calendar } from 'lucide-react'
 import Image from 'next/image'
-import AnimasiHalaman from '../../components/animasiHalaman'
-import AnimasiSection from '../../components/animasiSection'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
+import AnimasiSection from '../../components/AnimasiSection'
 import { queryGaleri } from '../utils/queries'
 
 export const revalidate = 300
@@ -38,12 +38,12 @@ export default async function Galeri() {
             <h1 className="text-4xl font-bold text-primary mb-4">Galeri Sekolah</h1>
             <p className="text-text/70 text-lg">Momen-momen berharga dan aktivitas sekolah</p>
           </div>
-          
+
           {galeri.length > 0 ? (
             <AnimasiSection>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {galeri.map((item) => (
-                  <article 
+                  <article
                     key={item.id}
                     className="bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/40 group"
                   >
@@ -65,9 +65,7 @@ export default async function Galeri() {
                       <h2 className="font-bold text-lg text-primary mb-2 line-clamp-2 group-hover:text-accent transition-colors">
                         {item.judul}
                       </h2>
-                      <p className="text-text/70 text-sm line-clamp-3">
-                        {item.deskripsi}
-                      </p>
+                      <p className="text-text/70 text-sm line-clamp-3">{item.deskripsi}</p>
                       {item.kategori && (
                         <div className="mt-3">
                           <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">

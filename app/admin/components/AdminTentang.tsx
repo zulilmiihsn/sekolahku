@@ -1,10 +1,11 @@
-"use client"
+'use client'
 
 import { useState, useEffect } from 'react'
 import { BookOpen, Save, Target, Heart, Users } from 'lucide-react'
-import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './komponenForm'
-import { AdminAlert } from './komponen-ui'
+import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './KomponenForm'
+import { AdminAlert } from './KomponenUi'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import { logError } from '../../utils/logger'
 
 interface TentangData {
   sejarah: string
@@ -18,7 +19,7 @@ export default function AdminTentang() {
     sejarah: '',
     visi: '',
     misi: [],
-    nilai: []
+    nilai: [],
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -37,16 +38,21 @@ export default function AdminTentang() {
         ? rows.find((item: { section?: string; konten?: string }) => item.section === 'tentang')
         : null
       if (tentangRow?.konten) {
-        const parsed = typeof tentangRow.konten === 'string' ? JSON.parse(tentangRow.konten) : tentangRow.konten
+        const parsed =
+          typeof tentangRow.konten === 'string' ? JSON.parse(tentangRow.konten) : tentangRow.konten
         setData({
           sejarah: parsed.sejarah || '',
           visi: parsed.visi || '',
           misi: Array.isArray(parsed.misi) ? parsed.misi : [],
-          nilai: Array.isArray(parsed.nilai) ? parsed.nilai : []
+          nilai: Array.isArray(parsed.nilai) ? parsed.nilai : [],
         })
       }
     } catch (error) {
-      console.error('Error fetching data:', error)
+      logError(
+        'Error fetching tentang',
+        error instanceof Error ? error.message : String(error),
+        'ADMIN'
+      )
       setMessage('Gagal memuat data tentang sekolah!')
     } finally {
       setLoading(false)
@@ -56,7 +62,7 @@ export default function AdminTentang() {
   const handleSave = async () => {
     setSaving(true)
     setMessage('')
-    
+
     try {
       const res = await fetch('/api/profil-sekolah', {
         method: 'POST',
@@ -67,9 +73,9 @@ export default function AdminTentang() {
             sejarah: data.sejarah,
             visi: data.visi,
             misi: data.misi.filter(Boolean),
-            nilai: data.nilai.filter(Boolean)
-          }
-        })
+            nilai: data.nilai.filter(Boolean),
+          },
+        }),
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
@@ -87,29 +93,29 @@ export default function AdminTentang() {
   const handleMisiChange = (index: number, value: string) => {
     const newMisi = [...data.misi]
     newMisi[index] = value
-    setData(prev => ({ ...prev, misi: newMisi }))
+    setData((prev) => ({ ...prev, misi: newMisi }))
   }
 
   const addMisi = () => {
-    setData(prev => ({ ...prev, misi: [...prev.misi, ''] }))
+    setData((prev) => ({ ...prev, misi: [...prev.misi, ''] }))
   }
 
   const removeMisi = (index: number) => {
-    setData(prev => ({ ...prev, misi: prev.misi.filter((_, i) => i !== index) }))
+    setData((prev) => ({ ...prev, misi: prev.misi.filter((_, i) => i !== index) }))
   }
 
   const handleNilaiChange = (index: number, value: string) => {
     const newNilai = [...data.nilai]
     newNilai[index] = value
-    setData(prev => ({ ...prev, nilai: newNilai }))
+    setData((prev) => ({ ...prev, nilai: newNilai }))
   }
 
   const addNilai = () => {
-    setData(prev => ({ ...prev, nilai: [...prev.nilai, ''] }))
+    setData((prev) => ({ ...prev, nilai: [...prev.nilai, ''] }))
   }
 
   const removeNilai = (index: number) => {
-    setData(prev => ({ ...prev, nilai: prev.nilai.filter((_, i) => i !== index) }))
+    setData((prev) => ({ ...prev, nilai: prev.nilai.filter((_, i) => i !== index) }))
   }
 
   if (loading) {
@@ -129,7 +135,7 @@ export default function AdminTentang() {
   return (
     <div className="space-y-6">
       {message && (
-        <AdminAlert 
+        <AdminAlert
           type={message.includes('berhasil') ? 'success' : 'error'}
           onClose={() => setMessage('')}
         >
@@ -145,33 +151,25 @@ export default function AdminTentang() {
         <AdminFormField label="Sejarah Singkat" required>
           <AdminTextarea
             value={data.sejarah}
-            onChange={(val) => setData(prev => ({ ...prev, sejarah: val }))}
+            onChange={(val) => setData((prev) => ({ ...prev, sejarah: val }))}
             placeholder="Tuliskan sejarah dan latar belakang sekolah"
             rows={6}
           />
         </AdminFormField>
       </AdminCard>
 
-      <AdminCard
-        title="Visi Sekolah"
-        description="Edit visi sekolah"
-        icon={Target}
-      >
+      <AdminCard title="Visi Sekolah" description="Edit visi sekolah" icon={Target}>
         <AdminFormField label="Visi" required>
           <AdminTextarea
             value={data.visi}
-            onChange={(val) => setData(prev => ({ ...prev, visi: val }))}
+            onChange={(val) => setData((prev) => ({ ...prev, visi: val }))}
             placeholder="Tuliskan visi sekolah"
             rows={3}
           />
         </AdminFormField>
       </AdminCard>
 
-      <AdminCard
-        title="Misi Sekolah"
-        description="Edit misi-misi sekolah"
-        icon={Users}
-      >
+      <AdminCard title="Misi Sekolah" description="Edit misi-misi sekolah" icon={Users}>
         <div className="space-y-4">
           {data.misi.map((misi, index) => (
             <div key={index} className="flex items-start gap-3">
@@ -194,11 +192,7 @@ export default function AdminTentang() {
               </button>
             </div>
           ))}
-          <AdminButton
-            onClick={addMisi}
-            variant="outline"
-            icon={Users}
-          >
+          <AdminButton onClick={addMisi} variant="outline" icon={Users}>
             Tambah Misi
           </AdminButton>
         </div>
@@ -232,24 +226,14 @@ export default function AdminTentang() {
               </div>
             ))}
           </div>
-          <AdminButton
-            onClick={addNilai}
-            variant="outline"
-            icon={Heart}
-          >
+          <AdminButton onClick={addNilai} variant="outline" icon={Heart}>
             Tambah Nilai
           </AdminButton>
         </div>
       </AdminCard>
 
       <div className="flex justify-end">
-        <AdminButton
-          onClick={handleSave}
-          disabled={saving}
-          loading={saving}
-          size="lg"
-          icon={Save}
-        >
+        <AdminButton onClick={handleSave} disabled={saving} loading={saving} size="lg" icon={Save}>
           {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
         </AdminButton>
       </div>

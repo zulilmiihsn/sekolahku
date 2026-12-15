@@ -6,7 +6,13 @@ const prestasiSchema = z.object({
   deskripsi: z.string().trim().min(2, 'Deskripsi wajib diisi').max(1000),
   kategori: z.string().trim().min(1, 'Kategori wajib diisi').max(80),
   tingkat: z.string().trim().min(1, 'Tingkat wajib diisi').max(80),
-  tahun: z.coerce.number().int().min(1900).max(2100).optional().default(() => new Date().getFullYear()),
+  tahun: z.coerce
+    .number()
+    .int()
+    .min(1900)
+    .max(2100)
+    .optional()
+    .default(() => new Date().getFullYear()),
   pencapaian: z.string().trim().min(1, 'Pencapaian wajib diisi').max(150),
   foto: z.string().trim().optional().default(''),
 })

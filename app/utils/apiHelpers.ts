@@ -9,7 +9,8 @@ export function parsePagination(searchParams: URLSearchParams, defaultLimit = 12
   const rawLimit = Number.parseInt(searchParams.get('limit') || String(defaultLimit), 10)
 
   const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1
-  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, maxLimit) : defaultLimit
+  const limit =
+    Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, maxLimit) : defaultLimit
   const offset = (page - 1) * limit
 
   return { page, limit, offset }

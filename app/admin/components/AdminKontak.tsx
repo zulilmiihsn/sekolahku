@@ -1,10 +1,11 @@
-"use client"
+'use client'
 
 import { useState, useEffect } from 'react'
 import { MapPin, Save, Phone, Mail, Clock, Globe } from 'lucide-react'
-import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './komponenForm'
-import { AdminAlert } from './komponen-ui'
+import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './KomponenForm'
+import { AdminAlert } from './KomponenUi'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import { logError } from '../../utils/logger'
 
 interface KontakData {
   alamat: string
@@ -47,18 +48,18 @@ export default function AdminKontak() {
       kamis: '07:00 - 15:00',
       jumat: '07:00 - 15:00',
       sabtu: '07:00 - 12:00',
-      minggu: 'Libur'
+      minggu: 'Libur',
     },
     koordinat: {
       lat: '-6.2088',
-      lng: '106.8456'
+      lng: '106.8456',
     },
     mediaSosial: {
       facebook: '',
       instagram: '',
       twitter: '',
-      youtube: ''
-    }
+      youtube: '',
+    },
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -73,21 +74,29 @@ export default function AdminKontak() {
       const res = await fetch('/api/pengaturan/kontak')
       if (!res.ok) throw new Error('Gagal memuat data kontak')
       const json = await res.json()
-      setData(prev => ({
+      setData((prev) => ({
         alamat: json.alamat ?? prev.alamat,
         email: json.email ?? prev.email,
         telepon: json.telepon ?? prev.telepon,
         fax: json.fax ?? prev.fax,
         website: json.website ?? prev.website,
-        jamOperasional: json.jamOperasional ? { ...prev.jamOperasional, ...json.jamOperasional } : prev.jamOperasional,
+        jamOperasional: json.jamOperasional
+          ? { ...prev.jamOperasional, ...json.jamOperasional }
+          : prev.jamOperasional,
         koordinat: {
           lat: json.lat || prev.koordinat.lat,
-          lng: json.lng || prev.koordinat.lng
+          lng: json.lng || prev.koordinat.lng,
         },
-        mediaSosial: json.mediaSosial ? { ...prev.mediaSosial, ...json.mediaSosial } : prev.mediaSosial
+        mediaSosial: json.mediaSosial
+          ? { ...prev.mediaSosial, ...json.mediaSosial }
+          : prev.mediaSosial,
       }))
     } catch (error) {
-      console.error('Error fetching data:', error)
+      logError(
+        'Error fetching kontak',
+        error instanceof Error ? error.message : String(error),
+        'ADMIN'
+      )
       setMessage('Gagal memuat data kontak!')
     } finally {
       setLoading(false)
@@ -97,7 +106,7 @@ export default function AdminKontak() {
   const handleSave = async () => {
     setSaving(true)
     setMessage('')
-    
+
     try {
       const res = await fetch('/api/pengaturan/kontak', {
         method: 'POST',
@@ -111,8 +120,8 @@ export default function AdminKontak() {
           lat: data.koordinat.lat,
           lng: data.koordinat.lng,
           jamOperasional: data.jamOperasional,
-          mediaSosial: data.mediaSosial
-        })
+          mediaSosial: data.mediaSosial,
+        }),
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
@@ -128,32 +137,32 @@ export default function AdminKontak() {
   }
 
   const handleJamOperasionalChange = (hari: string, value: string) => {
-    setData(prev => ({
+    setData((prev) => ({
       ...prev,
       jamOperasional: {
         ...prev.jamOperasional,
-        [hari]: value
-      }
+        [hari]: value,
+      },
     }))
   }
 
   const handleKoordinatChange = (field: 'lat' | 'lng', value: string) => {
-    setData(prev => ({
+    setData((prev) => ({
       ...prev,
       koordinat: {
         ...prev.koordinat,
-        [field]: value
-      }
+        [field]: value,
+      },
     }))
   }
 
   const handleMediaSosialChange = (platform: string, value: string) => {
-    setData(prev => ({
+    setData((prev) => ({
       ...prev,
       mediaSosial: {
         ...prev.mediaSosial,
-        [platform]: value
-      }
+        [platform]: value,
+      },
     }))
   }
 
@@ -164,14 +173,14 @@ export default function AdminKontak() {
     { key: 'kamis', label: 'Kamis' },
     { key: 'jumat', label: 'Jumat' },
     { key: 'sabtu', label: 'Sabtu' },
-    { key: 'minggu', label: 'Minggu' }
+    { key: 'minggu', label: 'Minggu' },
   ]
 
   const mediaSosialOptions = [
     { key: 'facebook', label: 'Facebook', icon: 'FB' },
     { key: 'instagram', label: 'Instagram', icon: 'IG' },
     { key: 'twitter', label: 'X / Twitter', icon: 'X' },
-    { key: 'youtube', label: 'YouTube', icon: 'YT' }
+    { key: 'youtube', label: 'YouTube', icon: 'YT' },
   ]
 
   if (loading) {
@@ -191,7 +200,7 @@ export default function AdminKontak() {
   return (
     <div className="space-y-6">
       {message && (
-        <AdminAlert 
+        <AdminAlert
           type={message.includes('berhasil') ? 'success' : 'error'}
           onClose={() => setMessage('')}
         >
@@ -199,18 +208,14 @@ export default function AdminKontak() {
         </AdminAlert>
       )}
 
-      <AdminCard
-        title="Informasi Kontak"
-        description="Edit informasi kontak sekolah"
-        icon={Phone}
-      >
+      <AdminCard title="Informasi Kontak" description="Edit informasi kontak sekolah" icon={Phone}>
         <div className="space-y-6">
           <AdminFormField label="Alamat Lengkap" required>
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-primary mt-2" />
               <AdminTextarea
                 value={data.alamat}
-                onChange={(val) => setData(prev => ({ ...prev, alamat: val }))}
+                onChange={(val) => setData((prev) => ({ ...prev, alamat: val }))}
                 placeholder="Masukkan alamat lengkap sekolah"
                 rows={3}
               />
@@ -224,7 +229,7 @@ export default function AdminKontak() {
                 <AdminInput
                   type="email"
                   value={data.email}
-                  onChange={(val) => setData(prev => ({ ...prev, email: val }))}
+                  onChange={(val) => setData((prev) => ({ ...prev, email: val }))}
                   placeholder="info@sekolahmodern.com"
                 />
               </div>
@@ -236,7 +241,7 @@ export default function AdminKontak() {
                 <AdminInput
                   type="tel"
                   value={data.telepon}
-                  onChange={(val) => setData(prev => ({ ...prev, telepon: val }))}
+                  onChange={(val) => setData((prev) => ({ ...prev, telepon: val }))}
                   placeholder="021-12345678"
                 />
               </div>
@@ -248,7 +253,7 @@ export default function AdminKontak() {
               <AdminInput
                 type="tel"
                 value={data.fax || ''}
-                onChange={(val) => setData(prev => ({ ...prev, fax: val }))}
+                onChange={(val) => setData((prev) => ({ ...prev, fax: val }))}
                 placeholder="021-12345679"
               />
             </AdminFormField>
@@ -258,7 +263,7 @@ export default function AdminKontak() {
                 <Globe className="w-5 h-5 text-primary" />
                 <AdminInput
                   value={data.website || ''}
-                  onChange={(val) => setData(prev => ({ ...prev, website: val }))}
+                  onChange={(val) => setData((prev) => ({ ...prev, website: val }))}
                   placeholder="www.sekolahmodern.com"
                 />
               </div>
@@ -267,11 +272,7 @@ export default function AdminKontak() {
         </div>
       </AdminCard>
 
-      <AdminCard
-        title="Jam Operasional"
-        description="Edit jam operasional sekolah"
-        icon={Clock}
-      >
+      <AdminCard title="Jam Operasional" description="Edit jam operasional sekolah" icon={Clock}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {hariOptions.map((hari) => (
             <AdminFormField key={hari.key} label={hari.label}>
@@ -285,11 +286,7 @@ export default function AdminKontak() {
         </div>
       </AdminCard>
 
-      <AdminCard
-        title="Koordinat Lokasi"
-        description="Edit koordinat GPS untuk peta"
-        icon={MapPin}
-      >
+      <AdminCard title="Koordinat Lokasi" description="Edit koordinat GPS untuk peta" icon={MapPin}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <AdminFormField label="Latitude">
             <AdminInput
@@ -312,11 +309,7 @@ export default function AdminKontak() {
         </p>
       </AdminCard>
 
-      <AdminCard
-        title="Media Sosial"
-        description="Edit link media sosial sekolah"
-        icon={Globe}
-      >
+      <AdminCard title="Media Sosial" description="Edit link media sosial sekolah" icon={Globe}>
         <div className="space-y-4">
           {mediaSosialOptions.map((media) => (
             <AdminFormField key={media.key} label={`${media.icon} ${media.label}`}>
@@ -331,13 +324,7 @@ export default function AdminKontak() {
       </AdminCard>
 
       <div className="flex justify-end">
-        <AdminButton
-          onClick={handleSave}
-          disabled={saving}
-          loading={saving}
-          size="lg"
-          icon={Save}
-        >
+        <AdminButton onClick={handleSave} disabled={saving} loading={saving} size="lg" icon={Save}>
           {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
         </AdminButton>
       </div>

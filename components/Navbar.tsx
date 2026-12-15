@@ -17,7 +17,11 @@ const NAV_LINKS = [
   { href: '/pendaftaran', label: 'Pendaftaran' },
 ]
 
-export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initialSiteName?: string }) {
+export default function Navbar({
+  initialSiteName = 'Sekolah Modern',
+}: {
+  initialSiteName?: string
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const siteName = initialSiteName
 
@@ -58,13 +62,17 @@ export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initial
   const navLinks = NAV_LINKS
 
   return (
-    <nav className="bg-white/95 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50" role="navigation" aria-label="Main navigation">
+    <nav
+      className="bg-white/95 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50"
+      role="navigation"
+      aria-label="Main navigation"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <Link 
-              href="/" 
+            <Link
+              href="/"
               className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hover:from-accent hover:to-primary transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg px-1"
               aria-label={`Beranda - ${siteName}`}
             >
@@ -76,9 +84,9 @@ export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initial
           <div className="hidden lg:block">
             <div className="ml-8 flex items-center space-x-1">
               {navLinks.map((link) => (
-                <Link 
+                <Link
                   key={link.href}
-                  href={link.href} 
+                  href={link.href}
                   className="relative text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
                   aria-label={`Navigasi ke halaman ${link.label}`}
                 >
@@ -91,8 +99,8 @@ export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initial
 
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center">
-            <Link 
-              href="/pendaftaran" 
+            <Link
+              href="/pendaftaran"
               className="bg-gradient-to-r from-primary to-accent text-white px-6 py-3 rounded-full text-sm font-semibold hover:from-accent hover:to-primary hover:shadow-lg hover:scale-105 transition-all duration-300 transform focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               aria-label="Daftar sekarang - Pendaftaran siswa baru"
             >
@@ -117,7 +125,7 @@ export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initial
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div 
+        <div
           id="mobile-menu"
           className="lg:hidden bg-white/98 backdrop-blur-xl border-t border-gray-100 fixed inset-x-0 top-16 sm:top-20 bottom-0 overflow-y-auto"
           role="dialog"
@@ -126,9 +134,9 @@ export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initial
         >
           <div className="px-4 pt-6 pb-8 space-y-1">
             {navLinks.map((link) => (
-              <Link 
+              <Link
                 key={link.href}
-                href={link.href} 
+                href={link.href}
                 className="block text-gray-600 hover:text-primary px-4 py-3 rounded-xl text-base font-medium hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 min-h-[44px] flex items-center"
                 onClick={() => setIsOpen(false)}
                 aria-label={`Navigasi ke halaman ${link.label}`}
@@ -137,8 +145,8 @@ export default function Navbar({ initialSiteName = 'Sekolah Modern' }: { initial
               </Link>
             ))}
             <div className="pt-6 mt-6 border-t border-gray-100">
-              <Link 
-                href="/pendaftaran" 
+              <Link
+                href="/pendaftaran"
                 className="block bg-gradient-to-r from-primary to-accent text-white px-4 py-3 rounded-xl text-base font-semibold text-center hover:from-accent hover:to-primary transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 min-h-[44px] flex items-center justify-center"
                 onClick={() => setIsOpen(false)}
                 aria-label="Daftar sekarang - Pendaftaran siswa baru"

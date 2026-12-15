@@ -11,7 +11,10 @@ export const revalidate = 120
 const createEkstraSchema = z.object({
   nama: z.string().trim().min(2, 'Nama ekstrakurikuler wajib diisi').max(150),
   deskripsi: z.string().trim().min(2, 'Deskripsi wajib diisi').max(1000),
-  foto: z.union([z.string(), z.array(z.string())]).optional().default([]),
+  foto: z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .default([]),
   kategori: z.string().trim().max(80).optional(),
   jadwal: z.string().trim().max(120).optional(),
   pembina: z.string().trim().max(120).optional(),
@@ -57,7 +60,11 @@ export async function GET(req: NextRequest) {
       { headers: { 'Cache-Control': `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}` } }
     )
   } catch (error) {
-    logError('Ekstrakurikuler GET exception', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'Ekstrakurikuler GET exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Gagal memuat ekstrakurikuler' }, { status: 500 })
   }
 }

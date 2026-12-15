@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
-import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { logError } from './utils/logger'
 
-export default function Error({
+export default function GlobalError({
   error,
   reset,
 }: {
@@ -11,28 +11,19 @@ export default function Error({
   reset: () => void
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
-    console.error(error)
+    logError('Unhandled route error', error.message, 'APP')
   }, [error])
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-8">
-      <div className="text-center max-w-md">
-        <div className="mb-6">
-          <AlertTriangle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
-            Oops! Terjadi Kesalahan
-          </h2>
-          <p className="text-gray-600 mb-6">
-            Maaf, terjadi kesalahan yang tidak terduga. Silakan coba lagi.
-          </p>
-        </div>
-        
+    <div className="min-h-[100dvh] flex items-center justify-center bg-background px-4">
+      <div className="text-center max-w-md bg-white rounded-2xl shadow-lg p-8">
+        <h1 className="text-2xl font-bold text-primary mb-3">Terjadi Kesalahan</h1>
+        <p className="text-gray-600 mb-6 text-sm">Maaf, halaman gagal dimuat. Silakan coba lagi.</p>
         <button
-          onClick={reset}
-          className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+          type="button"
+          onClick={() => reset()}
+          className="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-accent active:scale-[0.98] transition-all"
         >
-          <RefreshCw className="w-4 h-4 mr-2" />
           Coba Lagi
         </button>
       </div>

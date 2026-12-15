@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { Users } from 'lucide-react'
-import AnimasiHalaman from '../../components/animasiHalaman'
+import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryGuru } from '../utils/queries'
 
 export const revalidate = 300
@@ -45,7 +45,9 @@ export default async function GuruPage() {
         {guruList.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <h2 className="text-xl font-semibold text-primary mb-1">Belum ada data guru &amp; staff</h2>
+            <h2 className="text-xl font-semibold text-primary mb-1">
+              Belum ada data guru &amp; staff
+            </h2>
             <p className="text-gray-500 text-sm">Data akan segera diperbarui oleh admin sekolah.</p>
           </div>
         ) : (

@@ -12,9 +12,21 @@ export interface FaqItem {
 }
 
 const DEFAULT_FAQ: FaqItem[] = [
-  { id: 1, q: 'Bagaimana cara mendaftar?', a: 'Silakan kunjungi halaman Pendaftaran dan isi formulir yang tersedia.' },
-  { id: 2, q: 'Apakah ada beasiswa?', a: 'Ya, tersedia program beasiswa untuk siswa berprestasi dan kurang mampu.' },
-  { id: 3, q: 'Dimana lokasi sekolah?', a: 'Sekolah Modern berlokasi di pusat kota dengan akses mudah.' },
+  {
+    id: 1,
+    q: 'Bagaimana cara mendaftar?',
+    a: 'Silakan kunjungi halaman Pendaftaran dan isi formulir yang tersedia.',
+  },
+  {
+    id: 2,
+    q: 'Apakah ada beasiswa?',
+    a: 'Ya, tersedia program beasiswa untuk siswa berprestasi dan kurang mampu.',
+  },
+  {
+    id: 3,
+    q: 'Dimana lokasi sekolah?',
+    a: 'Sekolah Modern berlokasi di pusat kota dengan akses mudah.',
+  },
 ]
 
 const faqItemSchema = z.object({
@@ -23,10 +35,7 @@ const faqItemSchema = z.object({
   a: z.string().trim().min(1).max(2000),
 })
 
-const faqBodySchema = z.union([
-  z.array(faqItemSchema),
-  z.object({ items: z.array(faqItemSchema) }),
-])
+const faqBodySchema = z.union([z.array(faqItemSchema), z.object({ items: z.array(faqItemSchema) })])
 
 export async function GET() {
   try {

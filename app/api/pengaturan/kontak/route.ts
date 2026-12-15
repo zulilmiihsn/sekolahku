@@ -56,7 +56,11 @@ export async function GET() {
       { headers: getCacheHeaders('settings') }
     )
   } catch (error) {
-    logError('Setting kontak GET error', error instanceof Error ? error.message : String(error), 'API')
+    logError(
+      'Setting kontak GET error',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
     return NextResponse.json({ error: 'Gagal memuat kontak' }, { status: 500 })
   }
 }
