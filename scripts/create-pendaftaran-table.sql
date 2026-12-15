@@ -10,6 +10,19 @@ CREATE TABLE IF NOT EXISTS "Pendaftaran" (
   telepon_orang_tua TEXT NOT NULL,
   pekerjaan_orang_tua TEXT DEFAULT '',
   alamat_orang_tua TEXT DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'pending',
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'verifikasi', 'diterima', 'ditolak')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Index for admin listing (newest first) and public PPDB status verification (kode + email).
+CREATE INDEX IF NOT EXISTS idx_pendaftaran_created_at
+  ON "Pendaftaran" (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_pendaftaran_id_email
+  ON "Pendaftaran" (id, lower(email));
+
+-- Lock down PII: all reads and writes go through server API routes using service_role.
+ALTER TABLE "Pendaftaran" ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE "Pendaftaran" FROM anon, authenticated;
