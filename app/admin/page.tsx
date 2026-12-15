@@ -1,4 +1,4 @@
-import AdminDashboardClient from './adminDashboardClient.tsx'
+import AdminDashboardClient from './AdminDashboardClient'
 
 export default function AdminDashboardPage() {
   // Temporary bypass for development - remove in production

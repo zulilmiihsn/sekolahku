@@ -5,7 +5,7 @@ import { LucideIcon } from 'lucide-react'
 
 // ===== ADMIN BUTTON =====
 interface AdminButtonProps {
-  children: ReactNode
+  children?: ReactNode
   onClick?: () => void
   type?: 'button' | 'submit' | 'reset'
   variant?: 'primary' | 'secondary' | 'danger' | 'outline' | 'success'

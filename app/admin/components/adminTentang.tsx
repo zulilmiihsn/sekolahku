@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { BookOpen, Save, Target, Heart, Users } from 'lucide-react'
 import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './komponenForm'
 import { AdminAlert } from './komponen-ui'
-import { LoadingSpinner } from '../../../components/loadingSpinner'
+import { LoadingSpinner } from '../../../components/LoadingSpinner'
 
 interface TentangData {
   sejarah: string
@@ -30,29 +30,24 @@ export default function AdminTentang() {
 
   const fetchData = async () => {
     try {
-      // Simulasi data default
-      const defaultData: TentangData = {
-        sejarah: 'Sekolah Modern didirikan pada tahun 2010 dengan visi menjadi lembaga pendidikan yang unggul dalam membentuk generasi yang berkarakter, berprestasi, dan berakhlak mulia. Sejak berdiri, sekolah kami telah berkomitmen untuk memberikan pendidikan berkualitas tinggi dengan pendekatan modern dan inovatif.',
-        visi: 'Menjadi sekolah unggulan yang menghasilkan lulusan berkarakter, berprestasi, dan siap menghadapi tantangan masa depan',
-        misi: [
-          'Menyelenggarakan pendidikan berkualitas tinggi dengan kurikulum yang relevan dan inovatif',
-          'Mengembangkan karakter dan akhlak mulia pada setiap peserta didik',
-          'Menyediakan fasilitas pembelajaran yang modern dan mendukung',
-          'Membangun kerjasama yang baik dengan orang tua dan masyarakat',
-          'Mengembangkan potensi peserta didik secara optimal melalui berbagai program unggulan'
-        ],
-        nilai: [
-          'Integritas',
-          'Kreativitas',
-          'Kerjasama',
-          'Disiplin',
-          'Respek',
-          'Excellence'
-        ]
+      const res = await fetch('/api/profil-sekolah')
+      if (!res.ok) throw new Error('Gagal memuat data tentang sekolah')
+      const rows = await res.json()
+      const tentangRow = Array.isArray(rows)
+        ? rows.find((item: { section?: string; konten?: string }) => item.section === 'tentang')
+        : null
+      if (tentangRow?.konten) {
+        const parsed = typeof tentangRow.konten === 'string' ? JSON.parse(tentangRow.konten) : tentangRow.konten
+        setData({
+          sejarah: parsed.sejarah || '',
+          visi: parsed.visi || '',
+          misi: Array.isArray(parsed.misi) ? parsed.misi : [],
+          nilai: Array.isArray(parsed.nilai) ? parsed.nilai : []
+        })
       }
-      setData(defaultData)
     } catch (error) {
       console.error('Error fetching data:', error)
+      setMessage('Gagal memuat data tentang sekolah!')
     } finally {
       setLoading(false)
     }
@@ -63,12 +58,27 @@ export default function AdminTentang() {
     setMessage('')
     
     try {
-      // Simulasi save
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      const res = await fetch('/api/profil-sekolah', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          section: 'tentang',
+          konten: {
+            sejarah: data.sejarah,
+            visi: data.visi,
+            misi: data.misi.filter(Boolean),
+            nilai: data.nilai.filter(Boolean)
+          }
+        })
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || 'Gagal menyimpan data!')
+      }
       setMessage('Data tentang sekolah berhasil diperbarui!')
       setTimeout(() => setMessage(''), 3000)
     } catch (error) {
-      setMessage('Gagal menyimpan data!')
+      setMessage(error instanceof Error ? error.message : 'Gagal menyimpan data!')
     } finally {
       setSaving(false)
     }

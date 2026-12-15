@@ -2,7 +2,8 @@ import { LoadingSpinnerProps } from '@/types'
 
 export function LoadingSpinner({ 
   size = 'md', 
-  className = '' 
+  className = '',
+  message
 }: LoadingSpinnerProps) {
   const sizeClasses = {
     sm: 'h-4 w-4',
@@ -11,14 +12,15 @@ export function LoadingSpinner({
   }
 
   return (
-    <div className={`flex justify-center items-center py-8 ${className}`}>
+    <div className={`flex flex-col justify-center items-center gap-3 py-8 ${className}`}>
       <div 
         className={`animate-spin rounded-full border-b-2 border-primary ${sizeClasses[size]}`}
         role="status"
-        aria-label="Loading"
+        aria-label={message || 'Loading'}
       >
-        <span className="sr-only">Loading...</span>
+        <span className="sr-only">{message || 'Loading...'}</span>
       </div>
+      {message && <p className="text-sm text-gray-500">{message}</p>}
     </div>
   )
 }

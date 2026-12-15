@@ -20,16 +20,29 @@ export default function Pendaftaran() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
-    
-    // Simulasi pengiriman data
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    setIsSubmitting(false)
-    setIsSubmitted(true)
+    setErrorMessage('')
+
+    try {
+      const res = await fetch('/api/pendaftaran', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(json.error || 'Gagal mengirim pendaftaran. Silakan coba lagi.')
+      }
+      setIsSubmitted(true)
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Gagal mengirim pendaftaran.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -98,8 +111,14 @@ export default function Pendaftaran() {
           className="text-center mb-12"
         >
           <h1 className="text-4xl font-extrabold text-primary mb-4">Pendaftaran Siswa Baru</h1>
-          <p className="text-gray-600 text-lg">Tahun Ajaran 2024/2025</p>
+          <p className="text-gray-600 text-lg">Tahun Ajaran {new Date().getFullYear()}/{new Date().getFullYear() + 1}</p>
         </motion.div>
+
+        {errorMessage && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            {errorMessage}
+          </div>
+        )}
 
         <motion.form
           initial={{ opacity: 0, y: 20 }}
@@ -251,10 +270,10 @@ export default function Pendaftaran() {
               Informasi Pendaftaran
             </h3>
             <ul className="text-sm text-blue-700 space-y-2">
-              <li>• Pendaftaran dibuka mulai 1 Januari - 31 Maret 2024</li>
-              <li>• Tes masuk akan dilaksanakan pada bulan April 2024</li>
-              <li>• Pengumuman hasil tes masuk pada bulan Mei 2024</li>
-              <li>• Daftar ulang pada bulan Juni 2024</li>
+              <li>• Pendaftaran dibuka mulai Januari - Maret</li>
+              <li>• Tes masuk dilaksanakan pada bulan April</li>
+              <li>• Pengumuman hasil tes masuk pada bulan Mei</li>
+              <li>• Daftar ulang dilaksanakan pada bulan Juni</li>
             </ul>
           </div>
 

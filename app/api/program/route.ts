@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '../../utils/supabaseClient'
+import { logError } from '../../utils/logger'
 
 // GET: Ambil semua program
 export async function GET() {

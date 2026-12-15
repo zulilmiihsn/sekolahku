@@ -169,6 +169,7 @@ export interface SectionProps {
 export interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg'
   className?: string
+  message?: string
 }
 
 export interface ErrorBoundaryProps {
@@ -193,15 +194,9 @@ export interface FilterConfig {
   operator: 'eq' | 'ne' | 'gt' | 'lt' | 'like' | 'in'
 }
 
-// API Response types
 export interface PaginationInfo {
   page: number
   limit: number
   total: number
   totalPages: number
-}
-
-export interface PaginatedResponse<T> {
-  data: T[]
-  pagination: PaginationInfo
 }

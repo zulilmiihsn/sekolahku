@@ -10,14 +10,14 @@ import { createPortal } from "react-dom"
 import Image from 'next/image'
 import { supabase } from "../utils/supabaseClient"
 const Cropper = dynamic(() => import('react-easy-crop'), { ssr: false })
-import { DragDropContext, Droppable, Draggable } from './components/dndClient'
+import { DragDropContext, Droppable, Draggable } from './components/DndClient'
 import Showdown from "showdown"
 const AdminBerita = dynamic(() => import("./components/adminBerita"), { ssr: false })
-const AdminFasilitas = dynamic(() => import("./components/adminFasilitas"), { ssr: false })
-const AdminPrestasi = dynamic(() => import("./components/adminPrestasi"), { ssr: false })
+const AdminFasilitas = dynamic(() => import("./components/AdminFasilitas"), { ssr: false })
+const AdminPrestasi = dynamic(() => import("./components/AdminPrestasi"), { ssr: false })
 const AdminGaleri = dynamic(() => import("./components/adminGaleri"), { ssr: false })
 const AdminEkstrakurikuler = dynamic(() => import("./components/adminEkstrakurikuler"), { ssr: false })
-const AdminProfil = dynamic(() => import("./components/adminProfil"), { ssr: false })
+const AdminProfil = dynamic(() => import("./components/AdminProfil"), { ssr: false })
 const AdminProgram = dynamic(() => import("./components/adminProgram"), { ssr: false })
 const AdminTentang = dynamic(() => import("./components/adminTentang"), { ssr: false })
 const AdminGuru = dynamic(() => import("./components/adminGuru"), { ssr: false })

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import SectionReveal from '../../components/sectionReveal'
+import AnimasiSection from '../../components/animasiSection'
 
 interface FasilitasItem {
   id: number
@@ -24,7 +24,7 @@ export default function FasilitasClient({ fasilitas }: FasilitasClientProps) {
       {/* Grid Fasilitas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {fasilitas.map((item, index) => (
-          <SectionReveal key={item.id} delay={index * 0.1}>
+          <AnimasiSection key={item.id} delay={index * 0.1}>
             <motion.div
               whileHover={{ y: -5 }}
               onClick={() => setSelectedFasilitas(item)}
@@ -53,7 +53,7 @@ export default function FasilitasClient({ fasilitas }: FasilitasClientProps) {
                 </button>
               </div>
             </motion.div>
-          </SectionReveal>
+          </AnimasiSection>
         ))}
       </div>
 

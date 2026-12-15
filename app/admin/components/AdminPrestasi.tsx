@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Award, Plus, Edit, Trash2, Trophy, Medal, Star, Calendar } from 'lucide-react'
 import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminSelect, AdminButton } from './komponenForm'
 import { AdminModal, AdminAlert } from './komponen-ui'
-import { LoadingSpinner } from '../../../components/loadingSpinner'
+import { LoadingSpinner } from '../../../components/LoadingSpinner'
 
 interface Prestasi {
   id: number

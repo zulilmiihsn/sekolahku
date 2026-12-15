@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '../../utils/supabaseClient'
 
 export async function GET() {
@@ -101,4 +101,47 @@ export async function GET() {
     console.error('Error fetching profil sekolah:', error)
     return NextResponse.json({ error: 'Failed to fetch data' }, { status: 500 })
   }
-} 
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json()
+    const { section, konten } = body
+
+    if (!section || konten === undefined) {
+      return NextResponse.json({ error: 'section dan konten wajib diisi' }, { status: 400 })
+    }
+
+    const kontenStr = typeof konten === 'string' ? konten : JSON.stringify(konten)
+
+    const { data: existing } = await supabaseAdmin
+      .from('ProfilSekolah')
+      .select('id')
+      .eq('section', section)
+      .maybeSingle()
+
+    if (existing) {
+      const { data, error } = await supabaseAdmin
+        .from('ProfilSekolah')
+        .update({ konten: kontenStr, updated_at: new Date().toISOString() })
+        .eq('id', existing.id)
+        .select()
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 500 })
+      }
+      return NextResponse.json(data?.[0] || { success: true })
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('ProfilSekolah')
+      .insert([{ section, konten: kontenStr }])
+      .select()
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+    return NextResponse.json(data?.[0] || { success: true })
+  } catch (error) {
+    console.error('Error saving profil sekolah:', error)
+    return NextResponse.json({ error: 'Failed to save data' }, { status: 500 })
+  }
+}

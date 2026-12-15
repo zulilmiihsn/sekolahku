@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { MapPin, Save, Phone, Mail, Clock, Globe } from 'lucide-react'
 import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminButton } from './komponenForm'
 import { AdminAlert } from './komponen-ui'
-import { LoadingSpinner } from '../../../components/loadingSpinner'
+import { LoadingSpinner } from '../../../components/LoadingSpinner'
 
 interface KontakData {
   alamat: string
@@ -70,36 +70,25 @@ export default function AdminKontak() {
 
   const fetchData = async () => {
     try {
-      // Simulasi data default
-      const defaultData: KontakData = {
-        alamat: 'Jl. Pendidikan No. 123, Jakarta Selatan 12345',
-        email: 'info@sekolahmodern.com',
-        telepon: '021-12345678',
-        fax: '021-12345679',
-        website: 'www.sekolahmodern.com',
-        jamOperasional: {
-          senin: '07:00 - 15:00',
-          selasa: '07:00 - 15:00',
-          rabu: '07:00 - 15:00',
-          kamis: '07:00 - 15:00',
-          jumat: '07:00 - 15:00',
-          sabtu: '07:00 - 12:00',
-          minggu: 'Libur'
-        },
+      const res = await fetch('/api/pengaturan/kontak')
+      if (!res.ok) throw new Error('Gagal memuat data kontak')
+      const json = await res.json()
+      setData(prev => ({
+        alamat: json.alamat ?? prev.alamat,
+        email: json.email ?? prev.email,
+        telepon: json.telepon ?? prev.telepon,
+        fax: json.fax ?? prev.fax,
+        website: json.website ?? prev.website,
+        jamOperasional: json.jamOperasional ? { ...prev.jamOperasional, ...json.jamOperasional } : prev.jamOperasional,
         koordinat: {
-          lat: '-6.2088',
-          lng: '106.8456'
+          lat: json.lat || prev.koordinat.lat,
+          lng: json.lng || prev.koordinat.lng
         },
-        mediaSosial: {
-          facebook: 'https://facebook.com/sekolahmodern',
-          instagram: 'https://instagram.com/sekolahmodern',
-          twitter: 'https://twitter.com/sekolahmodern',
-          youtube: 'https://youtube.com/sekolahmodern'
-        }
-      }
-      setData(defaultData)
+        mediaSosial: json.mediaSosial ? { ...prev.mediaSosial, ...json.mediaSosial } : prev.mediaSosial
+      }))
     } catch (error) {
       console.error('Error fetching data:', error)
+      setMessage('Gagal memuat data kontak!')
     } finally {
       setLoading(false)
     }
@@ -110,12 +99,29 @@ export default function AdminKontak() {
     setMessage('')
     
     try {
-      // Simulasi save
-      await new Promise(resolve => setTimeout(resolve, 1000))
+      const res = await fetch('/api/pengaturan/kontak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          alamat: data.alamat,
+          email: data.email,
+          telepon: data.telepon,
+          fax: data.fax,
+          website: data.website,
+          lat: data.koordinat.lat,
+          lng: data.koordinat.lng,
+          jamOperasional: data.jamOperasional,
+          mediaSosial: data.mediaSosial
+        })
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || 'Gagal menyimpan data!')
+      }
       setMessage('Data kontak dan lokasi berhasil diperbarui!')
       setTimeout(() => setMessage(''), 3000)
     } catch (error) {
-      setMessage('Gagal menyimpan data!')
+      setMessage(error instanceof Error ? error.message : 'Gagal menyimpan data!')
     } finally {
       setSaving(false)
     }

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Building2, Plus, Edit, Trash2, Wifi, Car, BookOpen, Users, Camera, Monitor } from 'lucide-react'
 import { AdminCard, AdminFormField, AdminInput, AdminTextarea, AdminSelect, AdminButton } from './komponenForm'
 import { AdminModal, AdminAlert } from './komponen-ui'
-import { LoadingSpinner, SkeletonLoader } from '../../../components/loadingSpinner'
+import { LoadingSpinner, SkeletonLoader } from '../../../components/LoadingSpinner'
 
 interface Fasilitas {
   id: number
@@ -34,12 +34,19 @@ const statusOptions = [
 export default function AdminFasilitas() {
   const [fasilitas, setFasilitas] = useState<Fasilitas[]>([])
   const [loading, setLoading] = useState(true)
-  const [formFasilitas, setFormFasilitas] = useState({
+  const [formFasilitas, setFormFasilitas] = useState<{
+    nama: string
+    deskripsi: string
+    kategori: string
+    kapasitas: number
+    status: Fasilitas['status']
+    foto: string
+  }>({
     nama: '',
     deskripsi: '',
     kategori: '',
     kapasitas: 0,
-    status: 'tersedia' as const,
+    status: 'tersedia',
     foto: ''
   })
   const [notif, setNotif] = useState('')

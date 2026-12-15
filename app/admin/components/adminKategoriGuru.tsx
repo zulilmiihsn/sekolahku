@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { Settings, Plus, Edit, Trash2, Users } from 'lucide-react'
 import { AdminCard, AdminFormField, AdminInput, AdminButton } from './komponenForm'
 import { AdminModal, AdminAlert } from './komponen-ui'
-import { LoadingSpinner } from '../../../components/loadingSpinner'
+import { LoadingSpinner } from '../../../components/LoadingSpinner'
 
 interface KategoriGuru {
   id: number
@@ -35,42 +35,35 @@ export default function AdminKategoriGuru() {
 
   const fetchKategori = async () => {
     try {
-      // Simulasi data untuk demo
-      const mockData: KategoriGuru[] = [
-        {
-          id: 1,
-          key: 'guru',
-          label: 'Guru',
-          deskripsi: 'Tenaga pendidik yang mengajar mata pelajaran',
-          warna: '#3B82F6'
-        },
-        {
-          id: 2,
-          key: 'staff',
-          label: 'Staff',
-          deskripsi: 'Tenaga kependidikan yang mendukung operasional sekolah',
-          warna: '#10B981'
-        },
-        {
-          id: 3,
-          key: 'kepala_sekolah',
-          label: 'Kepala Sekolah',
-          deskripsi: 'Pimpinan tertinggi di sekolah',
-          warna: '#F59E0B'
-        },
-        {
-          id: 4,
-          key: 'wakil_kepala',
-          label: 'Wakil Kepala Sekolah',
-          deskripsi: 'Wakil pimpinan sekolah',
-          warna: '#8B5CF6'
-        }
-      ]
-      setKategori(mockData)
+      const res = await fetch('/api/pengaturan/kategori-guru')
+      if (!res.ok) throw new Error('Gagal memuat kategori')
+      const data = await res.json()
+      if (Array.isArray(data)) {
+        setKategori(data.map((item, idx) => ({
+          id: item.id ?? idx + 1,
+          key: item.key,
+          label: item.label,
+          deskripsi: item.deskripsi || '',
+          warna: item.warna || '#3B82F6'
+        })))
+      }
     } catch (error) {
       console.error('Error fetching kategori:', error)
+      setNotif('Gagal memuat kategori guru!')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const persistKategori = async (nextList: KategoriGuru[]) => {
+    const res = await fetch('/api/pengaturan/kategori-guru', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kategori: nextList })
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}))
+      throw new Error(err.error || 'Gagal menyimpan kategori!')
     }
   }
 
@@ -96,13 +89,13 @@ export default function AdminKategoriGuru() {
         ...formKategori
       }
 
-      if (editId) {
-        setKategori(prev => prev.map(k => k.id === editId ? newKategori : k))
-        setNotif('Kategori berhasil diupdate!')
-      } else {
-        setKategori(prev => [...prev, newKategori])
-        setNotif('Kategori berhasil ditambahkan!')
-      }
+      const nextList = editId
+        ? kategori.map(k => k.id === editId ? newKategori : k)
+        : [...kategori, newKategori]
+
+      await persistKategori(nextList)
+      setKategori(nextList)
+      setNotif(editId ? 'Kategori berhasil diupdate!' : 'Kategori berhasil ditambahkan!')
 
       setFormKategori({
         key: '',
@@ -113,7 +106,7 @@ export default function AdminKategoriGuru() {
       setEditId(null)
       setShowModal(false)
     } catch (error) {
-      setNotif('Gagal menyimpan kategori!')
+      setNotif(error instanceof Error ? error.message : 'Gagal menyimpan kategori!')
     }
   }
 
@@ -131,11 +124,13 @@ export default function AdminKategoriGuru() {
   const handleDelete = async (id: number) => {
     setDeleteLoading(true)
     try {
-      setKategori(prev => prev.filter(k => k.id !== id))
+      const nextList = kategori.filter(k => k.id !== id)
+      await persistKategori(nextList)
+      setKategori(nextList)
       setNotif('Kategori berhasil dihapus!')
       setShowConfirm(null)
     } catch (error) {
-      setNotif('Gagal menghapus kategori!')
+      setNotif(error instanceof Error ? error.message : 'Gagal menghapus kategori!')
     } finally {
       setDeleteLoading(false)
     }

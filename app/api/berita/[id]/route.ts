@@ -17,7 +17,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     if (error) return NextResponse.json({ error: error.message }, { status: 404 })
     
     // Increment view count (async, don't wait for it)
-    supabase.rpc('increment_view_count', { table_name: 'Berita', record_id: parseInt(id) }).catch(console.error)
+    void Promise.resolve(
+      supabase.rpc('increment_view_count', { table_name: 'Berita', record_id: parseInt(id) })
+    ).catch(console.error)
     
     return NextResponse.json(data)
   } catch (error) {
