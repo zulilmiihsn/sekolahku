@@ -1,9 +1,13 @@
 'use client'
 
-import { CheckCircle, FileText, GraduationCap, Search, User } from 'lucide-react'
+import { CheckCircle, FileText, GraduationCap, Printer, Search, User } from 'lucide-react'
 import Link from 'next/link'
 import { type ChangeEvent, type FormEvent, useState } from 'react'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
+import SchoolLetterhead, {
+  type LetterheadIdentity,
+  type LetterheadKontak,
+} from '../../components/SchoolLetterhead'
 
 const INITIAL_FORM = {
   namaLengkap: '',
@@ -25,12 +29,33 @@ interface CekResult {
   tanggalDaftar: string
 }
 
-export default function PendaftaranClient() {
+interface PendaftaranClientProps {
+  siteName?: string
+  identitas?: LetterheadIdentity
+  kontak?: LetterheadKontak
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  pending: 'Menunggu Verifikasi',
+  diterima: 'Diterima',
+  ditolak: 'Belum Diterima',
+}
+
+function formatStatusLabel(status: string): string {
+  return STATUS_LABELS[status.toLowerCase()] || status
+}
+
+export default function PendaftaranClient({
+  siteName = 'Sekolah',
+  identitas,
+  kontak,
+}: PendaftaranClientProps) {
   const [activeMode, setActiveMode] = useState<'daftar' | 'cek'>('daftar')
   const [formData, setFormData] = useState(INITIAL_FORM)
   const [consentAccepted, setConsentAccepted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [kodePendaftaran, setKodePendaftaran] = useState('')
+  const [submittedAt, setSubmittedAt] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
   const [cekKode, setCekKode] = useState('')
@@ -59,6 +84,13 @@ export default function PendaftaranClient() {
         throw new Error(json.error || 'Gagal mengirim pendaftaran. Silakan coba lagi.')
       }
       setKodePendaftaran(json.kodePendaftaran || 'PPDB-TERCATAT')
+      setSubmittedAt(
+        new Date().toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      )
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Gagal mengirim pendaftaran.')
     } finally {
@@ -94,73 +126,164 @@ export default function PendaftaranClient() {
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
+  const currentYear = new Date().getFullYear()
+
   if (kodePendaftaran) {
     return (
       <AnimasiHalaman>
-        <div className="max-w-2xl mx-auto py-24 px-4 min-h-[100dvh] flex flex-col justify-center">
-          <div className="bg-white/95 rounded-2xl shadow-lg p-8 text-center border border-gray-100">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-10 h-10 text-green-600" aria-hidden="true" />
+        <div className="max-w-3xl mx-auto py-12 sm:py-16 px-4 min-h-[100dvh] print:max-w-none print:p-0 print:min-h-0">
+          {/* Screen confirmation banner */}
+          <div className="no-print flex items-center gap-3 p-4 mb-6 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <CheckCircle className="w-6 h-6 text-emerald-600 flex-shrink-0" aria-hidden="true" />
+            <div className="text-sm">
+              <p className="font-bold">Pendaftaran Berhasil Tercatat</p>
+              <p className="text-emerald-800">
+                Simpan atau cetak bukti pendaftaran resmi di bawah ini sebagai arsip verifikasi
+                PPDB.
+              </p>
             </div>
-            <h1 className="text-3xl font-bold text-primary mb-2">Pendaftaran Berhasil!</h1>
-            <p className="text-gray-600 mb-6 text-sm sm:text-base">
-              Simpan nomor registrasi berikut untuk memantau status penerimaan Anda.
-            </p>
-            <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-6">
-              <div className="text-xs uppercase tracking-wider text-gray-500 mb-1">
-                Nomor Registrasi PPDB
+          </div>
+
+          {/* Printable Official PPDB Registration Receipt */}
+          <article className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 border border-slate-200 print:shadow-none print:border-0 print:p-0 space-y-6">
+            <SchoolLetterhead
+              siteName={siteName}
+              identitas={identitas}
+              kontak={kontak}
+              documentTitle="Bukti Pendaftaran Peserta Didik Baru (PPDB)"
+              documentSubtitle={`Tahun Ajaran ${currentYear}/${currentYear + 1}`}
+            />
+
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Nomor Registrasi PPDB
+                </p>
+                <p className="font-mono text-2xl font-extrabold text-[#081C2E] tracking-wider mt-0.5">
+                  {kodePendaftaran}
+                </p>
               </div>
-              <div className="font-mono text-2xl font-extrabold text-primary tracking-wider">
-                {kodePendaftaran}
+              <div className="sm:text-right">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                  Menunggu Verifikasi
+                </span>
+                <p className="text-xs text-slate-500 mt-1">Tanggal Daftar: {submittedAt}</p>
               </div>
             </div>
-            <div className="bg-blue-50 rounded-lg p-4 mb-6 text-left">
-              <h2 className="font-semibold text-blue-800 mb-2 text-sm">Langkah Selanjutnya:</h2>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>• Simpan nomor registrasi dan email yang digunakan saat mendaftar</li>
-                <li>• Panitia PPDB akan menghubungi Anda dalam 1-2 hari kerja</li>
-                <li>• Cek status penerimaan kapan saja melalui menu Cek Status</li>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm border-y border-slate-200 py-5">
+              <div>
+                <p className="text-xs text-slate-500">Nama Calon Siswa</p>
+                <p className="font-semibold text-slate-900">{formData.namaLengkap}</p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Tanggal Lahir</p>
+                <p className="font-semibold text-slate-900">
+                  {formData.tanggalLahir
+                    ? new Date(formData.tanggalLahir).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })
+                    : '-'}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Asal Sekolah</p>
+                <p className="font-semibold text-slate-900">{formData.asalSekolah || '-'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Email / Telepon Siswa</p>
+                <p className="font-semibold text-slate-900">
+                  {formData.email} · {formData.telepon}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Nama Orang Tua / Wali</p>
+                <p className="font-semibold text-slate-900">{formData.namaOrangTua || '-'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Telepon Orang Tua / Wali</p>
+                <p className="font-semibold text-slate-900">{formData.teleponOrangTua || '-'}</p>
+              </div>
+            </div>
+
+            <div className="bg-slate-50 rounded-xl p-4 text-left border border-slate-200/80">
+              <h3 className="font-semibold text-slate-900 mb-1.5 text-xs uppercase tracking-wider">
+                Langkah Selanjutnya
+              </h3>
+              <ul className="text-xs sm:text-sm text-slate-700 space-y-1">
+                <li>
+                  1. Simpan bukti pendaftaran ini beserta email yang digunakan saat mendaftar.
+                </li>
+                <li>
+                  2. Panitia PPDB akan menghubungi Anda dalam 1–2 hari kerja untuk jadwal verifikasi
+                  berkas.
+                </li>
+                <li>3. Pantau status penerimaan kapan saja melalui menu Cek Status PPDB.</li>
               </ul>
             </div>
-            <div className="flex flex-wrap justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setCekKode(kodePendaftaran)
-                  setCekEmail(formData.email)
-                  setKodePendaftaran('')
-                  setActiveMode('cek')
-                }}
-                className="px-5 py-3 bg-primary text-white rounded-lg hover:bg-accent active:scale-[0.98] transition-all text-sm font-semibold"
-              >
-                Cek Status Sekarang
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setKodePendaftaran('')
-                  setFormData(INITIAL_FORM)
-                  setConsentAccepted(false)
-                }}
-                className="px-5 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-semibold"
-              >
-                Daftar Lagi
-              </button>
-            </div>
+
+            <footer className="hidden print:flex items-end justify-between pt-6 text-xs text-slate-600">
+              <div>
+                <p className="font-semibold text-slate-800">Panitia PPDB {siteName}</p>
+                <p>Dokumen sah dicetak dari portal PPDB online pada {submittedAt}</p>
+              </div>
+              <div className="text-center min-w-[180px]">
+                <p>Orang Tua / Calon Siswa</p>
+                <div className="h-12" aria-hidden="true" />
+                <p className="font-semibold text-slate-900 border-b border-slate-600 pb-0.5">
+                  {formData.namaLengkap}
+                </p>
+              </div>
+            </footer>
+          </article>
+
+          <div className="no-print flex flex-wrap justify-center gap-3 mt-6">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-5 py-3 bg-[#081C2E] text-white rounded-xl hover:bg-primary active:scale-[0.98] transition-all text-sm font-semibold"
+            >
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              Cetak / Simpan PDF
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCekKode(kodePendaftaran)
+                setCekEmail(formData.email)
+                setKodePendaftaran('')
+                setActiveMode('cek')
+              }}
+              className="px-5 py-3 bg-primary text-white rounded-xl hover:bg-accent active:scale-[0.98] transition-all text-sm font-semibold"
+            >
+              Cek Status Sekarang
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setKodePendaftaran('')
+                setFormData(INITIAL_FORM)
+                setConsentAccepted(false)
+              }}
+              className="px-5 py-3 border border-slate-300 bg-white text-slate-700 rounded-xl hover:bg-slate-50 text-sm font-semibold"
+            >
+              Daftar Lagi
+            </button>
           </div>
         </div>
       </AnimasiHalaman>
     )
   }
 
-  const currentYear = new Date().getFullYear()
   const inputClass =
     'w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-transparent'
 
   return (
     <AnimasiHalaman>
-      <div className="max-w-4xl mx-auto py-16 px-4 min-h-[100dvh]">
-        <div className="text-center mb-10">
+      <div className="max-w-4xl mx-auto py-16 px-4 min-h-[100dvh] print:max-w-none print:p-0 print:min-h-0">
+        <div className="no-print text-center mb-10">
           <h1 className="text-4xl font-extrabold text-primary mb-3">Pendaftaran Siswa Baru</h1>
           <p className="text-gray-600 text-lg">
             Tahun Ajaran {currentYear}/{currentYear + 1}
@@ -192,14 +315,14 @@ export default function PendaftaranClient() {
         </div>
 
         {activeMode === 'cek' ? (
-          <div className="max-w-xl mx-auto bg-white/95 rounded-2xl shadow-lg p-8 border border-gray-100 space-y-6">
-            <div>
+          <div className="max-w-xl mx-auto bg-white/95 rounded-2xl shadow-lg p-8 border border-gray-100 space-y-6 print:max-w-none print:shadow-none print:border-0 print:p-0">
+            <div className="no-print">
               <h2 className="text-xl font-bold text-primary mb-1">Cek Status PPDB</h2>
               <p className="text-sm text-gray-600">
                 Masukkan nomor registrasi dan email yang Anda gunakan saat mendaftar.
               </p>
             </div>
-            <form onSubmit={handleCekStatus} className="space-y-4">
+            <form onSubmit={handleCekStatus} className="no-print space-y-4">
               <div>
                 <label htmlFor="cekKode" className="block text-sm font-medium text-gray-700 mb-1.5">
                   Nomor Registrasi *
@@ -247,18 +370,54 @@ export default function PendaftaranClient() {
             </form>
 
             {cekResult && (
-              <div className="p-5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-sm font-bold text-primary">{cekResult.kode}</span>
-                  <span className="px-3 py-1 rounded-full text-xs font-semibold capitalize bg-primary/10 text-primary">
-                    {cekResult.status}
+              <article className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4 print:bg-white print:border-0 print:p-0">
+                <SchoolLetterhead
+                  siteName={siteName}
+                  identitas={identitas}
+                  kontak={kontak}
+                  documentTitle="Bukti Status Pendaftaran PPDB"
+                  documentSubtitle={`Tahun Ajaran ${currentYear}/${currentYear + 1}`}
+                  className="hidden print:block"
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2E]">
+                    {cekResult.kode}
+                  </span>
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                    {formatStatusLabel(cekResult.status)}
                   </span>
                 </div>
-                <p className="font-semibold text-gray-900">{cekResult.namaLengkap}</p>
-                <p className="text-xs text-gray-500">
-                  Terdaftar pada {new Date(cekResult.tanggalDaftar).toLocaleDateString('id-ID')}
+                <div className="space-y-1 text-sm">
+                  <p className="font-bold text-slate-900">{cekResult.namaLengkap}</p>
+                  <p className="text-xs text-slate-500">
+                    Terdaftar pada{' '}
+                    {new Date(cekResult.tanggalDaftar).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </p>
+                </div>
+                <div className="no-print pt-2 border-t border-slate-200/80 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#081C2E] text-white hover:bg-primary text-xs font-semibold transition-colors active:scale-[0.98]"
+                  >
+                    <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                    Cetak / Simpan PDF
+                  </button>
+                </div>
+                <p className="hidden print:block text-xs text-slate-500 pt-4 border-t border-slate-200">
+                  Dicetak dari portal resmi {siteName} pada{' '}
+                  {new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                  .
                 </p>
-              </div>
+              </article>
             )}
           </div>
         ) : (

@@ -4,6 +4,7 @@ import { Award, Edit, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { useAdminCrud } from '../hooks/useAdminCrud'
+import AdminImageInput from './AdminImageInput'
 import {
   AdminButton,
   AdminCard,
@@ -226,12 +227,11 @@ export default function AdminPrestasi() {
               />
             </AdminFormField>
           </div>
-          <AdminFormField label="URL Foto">
-            <AdminInput
-              type="url"
+          <AdminFormField label="Foto Prestasi">
+            <AdminImageInput
+              bucket="prestasi"
               value={form.foto}
               onChange={(val) => setForm((p) => ({ ...p, foto: val }))}
-              placeholder="https://..."
             />
           </AdminFormField>
           <div className="flex justify-end gap-3 pt-4">

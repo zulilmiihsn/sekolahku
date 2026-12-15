@@ -32,20 +32,24 @@ export default function AppShell({
 
   return (
     <div className="min-h-[100dvh] flex flex-col">
-      <a href="#main-content" className="skip-link">
+      <a href="#main-content" className="skip-link no-print">
         Lewati ke konten utama
       </a>
-      <Navbar initialSiteName={siteName} />
+      <div className="no-print">
+        <Navbar initialSiteName={siteName} />
+      </div>
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      <Footer
-        initialSiteName={siteName}
-        initialKontak={kontak}
-        initialSocials={socials}
-        initialIdentitas={identitas}
-      />
-      <WhatsAppButton phone={whatsapp} siteName={siteName} />
+      <div className="no-print">
+        <Footer
+          initialSiteName={siteName}
+          initialKontak={kontak}
+          initialSocials={socials}
+          initialIdentitas={identitas}
+        />
+        <WhatsAppButton phone={whatsapp} siteName={siteName} />
+      </div>
     </div>
   )
 }

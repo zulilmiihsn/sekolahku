@@ -9,11 +9,17 @@ import {
   type StrukturNode,
   type StrukturTreeNode,
 } from '../app/utils/strukturHelpers'
+import SchoolLetterhead, {
+  type LetterheadIdentity,
+  type LetterheadKontak,
+} from './SchoolLetterhead'
 
 interface StrukturOrganisasiProps {
   nodes: StrukturNode[]
   guruList?: GuruLike[]
   siteName?: string
+  identitas?: LetterheadIdentity
+  kontak?: LetterheadKontak
   compact?: boolean
 }
 
@@ -51,7 +57,7 @@ function OrgCard({
   return (
     <div
       className={`rounded-xl text-left transition-colors ${
-        fullWidth ? 'w-full p-4' : compact ? 'w-48 p-3' : 'w-60 p-4'
+        fullWidth ? 'w-full p-4' : compact ? 'w-48 p-3' : 'w-60 p-4 print:w-48 print:p-3'
       } ${
         isRoot
           ? 'bg-[#081C2E] text-white border border-[#081C2E] shadow-md'
@@ -174,10 +180,18 @@ function MobileTreeBranch({ node }: { node: StrukturTreeNode }) {
 export default function StrukturOrganisasi({
   nodes,
   guruList = [],
-  siteName,
+  siteName = 'Sekolah',
+  identitas,
+  kontak,
   compact = false,
 }: StrukturOrganisasiProps) {
   const roots = useMemo(() => buildStrukturTree(nodes, guruList), [nodes, guruList])
+  const currentYear = new Date().getFullYear()
+  const printDate = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 
   if (roots.length === 0) {
     return (
@@ -188,9 +202,21 @@ export default function StrukturOrganisasi({
   }
 
   return (
-    <section aria-labelledby="struktur-organisasi-heading" className="space-y-6">
+    <section aria-labelledby="struktur-organisasi-heading" className="space-y-6 print:space-y-4">
+      {/* Official School Letterhead (visible in printed / downloaded PDF document) */}
       {!compact && (
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <SchoolLetterhead
+          siteName={siteName}
+          identitas={identitas}
+          kontak={kontak}
+          documentTitle="Susunan Struktur Organisasi"
+          documentSubtitle={`Tahun Ajaran ${currentYear}/${currentYear + 1}`}
+          className="hidden print:block"
+        />
+      )}
+
+      {!compact && (
+        <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
             <div>
@@ -211,17 +237,17 @@ export default function StrukturOrganisasi({
           <button
             type="button"
             onClick={() => window.print()}
-            className="no-print inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-primary/50 hover:text-primary text-xs font-semibold transition-colors active:scale-[0.98] self-start sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-primary/50 hover:text-primary text-xs font-semibold transition-colors active:scale-[0.98] self-start sm:self-auto"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
-            Cetak Bagan
+            Unduh / Cetak Bagan (PDF)
           </button>
         </div>
       )}
 
-      {/* Desktop Auto-Balanced Tree Canvas */}
+      {/* Desktop & Print Auto-Balanced Tree Canvas */}
       <div
-        className={`hidden md:block rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-x-auto ${
+        className={`hidden md:block print:block rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-x-auto print:overflow-visible print:border-0 print:bg-white print:p-2 ${
           compact ? 'p-5' : 'p-8 lg:p-10'
         }`}
       >
@@ -232,14 +258,34 @@ export default function StrukturOrganisasi({
         </div>
       </div>
 
-      {/* Mobile Indented Tree */}
-      <div className="md:hidden rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+      {/* Mobile Indented Tree (hidden when printing so desktop hierarchy prints cleanly) */}
+      <div className="md:hidden print:hidden rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
         <ul className="space-y-4">
           {roots.map((root) => (
             <MobileTreeBranch key={root.id} node={root} />
           ))}
         </ul>
       </div>
+
+      {/* Official Print Signature & Document Stamp Footer */}
+      {!compact && (
+        <footer className="hidden print:flex items-end justify-between gap-8 pt-6 mt-4 border-t border-slate-200 text-xs text-slate-600">
+          <div className="space-y-1">
+            <p className="font-semibold text-slate-800">{siteName}</p>
+            <p>Dokumen resmi dicetak pada {printDate}</p>
+          </div>
+          <div className="text-center min-w-[200px]">
+            <p>Mengetahui,</p>
+            <p className="font-semibold text-slate-800">
+              {identitas?.kepsekJabatan || 'Kepala Sekolah'}
+            </p>
+            <div className="h-14" aria-hidden="true" />
+            <p className="font-bold text-slate-900 border-b border-slate-700 pb-0.5">
+              {identitas?.kepsekNama || roots[0]?.nama || 'Kepala Sekolah'}
+            </p>
+          </div>
+        </footer>
+      )}
     </section>
   )
 }

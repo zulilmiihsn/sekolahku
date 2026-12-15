@@ -338,4 +338,30 @@ describe('API integration: anonymous mutation guard', () => {
     expect(afterRemove.some((n) => n.id === 'w1')).toBe(false)
     expect(afterRemove.find((n) => n.id === 'k1')?.parentId).toBe('root')
   })
+
+  it('validates real image magic bytes and rejects spoofed upload files', async () => {
+    const { detectImageSignature, normalizeUploadBucket } = await import(
+      '../app/utils/uploadValidation'
+    )
+
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
+    const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])
+    const gif = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0])
+    const spoofedSvg = new TextEncoder().encode('<svg onload="alert(1)"></svg>')
+
+    expect(detectImageSignature(jpeg)).toEqual({ mime: 'image/jpeg', ext: 'jpg' })
+    expect(detectImageSignature(png)).toEqual({ mime: 'image/png', ext: 'png' })
+    expect(detectImageSignature(webp)).toEqual({ mime: 'image/webp', ext: 'webp' })
+    expect(detectImageSignature(gif)).toEqual({ mime: 'image/gif', ext: 'gif' })
+    expect(detectImageSignature(spoofedSvg)).toBeNull()
+
+    expect(normalizeUploadBucket('guru')).toBe('guru')
+    expect(normalizeUploadBucket('../etc/passwd')).toBe('galeri')
+
+    const { POST: uploadPost } = await import('../app/api/upload/route')
+    const unauthReq = new NextRequest('http://localhost:3000/api/upload', { method: 'POST' })
+    const unauthRes = await uploadPost(unauthReq)
+    expect(unauthRes.status).toBe(401)
+  })
 })

@@ -1,0 +1,96 @@
+import crypto from 'node:crypto'
+import { type NextRequest, NextResponse } from 'next/server'
+import { guardAdminRequest } from '../../utils/apiHelpers'
+import { logError } from '../../utils/logger'
+import { supabaseAdmin } from '../../utils/supabaseAdmin'
+import {
+  detectImageSignature,
+  MAX_UPLOAD_BYTES,
+  normalizeUploadBucket,
+} from '../../utils/uploadValidation'
+
+const FALLBACK_BUCKET = 'galeri'
+
+export async function POST(req: NextRequest) {
+  const { response: authRes } = await guardAdminRequest(req)
+  if (authRes) return authRes
+
+  try {
+    const formData = await req.formData()
+    const file = formData.get('file')
+    const requestedBucket = normalizeUploadBucket(formData.get('bucket'))
+
+    if (!(file instanceof File)) {
+      return NextResponse.json({ error: 'File gambar wajib disertakan.' }, { status: 400 })
+    }
+
+    if (file.size === 0) {
+      return NextResponse.json({ error: 'File gambar tidak boleh kosong.' }, { status: 400 })
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: 'Ukuran gambar maksimal 5 MB.' }, { status: 400 })
+    }
+
+    const arrayBuffer = await file.arrayBuffer()
+    const bytes = new Uint8Array(arrayBuffer)
+    const detected = detectImageSignature(bytes)
+
+    if (!detected) {
+      return NextResponse.json(
+        { error: 'Format file tidak valid. Gunakan gambar JPG, PNG, WebP, atau GIF asli.' },
+        { status: 400 }
+      )
+    }
+
+    const randomToken = crypto.randomBytes(6).toString('hex')
+    const baseName = `${Date.now()}-${randomToken}.${detected.ext}`
+
+    let finalBucket = requestedBucket
+    let finalPath = baseName
+
+    let uploadRes = await supabaseAdmin.storage.from(finalBucket).upload(finalPath, bytes, {
+      contentType: detected.mime,
+      upsert: false,
+    })
+
+    // Fallback to shared 'galeri' bucket under a category folder if the dedicated bucket does not exist yet
+    if (uploadRes.error && requestedBucket !== FALLBACK_BUCKET) {
+      const msg = uploadRes.error.message.toLowerCase()
+      if (msg.includes('not found') || msg.includes('bucket')) {
+        finalBucket = FALLBACK_BUCKET
+        finalPath = `${requestedBucket}/${baseName}`
+        uploadRes = await supabaseAdmin.storage.from(finalBucket).upload(finalPath, bytes, {
+          contentType: detected.mime,
+          upsert: false,
+        })
+      }
+    }
+
+    if (uploadRes.error) {
+      logError('Admin upload storage error', uploadRes.error.message, 'API')
+      return NextResponse.json(
+        { error: `Upload ke penyimpanan gagal: ${uploadRes.error.message}` },
+        { status: 500 }
+      )
+    }
+
+    const { data } = supabaseAdmin.storage.from(finalBucket).getPublicUrl(finalPath)
+
+    return NextResponse.json(
+      {
+        url: data.publicUrl,
+        bucket: finalBucket,
+        path: finalPath,
+      },
+      { status: 201 }
+    )
+  } catch (error) {
+    logError(
+      'Admin upload exception',
+      error instanceof Error ? error.message : String(error),
+      'API'
+    )
+    return NextResponse.json({ error: 'Gagal memproses unggahan gambar.' }, { status: 500 })
+  }
+}

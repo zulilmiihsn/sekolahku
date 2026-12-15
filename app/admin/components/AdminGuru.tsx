@@ -6,6 +6,7 @@ import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
 import { useAdminCrud } from '../hooks/useAdminCrud'
 import { adminFetch } from '../utils/adminApi'
+import AdminImageInput from './AdminImageInput'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminSelect } from './KomponenForm'
 import { AdminAlert, AdminConfirmModal, AdminModal } from './KomponenUi'
 
@@ -212,12 +213,11 @@ export default function AdminGuru() {
               required
             />
           </AdminFormField>
-          <AdminFormField label="URL Foto">
-            <AdminInput
-              type="url"
+          <AdminFormField label="Foto Guru / Staff">
+            <AdminImageInput
+              bucket="guru"
               value={form.foto}
               onChange={(val) => setForm((p) => ({ ...p, foto: val }))}
-              placeholder="https://..."
             />
           </AdminFormField>
           <div className="flex justify-end gap-3 pt-4">

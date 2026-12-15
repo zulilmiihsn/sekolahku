@@ -24,6 +24,7 @@ import {
 import { logError } from '../../utils/logger'
 import { buildStrukturFromGuru, type GuruLike } from '../../utils/strukturHelpers'
 import { adminFetch, adminJsonInit } from '../utils/adminApi'
+import AdminImageInput from './AdminImageInput'
 import AdminStrukturEditor from './AdminStrukturEditor'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
@@ -367,9 +368,9 @@ export default function AdminIdentitas() {
               placeholder="Kepala Sekolah"
             />
           </AdminFormField>
-          <AdminFormField label="URL Foto Kepala Sekolah (opsional)" className="md:col-span-2">
-            <AdminInput
-              type="url"
+          <AdminFormField label="Foto Kepala Sekolah (opsional)" className="md:col-span-2">
+            <AdminImageInput
+              bucket="identitas"
               value={form.kepsekFoto}
               onChange={(v) => setForm((p) => ({ ...p, kepsekFoto: v }))}
               placeholder="https://... atau /images/kepsek.jpg"

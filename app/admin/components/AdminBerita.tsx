@@ -4,6 +4,7 @@ import { Edit, Newspaper, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { useAdminCrud } from '../hooks/useAdminCrud'
+import AdminImageInput from './AdminImageInput'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert, AdminConfirmModal, AdminModal } from './KomponenUi'
 
@@ -169,12 +170,11 @@ export default function AdminBerita() {
               required
             />
           </AdminFormField>
-          <AdminFormField label="URL Gambar">
-            <AdminInput
-              type="url"
+          <AdminFormField label="Gambar Berita">
+            <AdminImageInput
+              bucket="berita"
               value={form.gambar}
               onChange={(val) => setForm((p) => ({ ...p, gambar: val }))}
-              placeholder="https://..."
             />
           </AdminFormField>
           <div className="flex justify-end gap-3 pt-4">

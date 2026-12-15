@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { queryIdentitasSekolah, queryKontak, querySiteName } from '../utils/queries'
 import PendaftaranClient from './PendaftaranClient'
 
 export const metadata: Metadata = {
@@ -7,6 +8,12 @@ export const metadata: Metadata = {
     'Formulir pendaftaran peserta didik baru (PPDB) online dan layanan cek status pendaftaran resmi sekolah.',
 }
 
-export default function PendaftaranPage() {
-  return <PendaftaranClient />
+export default async function PendaftaranPage() {
+  const [siteName, identitas, kontak] = await Promise.all([
+    querySiteName(),
+    queryIdentitasSekolah(),
+    queryKontak(),
+  ])
+
+  return <PendaftaranClient siteName={siteName} identitas={identitas} kontak={kontak} />
 }

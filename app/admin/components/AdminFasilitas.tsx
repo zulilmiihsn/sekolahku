@@ -4,6 +4,7 @@ import { Building2, Edit, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { useAdminCrud } from '../hooks/useAdminCrud'
+import AdminImageInput from './AdminImageInput'
 import {
   AdminButton,
   AdminCard,
@@ -216,24 +217,21 @@ export default function AdminFasilitas() {
               />
             </AdminFormField>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <AdminFormField label="Kapasitas">
-              <AdminInput
-                type="number"
-                min={0}
-                value={form.kapasitas}
-                onChange={(val) => setForm((p) => ({ ...p, kapasitas: Number(val) || 0 }))}
-              />
-            </AdminFormField>
-            <AdminFormField label="URL Foto">
-              <AdminInput
-                type="url"
-                value={form.foto}
-                onChange={(val) => setForm((p) => ({ ...p, foto: val }))}
-                placeholder="https://..."
-              />
-            </AdminFormField>
-          </div>
+          <AdminFormField label="Kapasitas">
+            <AdminInput
+              type="number"
+              min={0}
+              value={form.kapasitas}
+              onChange={(val) => setForm((p) => ({ ...p, kapasitas: Number(val) || 0 }))}
+            />
+          </AdminFormField>
+          <AdminFormField label="Foto Fasilitas">
+            <AdminImageInput
+              bucket="fasilitas"
+              value={form.foto}
+              onChange={(val) => setForm((p) => ({ ...p, foto: val }))}
+            />
+          </AdminFormField>
           <div className="flex justify-end gap-3 pt-4">
             <AdminButton variant="secondary" onClick={() => setShowModal(false)}>
               Batal

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import StrukturOrganisasi from '../../components/StrukturOrganisasi'
-import { queryGuru, queryIdentitasSekolah, querySiteName } from '../utils/queries'
+import { queryGuru, queryIdentitasSekolah, queryKontak, querySiteName } from '../utils/queries'
 import GuruListClient, { type PublicGuruItem } from './GuruListClient'
 
 export const revalidate = 300
@@ -13,17 +13,18 @@ export const metadata: Metadata = {
 }
 
 export default async function GuruPage() {
-  const [guruList, identitas, siteName] = await Promise.all([
+  const [guruList, identitas, kontak, siteName] = await Promise.all([
     queryGuru() as Promise<PublicGuruItem[]>,
     queryIdentitasSekolah(),
+    queryKontak(),
     querySiteName(),
   ])
 
   return (
     <AnimasiHalaman>
-      <div className="bg-slate-50/70 min-h-[100dvh]">
-        {/* Header */}
-        <div className="bg-white border-b border-slate-200/80">
+      <div className="bg-slate-50/70 min-h-[100dvh] print:bg-white print:min-h-0">
+        {/* Header (hidden when exporting org chart PDF) */}
+        <div className="no-print bg-white border-b border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <div className="flex items-center gap-3.5 mb-3">
               <span className="w-1 h-8 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
@@ -38,12 +39,18 @@ export default async function GuruPage() {
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
-          {/* Auto-Layout Org Chart */}
-          <StrukturOrganisasi nodes={identitas.struktur} guruList={guruList} siteName={siteName} />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16 print:max-w-none print:p-0 print:space-y-0">
+          {/* Auto-Layout Org Chart with Official School Letterhead on Print/PDF */}
+          <StrukturOrganisasi
+            nodes={identitas.struktur}
+            guruList={guruList}
+            siteName={siteName}
+            identitas={identitas}
+            kontak={kontak}
+          />
 
-          {/* Teacher & Staff List */}
-          <section aria-labelledby="daftar-guru-heading" className="space-y-8">
+          {/* Teacher & Staff List (hidden when exporting org chart PDF) */}
+          <section aria-labelledby="daftar-guru-heading" className="no-print space-y-8">
             <div className="flex items-center gap-3.5">
               <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
               <h2
