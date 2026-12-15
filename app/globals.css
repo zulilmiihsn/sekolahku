@@ -148,9 +148,14 @@ button:focus-visible,
   background: transparent;
 }
 
-* {
+html {
   scrollbar-width: thin;
   scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 @media print {

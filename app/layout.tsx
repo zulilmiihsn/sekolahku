@@ -3,11 +3,18 @@ import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
 import AppShell from '../components/AppShell'
 import { ErrorBoundary } from '../components/ErrorBoundary'
+import Footer from '../components/Footer'
+import Navbar from '../components/Navbar'
 import SchoolJsonLd from '../components/SchoolJsonLd'
+import WhatsAppButton from '../components/WhatsAppButton'
 import { env } from './utils/env'
 import { queryIdentitasSekolah, queryKontak, querySiteName } from './utils/queries'
 
-const plusJakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' })
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+})
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -61,19 +68,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SchoolJsonLd siteName={siteName} kontak={kontak} identitas={identitas} />
         <ErrorBoundary>
           <AppShell
-            siteName={siteName}
-            kontak={kontak}
-            whatsapp={identitas.whatsapp}
-            socials={{
-              instagram: identitas.instagram,
-              facebook: identitas.facebook,
-              youtube: identitas.youtube,
-            }}
-            identitas={{
-              npsn: identitas.npsn,
-              akreditasi: identitas.akreditasi,
-              kurikulum: identitas.kurikulum,
-            }}
+            header={<Navbar initialSiteName={siteName} />}
+            footer={
+              <>
+                <Footer
+                  initialSiteName={siteName}
+                  initialKontak={kontak}
+                  initialSocials={{
+                    instagram: identitas.instagram,
+                    facebook: identitas.facebook,
+                    youtube: identitas.youtube,
+                  }}
+                  initialIdentitas={{
+                    npsn: identitas.npsn,
+                    akreditasi: identitas.akreditasi,
+                    kurikulum: identitas.kurikulum,
+                  }}
+                />
+                <WhatsAppButton phone={identitas.whatsapp} siteName={siteName} />
+              </>
+            }
           >
             {children}
           </AppShell>

@@ -57,7 +57,7 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
               </Link>
               <Link
                 href="/tentang"
-                className="px-7 py-3.5 rounded-xl bg-white/10 text-white border border-white/35 backdrop-blur-sm font-semibold hover:bg-white/20 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#081C2E]"
+                className="px-7 py-3.5 rounded-xl bg-[#081C2E]/50 text-white border border-white/40 font-semibold hover:bg-[#081C2E]/70 active:scale-[0.98] transition-colors duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#081C2E]"
               >
                 Tentang Sekolah
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -38,7 +38,7 @@ function Section({ id, title, action, muted = false, children }: SectionProps) {
   return (
     <section
       id={id}
-      className={`py-14 sm:py-20 border-b border-slate-200/70 ${muted ? 'bg-slate-50/70' : 'bg-white'}`}
+      className={`cv-auto py-14 sm:py-20 border-b border-slate-200/70 ${muted ? 'bg-slate-50/70' : 'bg-white'}`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
@@ -73,8 +73,8 @@ interface HomeProgramItem {
 const DIRECTORY_PILLARS = [
   {
     href: '/guru',
-    title: 'Guru & Staff',
-    desc: 'Direktori tenaga pendidik dan kependidikan resmi sekolah.',
+    title: 'Struktur & Guru',
+    desc: 'Susunan organisasi pimpinan serta daftar tenaga pendidik resmi.',
     icon: Users,
   },
   {
@@ -315,7 +315,13 @@ export default async function Home() {
         title="Galeri Kegiatan"
         action={{ href: '/galeri', label: 'Buka semua galeri' }}
       >
-        <GaleriSection initialGaleri={galeri} />
+        {galeri.length > 0 ? (
+          <GaleriSection initialGaleri={galeri} />
+        ) : (
+          <p className="text-center py-8 text-slate-500 text-sm sm:text-base">
+            Belum ada foto galeri yang ditampilkan.
+          </p>
+        )}
       </Section>
 
       <Section
@@ -327,11 +333,11 @@ export default async function Home() {
         <BeritaSection initialBerita={berita} />
       </Section>
 
-      <div className="bg-white border-b border-slate-200/70">
+      <div className="cv-auto bg-white border-b border-slate-200/70">
         <AgendaSection agenda={identitas.agenda} />
         <DokumenPublikSection dokumen={identitas.dokumen} />
       </div>
-      <div className="bg-slate-50/70 border-b border-slate-200/70">
+      <div className="cv-auto bg-slate-50/70 border-b border-slate-200/70">
         <TestimoniSection testimoni={identitas.testimoni} />
       </div>
 

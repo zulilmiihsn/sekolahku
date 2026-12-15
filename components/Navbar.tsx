@@ -71,6 +71,8 @@ export default function Navbar({
   }, [pathname])
 
   useEffect(() => {
+    if (!isOpen && !openDropdown) return
+
     const handleClickOutside = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setIsOpen(false)
@@ -91,12 +93,13 @@ export default function Navbar({
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleEscape)
     }
-  }, [])
+  }, [isOpen, openDropdown])
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : 'unset'
+    if (!isOpen) return
+    document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = 'unset'
+      document.body.style.overflow = ''
     }
   }, [isOpen])
 

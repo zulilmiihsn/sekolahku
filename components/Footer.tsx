@@ -1,5 +1,3 @@
-'use client'
-
 import { ArrowRight, Clock, Globe, Mail, MapPin, Phone, Share2, Video } from 'lucide-react'
 import Link from 'next/link'
 import type { KontakInfo } from '../app/utils/queries'
