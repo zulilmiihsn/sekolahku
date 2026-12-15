@@ -233,6 +233,30 @@ export default function AdminIdentitas() {
               placeholder="6281234567890"
             />
           </AdminFormField>
+          <AdminFormField label="URL Instagram Resmi (opsional)">
+            <AdminInput
+              type="url"
+              value={form.instagram}
+              onChange={(v) => setForm((p) => ({ ...p, instagram: v }))}
+              placeholder="https://instagram.com/sekolahanda"
+            />
+          </AdminFormField>
+          <AdminFormField label="URL Facebook Resmi (opsional)">
+            <AdminInput
+              type="url"
+              value={form.facebook}
+              onChange={(v) => setForm((p) => ({ ...p, facebook: v }))}
+              placeholder="https://facebook.com/sekolahanda"
+            />
+          </AdminFormField>
+          <AdminFormField label="URL YouTube Resmi (opsional)">
+            <AdminInput
+              type="url"
+              value={form.youtube}
+              onChange={(v) => setForm((p) => ({ ...p, youtube: v }))}
+              placeholder="https://youtube.com/@sekolahanda"
+            />
+          </AdminFormField>
         </div>
       </AdminCard>
 

@@ -1,16 +1,22 @@
 import { BookOpen, Heart, Target, Users } from 'lucide-react'
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryTentang } from '../utils/queries'
 
 export const revalidate = 300
 
+export const metadata: Metadata = {
+  title: 'Tentang Sekolah',
+  description: 'Profil sejarah, visi, misi, dan nilai-nilai inti pendidikan di sekolah kami.',
+}
+
 export default async function Tentang() {
   const tentang = await queryTentang()
 
   return (
     <AnimasiHalaman>
-      <main className="pt-16 min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Tentang Sekolah</h1>
@@ -142,7 +148,7 @@ export default async function Tentang() {
             </AnimasiSection>
           )}
         </div>
-      </main>
+      </div>
     </AnimasiHalaman>
   )
 }

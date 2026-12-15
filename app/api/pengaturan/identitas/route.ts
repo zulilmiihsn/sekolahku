@@ -4,6 +4,7 @@ import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../.
 import { getCacheHeaders } from '../../../utils/cache'
 import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from '../../../utils/defaults'
 import { logError } from '../../../utils/logger'
+import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const agendaItemSchema = z.object({
@@ -36,12 +37,24 @@ const testimoniItemSchema = z.object({
   isi: z.string().trim().min(5).max(600),
 })
 
+const optionalHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(300)
+  .default('')
+  .refine((u) => u === '' || u.startsWith('https://') || u.startsWith('http://'), {
+    message: 'URL media sosial harus diawali https:// atau http://',
+  })
+
 const identitasSchema = z.object({
   npsn: z.string().trim().max(30).default(''),
   akreditasi: z.string().trim().max(60).default(''),
   tahunAkreditasi: z.string().trim().max(10).default(''),
   kurikulum: z.string().trim().max(100).default(''),
   whatsapp: z.string().trim().max(30).default(''),
+  instagram: optionalHttpUrlSchema,
+  facebook: optionalHttpUrlSchema,
+  youtube: optionalHttpUrlSchema,
   kepsekNama: z.string().trim().max(150).default(''),
   kepsekJabatan: z.string().trim().max(100).default('Kepala Sekolah'),
   kepsekSambutan: z.string().trim().max(2000).default(''),
@@ -96,5 +109,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Gagal menyimpan identitas sekolah' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/'], 'layout')
+  revalidatePublicPaths(['/opengraph-image', '/privasi'])
   return NextResponse.json({ success: true, data: body })
 }

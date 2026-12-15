@@ -1,9 +1,15 @@
 import { BookOpen, Building2, Car, Monitor, Users, Wifi } from 'lucide-react'
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryFasilitas } from '../utils/queries'
 
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Fasilitas Sekolah',
+  description: 'Sarana dan prasarana modern pendukung kegiatan belajar dan pengembangan siswa.',
+}
 
 interface FasilitasItem {
   id: number
@@ -92,7 +98,7 @@ export default async function Fasilitas() {
 
   return (
     <AnimasiHalaman>
-      <main className="pt-16 min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Fasilitas Sekolah</h1>
@@ -161,7 +167,7 @@ export default async function Fasilitas() {
             </AnimasiSection>
           )}
         </div>
-      </main>
+      </div>
     </AnimasiHalaman>
   )
 }

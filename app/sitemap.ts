@@ -14,6 +14,7 @@ const STATIC_ROUTES = [
   { path: '/ekstrakurikuler', changeFrequency: 'monthly' as const, priority: 0.7 },
   { path: '/pendaftaran', changeFrequency: 'weekly' as const, priority: 0.95 },
   { path: '/tanya-jawab', changeFrequency: 'monthly' as const, priority: 0.7 },
+  { path: '/privasi', changeFrequency: 'yearly' as const, priority: 0.4 },
 ]
 
 function getBaseUrl(): string {

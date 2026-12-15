@@ -1,8 +1,14 @@
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryBeritaList } from '../utils/queries'
 import BeritaListClient, { type PublicBeritaItem } from './BeritaListClient'
 
 export const revalidate = 120
+
+export const metadata: Metadata = {
+  title: 'Berita & Pengumuman',
+  description: 'Berita terbaru, pengumuman resmi, dan agenda kegiatan sekolah.',
+}
 
 export default async function BeritaPage() {
   const rows = await queryBeritaList(50)

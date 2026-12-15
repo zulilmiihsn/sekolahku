@@ -1,34 +1,76 @@
 ﻿# Sekolah Modern
 
-Website profil sekolah modern dengan Next.js 14, TypeScript, Tailwind CSS, Prisma, Framer Motion, dan Lucide React.
+Portal profil sekolah, CMS admin, dan layanan Penerimaan Peserta Didik Baru (PPDB) online yang dibangun di atas Next.js App Router, React 19, Tailwind CSS v4, dan Supabase.
+
+## Stack Teknologi
+
+- **Framework:** Next.js 16 (App Router, Turbopack, ISR + on-demand `revalidatePath`)
+- **UI & Styling:** React 19, Tailwind CSS 4, Lucide React
+- **Database & Storage:** Supabase (PostgreSQL + RLS + Storage)
+- **Validation & Auth:** Zod, JWT (`jose` / HTTP-only cookies), `bcryptjs`, rate limiting dengan dukungan adapter store terdistribusi
+- **Tooling:** Bun, TypeScript 7, Biome 2, GitHub Actions CI
 
 ## Fitur Utama
 
-- Desain modern, elegan, dan profesional
-- Animasi interaktif dan micro-interactions
-- Efek glassmorphism dan aurora gradient
-- Struktur kode modular dan scalable
+### Portal Publik
 
-## Cara Menjalankan
+- **Beranda Terpadu:** Banner pengumuman aktif, hero dengan CTA PPDB, kartu identitas resmi (NPSN, Akreditasi, Kurikulum), Sambutan Kepala Sekolah, Profil, Program Unggulan, Galeri, Berita, Kalender Akademik, Pusat Unduhan Dokumen, Testimoni, Kontak, Peta Lokasi (lazy-loaded Leaflet), dan tombol WhatsApp resmi.
+- **Halaman Direktori:** Tentang (`/tentang`), Guru & Staff (`/guru`), Fasilitas (`/fasilitas`), Program (`/program`), Prestasi (`/prestasi`), Ekstrakurikuler (`/ekstrakurikuler`), Tanya Jawab (`/tanya-jawab`), Kebijakan Privasi (`/privasi`).
+- **Berita & Galeri dengan Pencarian + Paginasi:** `/berita`, `/berita/[id]`, dan `/galeri`.
+- **PPDB Online & Cek Status:** `/pendaftaran` menerbitkan kode registrasi `PPDB-YYYY-XXXX` dan menyediakan verifikasi status publik dengan kombinasi kode + email terdaftar serta persetujuan privasi data (UU PDP).
+- **SEO & Shareability:** Metadata per halaman, dynamic `robots.txt`, `sitemap.xml`, `opengraph-image` (1200x630), dan JSON-LD `schema.org/School`.
+
+### Panel Admin (`/admin`)
+
+- Dashboard ringkasan KPI real-time.
+- Manajemen PPDB (filter status, ubah status penerimaan, hapus data, ekspor CSV aman dari formula injection).
+- Manajemen Identitas Resmi, Sambutan Kepala Sekolah, Banner Pengumuman, Agenda Akademik, Dokumen Publik, Testimoni, dan tautan media sosial.
+- CRUD penuh untuk Berita, Guru & Kategori Guru, Fasilitas, Program, Prestasi, Galeri, Ekstrakurikuler, Profil, Kontak, dan FAQ dengan invalidasi cache ISR otomatis.
+
+### Keamanan & Keandalan
+
+- CSP berbasis nonce per-request pada rute dinamis/admin via `proxy.ts` dan header keamanan (`HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
+- Guard autentikasi admin + validasi Zod pada seluruh mutation API route.
+- Degradasi aman tanpa cache poisoning (`Cache-Control: no-store` + `X-Degraded: 1`) saat database tidak terjangkau, dengan proteksi `adminFetch` agar data default tidak menimpa data produksi.
+
+## Persiapan & Menjalankan Lokal
+
+1. Instal dependensi dengan Bun:
 
 ```bash
-npm install
-npm run dev
+bun install
 ```
 
-## Konfigurasi Lingkungan (.env)\n\nBuat file .env atau .env.local di root, contoh ada di .env.example.\n\nVariabel penting (lihat juga pp/utils/env.ts):\n\n`\nNEXT_PUBLIC_BASE_URL=http://localhost:3000\nNEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_ANON_KEY=\nSUPABASE_SERVICE_ROLE_KEY=\nNEXTAUTH_URL=\nNEXTAUTH_SECRET=\nJWT_SECRET=\nJWT_EXPIRES_IN=7d\nBCRYPT_ROUNDS=12\nRATE_LIMIT_MAX=100\nRATE_LIMIT_WINDOW_MS=900000\nSENTRY_DSN=\nLOG_LEVEL=info\nREDIS_URL=\n`\n\n## Build Produksi
+2. Salin `.env.example` menjadi `.env` dan lengkapi variabel lingkungan (lihat [app/utils/env.ts](app/utils/env.ts)):
+
+```env
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+JWT_SECRET=<minimal-32-karakter-acak>
+JWT_EXPIRES_IN=7d
+BCRYPT_ROUNDS=12
+RATE_LIMIT_MAX=100
+RATE_LIMIT_WINDOW_MS=900000
+LOG_LEVEL=info
+```
+
+3. Siapkan tabel PPDB di Supabase SQL Editor menggunakan `scripts/create-pendaftaran-table.sql`, lalu jalankan seed admin bila belum tersedia.
+
+4. Jalankan server pengembangan:
 
 ```bash
-npm run build
-npm start
+bun run dev
 ```
 
-## Catatan Produksi
+## Perintah Verifikasi & Produksi
 
-- Halaman publik di-ISR (revalidate) agar cepat dan tetap up to date.
-- Library berat (Leaflet, editor markdown, DnD) lazy-load hanya saat diperlukan.
-- Gambar menggunakan `next/image` dengan `sizes` responsif.
-
----
-
-Dibuat dengan â¤ï¸ Zul Ilmi Ihsan
+```bash
+bun run check        # Biome lint + format check
+bun run check:fix    # Auto-fix formatting & lint
+bun test             # Unit & API integration tests
+bun run typecheck    # TypeScript check
+bun run build        # Production build (Turbopack)
+bun run start        # Jalankan build produksi
+```

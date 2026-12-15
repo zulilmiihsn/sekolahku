@@ -5,6 +5,7 @@ import { degradedResponse, guardAdminRequest, parseValidatedBody } from './apiHe
 import { requireAdmin } from './auth'
 import { type CacheContentType, getCacheHeaders } from './cache'
 import { logError } from './logger'
+import { revalidateByContentType } from './revalidate'
 import { supabaseAdmin } from './supabaseAdmin'
 import { supabase } from './supabaseClient'
 
@@ -100,6 +101,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
       )
     }
 
+    revalidateByContentType(cacheType)
     return NextResponse.json(data?.[0] || {}, { status: 201 })
   }
 
@@ -125,6 +127,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
       )
     }
 
+    revalidateByContentType(cacheType)
     return NextResponse.json(data?.[0] || {})
   }
 
@@ -143,6 +146,7 @@ export function createCrudHandlers<T extends ZodRawShape>(config: CrudRouteConfi
       return NextResponse.json({ error: `Gagal menghapus ${table.toLowerCase()}` }, { status: 500 })
     }
 
+    revalidateByContentType(cacheType)
     return NextResponse.json({ success: true })
   }
 

@@ -1,9 +1,15 @@
 import { Users } from 'lucide-react'
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryGuru } from '../utils/queries'
 
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Guru & Staff',
+  description: 'Daftar tenaga pendidik dan kependidikan profesional sekolah kami.',
+}
 
 interface GuruRow {
   id: number

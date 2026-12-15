@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
+import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { supabaseAdmin } from '../../../utils/supabaseAdmin'
 import { supabase } from '../../../utils/supabaseClient'
 
@@ -70,6 +71,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: 'Gagal memperbarui berita' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/', '/berita', `/berita/${id}`, '/sitemap.xml'])
   return NextResponse.json(data?.[0] || {})
 }
 
@@ -84,5 +86,6 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     return NextResponse.json({ error: 'Gagal menghapus berita' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/', '/berita', `/berita/${id}`, '/sitemap.xml'])
   return NextResponse.json({ success: true })
 }

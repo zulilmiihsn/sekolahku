@@ -4,6 +4,7 @@ import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../.
 import { getCacheHeaders } from '../../../utils/cache'
 import { DEFAULT_KONTAK } from '../../../utils/defaults'
 import { logError } from '../../../utils/logger'
+import { revalidatePublicPaths } from '../../../utils/revalidate'
 import {
   getSettingValuesResult,
   KONTAK_SETTING_KEYS,
@@ -109,5 +110,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Gagal menyimpan kontak' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/'], 'layout')
+  revalidatePublicPaths(['/privasi'])
   return NextResponse.json({ success: true })
 }

@@ -60,7 +60,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       >
         <SchoolJsonLd siteName={siteName} kontak={kontak} identitas={identitas} />
         <ErrorBoundary>
-          <AppShell siteName={siteName} kontak={kontak} whatsapp={identitas.whatsapp}>
+          <AppShell
+            siteName={siteName}
+            kontak={kontak}
+            whatsapp={identitas.whatsapp}
+            socials={{
+              instagram: identitas.instagram,
+              facebook: identitas.facebook,
+              youtube: identitas.youtube,
+            }}
+          >
             {children}
           </AppShell>
         </ErrorBoundary>

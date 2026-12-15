@@ -232,9 +232,10 @@ describe('API integration: anonymous mutation guard', () => {
 
     await withFailingSupabase(async () => {
       const entries = await sitemap()
-      expect(entries.length).toBeGreaterThanOrEqual(11)
+      expect(entries.length).toBeGreaterThanOrEqual(12)
       expect(entries.some((e) => e.url.endsWith('/pendaftaran'))).toBe(true)
       expect(entries.some((e) => e.url.endsWith('/berita'))).toBe(true)
+      expect(entries.some((e) => e.url.endsWith('/privasi'))).toBe(true)
     })
   })
 })

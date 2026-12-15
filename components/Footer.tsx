@@ -25,25 +25,42 @@ const navLinks = [
   { href: '/galeri', label: 'Galeri' },
   { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
   { href: '/tanya-jawab', label: 'Tanya Jawab' },
+  { href: '/privasi', label: 'Kebijakan Privasi' },
 ]
 
-const socialLinks = [
-  { href: 'https://instagram.com', icon: Share2, label: 'Instagram' },
-  { href: 'https://facebook.com', icon: Globe, label: 'Facebook' },
-  { href: 'https://youtube.com', icon: Video, label: 'YouTube' },
-]
+export interface SocialLinksConfig {
+  instagram?: string
+  facebook?: string
+  youtube?: string
+}
+
+function isSafeExternalUrl(raw?: string): raw is string {
+  if (!raw) return false
+  const trimmed = raw.trim()
+  return trimmed.startsWith('https://') || trimmed.startsWith('http://')
+}
 
 interface FooterProps {
   initialSiteName?: string
   initialKontak?: Pick<KontakInfo, 'alamat' | 'email' | 'telepon'>
+  initialSocials?: SocialLinksConfig
 }
 
 export default function Footer({
   initialSiteName = 'Sekolah Modern',
   initialKontak = { alamat: '', email: '', telepon: '' },
+  initialSocials,
 }: FooterProps) {
   const kontak = initialKontak
   const siteName = initialSiteName
+
+  const activeSocials = [
+    { href: initialSocials?.instagram, icon: Share2, label: 'Instagram' },
+    { href: initialSocials?.facebook, icon: Globe, label: 'Facebook' },
+    { href: initialSocials?.youtube, icon: Video, label: 'YouTube' },
+  ].filter((item): item is { href: string; icon: typeof Share2; label: string } =>
+    isSafeExternalUrl(item.href)
+  )
 
   return (
     <footer
@@ -69,18 +86,22 @@ export default function Footer({
             </p>
 
             {/* Social Links */}
-            <div className="flex gap-3 sm:gap-4">
-              {socialLinks.map((social) => (
-                <Link
-                  key={social.label}
-                  href={social.href}
-                  className="w-10 h-10 sm:w-12 sm:h-12 bg-white border border-gray-200 rounded-xl flex items-center justify-center hover:border-primary hover:bg-primary/5 transition-all duration-300 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                  aria-label={`Kunjungi ${social.label} kami`}
-                >
-                  <social.icon className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 group-hover:text-primary transition-colors" />
-                </Link>
-              ))}
-            </div>
+            {activeSocials.length > 0 && (
+              <div className="flex gap-3 sm:gap-4">
+                {activeSocials.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 sm:w-12 sm:h-12 bg-white border border-gray-200 rounded-xl flex items-center justify-center hover:border-primary hover:bg-primary/5 transition-all duration-300 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:scale-[0.98]"
+                    aria-label={`Kunjungi ${social.label} resmi ${siteName}`}
+                  >
+                    <social.icon className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 group-hover:text-primary transition-colors" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Quick Links */}

@@ -8,6 +8,7 @@ import {
 } from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
 import { logError } from '../../utils/logger'
+import { revalidatePublicPaths } from '../../utils/revalidate'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { supabase } from '../../utils/supabaseClient'
 
@@ -95,5 +96,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Gagal menambahkan berita' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/', '/berita', '/sitemap.xml'])
   return NextResponse.json(data?.[0] || {}, { status: 201, headers: getCacheHeaders('berita') })
 }

@@ -1,8 +1,14 @@
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryEkstrakurikuler } from '../utils/queries'
 import EkstraClient from './EkstraClient'
 
 export const revalidate = 120
+
+export const metadata: Metadata = {
+  title: 'Ekstrakurikuler',
+  description: 'Kegiatan ekstrakurikuler pengembangan minat, bakat, dan kepemimpinan siswa.',
+}
 
 export default async function EkstrakurikulerPage() {
   const rows = await queryEkstrakurikuler()

@@ -4,6 +4,7 @@ import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../u
 import { getCacheHeaders } from '../../utils/cache'
 import { DEFAULT_FAQ_ITEMS } from '../../utils/defaults'
 import { logError } from '../../utils/logger'
+import { revalidatePublicPaths } from '../../utils/revalidate'
 import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../utils/settingsStore'
 
 export interface FaqItem {
@@ -58,5 +59,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Gagal menyimpan FAQ' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/tanya-jawab'])
   return NextResponse.json({ success: true, data: items })
 }

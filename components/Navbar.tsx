@@ -1,109 +1,220 @@
 'use client'
 
-import { Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, X } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
 
-const NAV_LINKS = [
-  { href: '/', label: 'Beranda' },
-  { href: '/tentang', label: 'Tentang' },
-  { href: '/guru', label: 'Guru & Staff' },
-  { href: '/fasilitas', label: 'Fasilitas' },
-  { href: '/program', label: 'Program' },
-  { href: '/prestasi', label: 'Prestasi' },
+interface NavLinkItem {
+  href: string
+  label: string
+}
+
+interface NavGroup {
+  key: 'profil' | 'akademik'
+  label: string
+  items: NavLinkItem[]
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    key: 'profil',
+    label: 'Profil',
+    items: [
+      { href: '/tentang', label: 'Tentang Sekolah' },
+      { href: '/guru', label: 'Guru & Staff' },
+      { href: '/fasilitas', label: 'Fasilitas' },
+      { href: '/prestasi', label: 'Prestasi' },
+    ],
+  },
+  {
+    key: 'akademik',
+    label: 'Akademik',
+    items: [
+      { href: '/program', label: 'Program Unggulan' },
+      { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
+      { href: '/tanya-jawab', label: 'Tanya Jawab (FAQ)' },
+    ],
+  },
+]
+
+const DIRECT_LINKS: NavLinkItem[] = [
   { href: '/berita', label: 'Berita' },
   { href: '/galeri', label: 'Galeri' },
-  { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
-  { href: '/pendaftaran', label: 'Pendaftaran' },
 ]
+
+function isActivePath(pathname: string | null, href: string): boolean {
+  if (!pathname) return false
+  if (href === '/') return pathname === '/'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
 
 export default function Navbar({
   initialSiteName = 'Sekolah Modern',
 }: {
   initialSiteName?: string
 }) {
+  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const prevPathRef = useRef(pathname)
   const siteName = initialSiteName
 
-  // Close mobile menu when clicking outside
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname
+      setIsOpen(false)
+      setOpenDropdown(null)
+    }
+  }, [pathname])
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (isOpen && !(event.target as Element).closest('nav')) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setIsOpen(false)
+        setOpenDropdown(null)
       }
     }
 
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-      // Prevent body scroll when menu is open
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+        setOpenDropdown(null)
+      }
     }
 
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? 'hidden' : 'unset'
+    return () => {
       document.body.style.overflow = 'unset'
     }
   }, [isOpen])
 
-  // Close mobile menu on escape key
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
-        setIsOpen(false)
-      }
-    }
-
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
-  }, [isOpen])
-
-  const navLinks = NAV_LINKS
+  const homeActive = isActivePath(pathname, '/')
 
   return (
     <nav
-      className="bg-white/95 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50"
-      aria-label="Main navigation"
+      ref={navRef}
+      className="bg-white/95 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-50"
+      aria-label="Navigasi utama"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20">
-          {/* Logo */}
           <div className="flex-shrink-0">
             <Link
               href="/"
-              className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hover:from-accent hover:to-primary transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg px-1"
+              className="text-xl sm:text-2xl font-bold text-primary hover:text-accent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg px-1"
               aria-label={`Beranda - ${siteName}`}
             >
               {siteName}
             </Link>
           </div>
 
-          {/* Desktop Menu */}
-          <div className="hidden lg:block">
-            <div className="ml-8 flex items-center space-x-1">
-              {navLinks.map((link) => (
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-1">
+            <Link
+              href="/"
+              aria-current={homeActive ? 'page' : undefined}
+              className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+                homeActive
+                  ? 'bg-primary/10 text-primary font-semibold'
+                  : 'text-slate-600 hover:text-primary hover:bg-slate-50'
+              }`}
+            >
+              Beranda
+            </Link>
+
+            {NAV_GROUPS.map((group) => {
+              const groupActive = group.items.some((item) => isActivePath(pathname, item.href))
+              const expanded = openDropdown === group.key
+              return (
+                <div key={group.key} className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-haspopup="menu"
+                    onClick={() => setOpenDropdown(expanded ? null : group.key)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+                      groupActive || expanded
+                        ? 'bg-primary/10 text-primary font-semibold'
+                        : 'text-slate-600 hover:text-primary hover:bg-slate-50'
+                    }`}
+                  >
+                    {group.label}
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        expanded ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {expanded && (
+                    <div
+                      role="menu"
+                      className="absolute left-0 mt-2 w-56 rounded-xl bg-white shadow-lg border border-slate-200/80 py-1.5 z-50"
+                    >
+                      {group.items.map((item) => {
+                        const active = isActivePath(pathname, item.href)
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            aria-current={active ? 'page' : undefined}
+                            onClick={() => setOpenDropdown(null)}
+                            className={`block px-4 py-2.5 text-sm transition-colors ${
+                              active
+                                ? 'bg-primary/10 text-primary font-semibold'
+                                : 'text-slate-700 hover:bg-slate-50 hover:text-primary'
+                            }`}
+                          >
+                            {item.label}
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+
+            {DIRECT_LINKS.map((link) => {
+              const active = isActivePath(pathname, link.href)
+              return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="relative text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
-                  aria-label={`Navigasi ke halaman ${link.label}`}
+                  aria-current={active ? 'page' : undefined}
+                  className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+                    active
+                      ? 'bg-primary/10 text-primary font-semibold'
+                      : 'text-slate-600 hover:text-primary hover:bg-slate-50'
+                  }`}
                 >
                   {link.label}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-200 group-hover:w-full"></span>
                 </Link>
-              ))}
-            </div>
+              )
+            })}
           </div>
 
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center">
             <Link
               href="/pendaftaran"
-              className="bg-gradient-to-r from-primary to-accent text-white px-6 py-3 rounded-full text-sm font-semibold hover:from-accent hover:to-primary hover:shadow-lg hover:scale-105 transition-all duration-300 transform focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              aria-label="Daftar sekarang - Pendaftaran siswa baru"
+              aria-current={isActivePath(pathname, '/pendaftaran') ? 'page' : undefined}
+              className="bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-accent transition-all duration-200 active:scale-[0.98] shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
-              Daftar Sekarang
+              Daftar PPDB
             </Link>
           </div>
 
@@ -112,7 +223,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="text-gray-600 hover:text-primary focus:outline-none focus:text-primary p-2 rounded-lg hover:bg-gray-50 transition-colors duration-200 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="text-slate-600 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary p-2 rounded-lg hover:bg-slate-50 transition-colors duration-200 min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label={isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
@@ -127,31 +238,82 @@ export default function Navbar({
       {isOpen && (
         <div
           id="mobile-menu"
-          className="lg:hidden bg-white/98 backdrop-blur-xl border-t border-gray-100 fixed inset-x-0 top-16 sm:top-20 bottom-0 overflow-y-auto"
+          className="lg:hidden bg-white border-t border-slate-200/80 fixed inset-x-0 top-16 sm:top-20 bottom-0 overflow-y-auto z-40"
           role="dialog"
           aria-modal="true"
           aria-label="Menu navigasi mobile"
         >
-          <div className="px-4 pt-6 pb-8 space-y-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="block text-gray-600 hover:text-primary px-4 py-3 rounded-xl text-base font-medium hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 min-h-[44px] flex items-center"
-                onClick={() => setIsOpen(false)}
-                aria-label={`Navigasi ke halaman ${link.label}`}
-              >
-                {link.label}
-              </Link>
+          <div className="px-4 pt-5 pb-8 space-y-5">
+            <Link
+              href="/"
+              aria-current={homeActive ? 'page' : undefined}
+              onClick={() => setIsOpen(false)}
+              className={`block px-4 py-3 rounded-xl text-base font-medium min-h-[44px] flex items-center ${
+                homeActive
+                  ? 'bg-primary/10 text-primary font-semibold'
+                  : 'text-slate-700 hover:bg-slate-50 hover:text-primary'
+              }`}
+            >
+              Beranda
+            </Link>
+
+            {NAV_GROUPS.map((group) => (
+              <div key={group.key} className="space-y-1">
+                <p className="px-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  {group.label}
+                </p>
+                {group.items.map((item) => {
+                  const active = isActivePath(pathname, item.href)
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setIsOpen(false)}
+                      className={`block px-4 py-3 rounded-xl text-base font-medium min-h-[44px] flex items-center ${
+                        active
+                          ? 'bg-primary/10 text-primary font-semibold'
+                          : 'text-slate-700 hover:bg-slate-50 hover:text-primary'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  )
+                })}
+              </div>
             ))}
-            <div className="pt-6 mt-6 border-t border-gray-100">
+
+            <div className="space-y-1">
+              <p className="px-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Informasi
+              </p>
+              {DIRECT_LINKS.map((link) => {
+                const active = isActivePath(pathname, link.href)
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setIsOpen(false)}
+                    className={`block px-4 py-3 rounded-xl text-base font-medium min-h-[44px] flex items-center ${
+                      active
+                        ? 'bg-primary/10 text-primary font-semibold'
+                        : 'text-slate-700 hover:bg-slate-50 hover:text-primary'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              })}
+            </div>
+
+            <div className="pt-4 border-t border-slate-100">
               <Link
                 href="/pendaftaran"
-                className="block bg-gradient-to-r from-primary to-accent text-white px-4 py-3 rounded-xl text-base font-semibold text-center hover:from-accent hover:to-primary transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 min-h-[44px] flex items-center justify-center"
                 onClick={() => setIsOpen(false)}
-                aria-label="Daftar sekarang - Pendaftaran siswa baru"
+                className="block bg-primary text-white px-4 py-3 rounded-xl text-base font-semibold text-center hover:bg-accent active:scale-[0.98] transition-all duration-200 min-h-[44px] flex items-center justify-center"
               >
-                Daftar Sekarang
+                Daftar PPDB Sekarang
               </Link>
             </div>
           </div>

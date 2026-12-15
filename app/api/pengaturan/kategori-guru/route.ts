@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
+import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const DEFAULT_KATEGORI = [
@@ -89,5 +90,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Gagal menyimpan kategori guru' }, { status: 500 })
   }
 
+  revalidatePublicPaths(['/guru'])
   return NextResponse.json({ success: true, data: kategori })
 }

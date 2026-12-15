@@ -1,9 +1,15 @@
 import { BookOpen, CheckCircle, Clock, DollarSign, Users } from 'lucide-react'
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
 import { queryProgram } from '../utils/queries'
 
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Program Unggulan',
+  description: 'Program akademik, pembinaan karakter, dan keterampilan unggulan sekolah.',
+}
 
 interface ProgramItem {
   id: number
@@ -76,7 +82,7 @@ export default async function Program() {
 
   return (
     <AnimasiHalaman>
-      <main className="pt-16 min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="pt-16 min-h-[100dvh] bg-gradient-to-br from-background via-background to-primary/5">
         <div className="container mx-auto px-4 py-16 max-w-6xl">
           <div className="text-center mb-16">
             <h1 className="text-4xl font-bold text-primary mb-4">Program Unggulan</h1>
@@ -181,7 +187,7 @@ export default async function Program() {
             </AnimasiSection>
           )}
         </div>
-      </main>
+      </div>
     </AnimasiHalaman>
   )
 }

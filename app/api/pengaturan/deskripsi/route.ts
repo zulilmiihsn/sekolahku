@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../../utils/apiHelpers'
 import { getCacheHeaders } from '../../../utils/cache'
 import { logError } from '../../../utils/logger'
+import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const deskripsiSchema = z.object({
@@ -29,5 +30,6 @@ export async function PUT(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: 'Gagal menyimpan deskripsi' }, { status: 500 })
   }
+  revalidatePublicPaths(['/'])
   return NextResponse.json({ success: true, deskripsi: data.deskripsi })
 }

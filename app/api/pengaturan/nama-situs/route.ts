@@ -4,6 +4,7 @@ import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../.
 import { getCacheHeaders } from '../../../utils/cache'
 import { DEFAULT_SITE_NAME } from '../../../utils/defaults'
 import { logError } from '../../../utils/logger'
+import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
 
 const siteNameSchema = z
@@ -37,6 +38,8 @@ async function handleUpdate(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: 'Gagal menyimpan nama sekolah' }, { status: 500 })
   }
+  revalidatePublicPaths(['/'], 'layout')
+  revalidatePublicPaths(['/opengraph-image'])
   return NextResponse.json({ success: true, site_name: siteName })
 }
 

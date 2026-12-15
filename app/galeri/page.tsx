@@ -1,9 +1,15 @@
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { normalizeMediaUrl } from '../utils/media'
 import { queryGaleri } from '../utils/queries'
 import GaleriListClient, { type PublicGaleriItem } from './GaleriListClient'
 
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Galeri Sekolah',
+  description: 'Dokumentasi foto kegiatan akademik, ekstrakurikuler, dan prestasi siswa.',
+}
 
 export default async function GaleriPage() {
   const rows = await queryGaleri(50)

@@ -1,9 +1,15 @@
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { normalizeMediaUrl } from '../utils/media'
 import { queryPrestasi } from '../utils/queries'
 import PrestasiClient, { type PrestasiItem } from './PrestasiClient'
 
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Prestasi Sekolah',
+  description: 'Daftar prestasi akademik dan non-akademik siswa di tingkat daerah hingga nasional.',
+}
 
 export default async function PrestasiPage() {
   const rows = await queryPrestasi()

@@ -1,7 +1,14 @@
+import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import { queryFaq } from '../utils/queries'
 
 export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Tanya Jawab (FAQ)',
+  description:
+    'Jawaban atas pertanyaan umum seputar profil sekolah, kurikulum, dan pendaftaran PPDB.',
+}
 
 export default async function FAQPage() {
   const faq = await queryFaq()

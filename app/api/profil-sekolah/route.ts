@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { degradedResponse, guardAdminRequest, parseValidatedBody } from '../../utils/apiHelpers'
 import { getCacheHeaders } from '../../utils/cache'
 import { logError } from '../../utils/logger'
+import { revalidatePublicPaths } from '../../utils/revalidate'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { supabase } from '../../utils/supabaseClient'
 
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
         logError('ProfilSekolah UPDATE error', error.message, 'API')
         return NextResponse.json({ error: 'Gagal memperbarui profil sekolah' }, { status: 500 })
       }
+      revalidatePublicPaths(['/', '/tentang'])
       return NextResponse.json(data?.[0] || { success: true })
     }
 
@@ -97,6 +99,7 @@ export async function POST(req: NextRequest) {
       logError('ProfilSekolah INSERT error', error.message, 'API')
       return NextResponse.json({ error: 'Gagal menyimpan profil sekolah' }, { status: 500 })
     }
+    revalidatePublicPaths(['/', '/tentang'])
     return NextResponse.json(data?.[0] || { success: true }, { status: 201 })
   } catch (error) {
     logError(

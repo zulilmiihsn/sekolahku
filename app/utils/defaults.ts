@@ -60,6 +60,9 @@ export interface IdentitasSekolah {
   tahunAkreditasi: string
   kurikulum: string
   whatsapp: string
+  instagram: string
+  facebook: string
+  youtube: string
   kepsekNama: string
   kepsekJabatan: string
   kepsekSambutan: string
@@ -78,6 +81,9 @@ export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
   tahunAkreditasi: '2024',
   kurikulum: 'Kurikulum Merdeka',
   whatsapp: '6281234567890',
+  instagram: '',
+  facebook: '',
+  youtube: '',
   kepsekNama: 'Dr. Ahmad Wijaya, M.Pd.',
   kepsekJabatan: 'Kepala Sekolah',
   kepsekSambutan:
