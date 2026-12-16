@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, Newspaper, Search } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import { formatDateID, isSafeUrl, shouldUnoptimizeImage } from '../utils/urlHelpers'
 
 export interface PublicBeritaItem {
   id: number
@@ -54,45 +55,47 @@ export default function BeritaListClient({ initialBerita }: { initialBerita: Pub
       {visible.length > 0 ? (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visible.map((item) => (
-              <article
-                key={item.id}
-                className="bg-white/80 backdrop-blur-md rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
-              >
-                {item.gambar && (
-                  <div className="aspect-video relative overflow-hidden">
-                    <Image
-                      src={item.gambar}
-                      alt={item.judul}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover"
-                    />
+            {visible.map((item) => {
+              const safeImg = isSafeUrl(item.gambar) ? item.gambar : null
+              return (
+                <article
+                  key={item.id}
+                  className="bg-white/80 backdrop-blur-md rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
+                >
+                  {safeImg && (
+                    <div className="aspect-video relative overflow-hidden">
+                      <Image
+                        src={safeImg}
+                        alt={item.judul}
+                        fill
+                        unoptimized={shouldUnoptimizeImage(safeImg)}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 flex-1 flex flex-col">
+                    <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
+                      <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                      <time dateTime={item.tanggal}>{formatDateID(item.tanggal)}</time>
+                    </div>
+                    <h2 className="font-bold text-lg text-primary mb-2 line-clamp-2">
+                      {item.judul}
+                    </h2>
+                    <p className="text-text/70 text-sm line-clamp-3 mb-4 flex-1">
+                      {item.deskripsi}
+                    </p>
+                    <Link
+                      href={`/berita/${item.id}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent transition-colors"
+                    >
+                      Baca Selengkapnya
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
                   </div>
-                )}
-                <div className="p-6 flex-1 flex flex-col">
-                  <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
-                    <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                    <time dateTime={item.tanggal}>
-                      {new Date(item.tanggal).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </time>
-                  </div>
-                  <h2 className="font-bold text-lg text-primary mb-2 line-clamp-2">{item.judul}</h2>
-                  <p className="text-text/70 text-sm line-clamp-3 mb-4 flex-1">{item.deskripsi}</p>
-                  <Link
-                    href={`/berita/${item.id}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent transition-colors"
-                  >
-                    Baca Selengkapnya
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
 
           {totalPages > 1 && (

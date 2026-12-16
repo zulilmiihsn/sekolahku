@@ -4,6 +4,7 @@
  * `settingsQueries` because these read entity tables directly via the
  * anon Supabase client instead of the Setting key/value store.
  */
+import { cache } from 'react'
 import { logError } from '../logger'
 import { supabase } from '../supabaseClient'
 
@@ -31,7 +32,7 @@ export async function queryBeritaList(limit = 50) {
   }
 }
 
-export async function queryBeritaById(id: number) {
+export const queryBeritaById = cache(async (id: number) => {
   try {
     const { data, error } = await supabase
       .from('Berita')
@@ -49,7 +50,7 @@ export async function queryBeritaById(id: number) {
     logError('queryBeritaById exception', exceptionMessage(error), 'QUERY')
     return null
   }
-}
+})
 
 export async function queryEkstrakurikuler() {
   try {
@@ -134,6 +135,7 @@ export async function queryProgram() {
     const { data, error } = await supabase
       .from('Program')
       .select('id, nama, deskripsi, kategori, durasi, target, manfaat, persyaratan, biaya, aktif')
+      .eq('aktif', true)
       .order('created_at', { ascending: false })
       .limit(50)
 

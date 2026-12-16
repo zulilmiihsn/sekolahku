@@ -3,8 +3,11 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { generateTokenPair } from '../../utils/jwt'
 import { logError } from '../../utils/logger'
-import { rateLimits } from '../../utils/rateLimit'
+import { checkDistributedRateLimit } from '../../utils/rateLimit'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
+
+// Dummy bcrypt hash evaluated when username is absent to neutralize timing enumeration.
+const DUMMY_BCRYPT_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8uW7b1f0iC6x8yZ2Q6p3v1k9n7m4qW'
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, 'Username wajib diisi'),
@@ -19,7 +22,7 @@ const COOKIE_OPTIONS = {
 }
 
 export async function POST(req: NextRequest) {
-  const limited = rateLimits.login(req)
+  const limited = await checkDistributedRateLimit(req, 'login', 5, 15 * 60 * 1000)
   if (limited) return limited
 
   try {
@@ -41,6 +44,7 @@ export async function POST(req: NextRequest) {
       .single()
 
     if (error || !user) {
+      await bcrypt.compare(password, DUMMY_BCRYPT_HASH)
       return NextResponse.json({ error: 'Username atau password salah' }, { status: 401 })
     }
 

@@ -2,13 +2,19 @@
 
 import { Printer } from 'lucide-react'
 import Image from 'next/image'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   buildStrukturTree,
   type GuruLike,
   type StrukturNode,
   type StrukturTreeNode,
 } from '../app/utils/strukturHelpers'
+import {
+  formatDateID,
+  getInitials,
+  isSafeUrl,
+  shouldUnoptimizeImage,
+} from '../app/utils/urlHelpers'
 import SchoolLetterhead, {
   type LetterheadIdentity,
   type LetterheadKontak,
@@ -21,21 +27,7 @@ interface StrukturOrganisasiProps {
   identitas?: LetterheadIdentity
   kontak?: LetterheadKontak
   compact?: boolean
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((w) => w && !w.endsWith('.'))
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || '')
-    .join('')
-}
-
-function isSafeImage(url?: string): url is string {
-  if (!url) return false
-  const t = url.trim()
-  return t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')
+  academicYear?: number
 }
 
 function OrgCard({
@@ -49,10 +41,8 @@ function OrgCard({
 }) {
   const isRoot = node.depth === 0
   const isTierOne = node.depth === 1
-  const safePhoto = isSafeImage(node.foto) ? node.foto : null
-  const isUnoptimized = safePhoto
-    ? !safePhoto.startsWith('/') && !safePhoto.includes('.supabase.co')
-    : false
+  const safePhoto = isSafeUrl(node.foto) ? node.foto : null
+  const isUnoptimized = safePhoto ? shouldUnoptimizeImage(safePhoto) : false
 
   return (
     <div
@@ -184,14 +174,19 @@ export default function StrukturOrganisasi({
   identitas,
   kontak,
   compact = false,
+  academicYear,
 }: StrukturOrganisasiProps) {
   const roots = useMemo(() => buildStrukturTree(nodes, guruList), [nodes, guruList])
-  const currentYear = new Date().getFullYear()
-  const printDate = new Date().toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  const [printDate, setPrintDate] = useState('')
+  const [clientYear, setClientYear] = useState<number | null>(academicYear ?? null)
+
+  useEffect(() => {
+    const now = new Date()
+    setPrintDate(formatDateID(now))
+    if (!academicYear) setClientYear(now.getFullYear())
+  }, [academicYear])
+
+  const displayYear = academicYear ?? clientYear
 
   if (roots.length === 0) {
     return (
@@ -202,7 +197,10 @@ export default function StrukturOrganisasi({
   }
 
   return (
-    <section aria-labelledby="struktur-organisasi-heading" className="space-y-6 print:space-y-4">
+    <section
+      aria-labelledby={compact ? undefined : 'struktur-organisasi-heading'}
+      className="space-y-6 print:space-y-4"
+    >
       {/* Official School Letterhead (visible in printed / downloaded PDF document) */}
       {!compact && (
         <SchoolLetterhead
@@ -210,7 +208,9 @@ export default function StrukturOrganisasi({
           identitas={identitas}
           kontak={kontak}
           documentTitle="Susunan Struktur Organisasi"
-          documentSubtitle={`Tahun Ajaran ${currentYear}/${currentYear + 1}`}
+          documentSubtitle={
+            displayYear ? `Tahun Ajaran ${displayYear}/${displayYear + 1}` : undefined
+          }
           className="hidden print:block"
         />
       )}

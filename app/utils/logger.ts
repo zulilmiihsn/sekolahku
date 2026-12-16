@@ -41,7 +41,6 @@ class Logger {
     })
 
     const payload = data !== undefined ? data : ''
-    /* eslint-disable no-console */
     switch (level) {
       case 'error':
         console.error(formatted, payload)
@@ -56,7 +55,6 @@ class Logger {
         console.debug(formatted, payload)
         break
     }
-    /* eslint-enable no-console */
   }
 
   error(message: string, data?: unknown, context?: string) {

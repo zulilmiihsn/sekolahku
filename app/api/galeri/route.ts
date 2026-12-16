@@ -7,6 +7,7 @@ import {
   parseValidatedBody,
 } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
+import { revalidatePublicPaths } from '../../utils/revalidate'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { supabase } from '../../utils/supabaseClient'
 
@@ -72,5 +73,6 @@ export async function DELETE(req: NextRequest) {
     logError('Galeri DELETE error', error.message, 'API')
     return NextResponse.json({ error: 'Gagal menghapus gambar' }, { status: 500 })
   }
+  revalidatePublicPaths(['/', '/galeri'])
   return NextResponse.json({ success: true })
 }

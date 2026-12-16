@@ -3,6 +3,7 @@
 import { Image as ImageIcon, Loader2, RotateCcw, Trash2, UploadCloud } from 'lucide-react'
 import { type ChangeEvent, useId, useRef, useState } from 'react'
 import { isVideoMediaUrl } from '../../utils/uploadValidation'
+import { isSafeUrl } from '../../utils/urlHelpers'
 import { uploadAdminMedia } from '../utils/uploadImage'
 
 interface AdminImageInputProps {
@@ -13,11 +14,6 @@ interface AdminImageInputProps {
   allowVideo?: boolean
   defaultPreviewUrl?: string
   resetLabel?: string
-}
-
-function isPreviewableUrl(url: string): boolean {
-  const t = url.trim()
-  return t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')
 }
 
 export default function AdminImageInput({
@@ -61,7 +57,7 @@ export default function AdminImageInput({
     }
   }
 
-  const hasCustomMedia = Boolean(value.trim()) && isPreviewableUrl(value)
+  const hasCustomMedia = isSafeUrl(value)
   const customIsVideo = hasCustomMedia && isVideoMediaUrl(value)
 
   return (

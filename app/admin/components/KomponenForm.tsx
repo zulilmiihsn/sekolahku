@@ -4,7 +4,6 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 
-// ===== ADMIN BUTTON =====
 interface AdminButtonProps {
   children?: ReactNode
   onClick?: () => void
@@ -14,6 +13,8 @@ interface AdminButtonProps {
   disabled?: boolean
   loading?: boolean
   icon?: LucideIcon
+  ariaLabel?: string
+  title?: string
   className?: string
 }
 
@@ -26,6 +27,8 @@ export function AdminButton({
   disabled = false,
   loading = false,
   icon: Icon,
+  ariaLabel,
+  title,
   className = '',
 }: AdminButtonProps) {
   const baseClasses =
@@ -51,19 +54,23 @@ export function AdminButton({
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
+      aria-label={ariaLabel}
+      title={title}
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
     >
       {loading ? (
-        <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+        <span
+          aria-hidden="true"
+          className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"
+        />
       ) : Icon ? (
-        <Icon className="w-4 h-4" />
+        <Icon className="w-4 h-4" aria-hidden="true" />
       ) : null}
       {children}
     </button>
   )
 }
 
-// ===== ADMIN CARD =====
 interface AdminCardProps {
   title: string
   description: string
@@ -90,7 +97,7 @@ export function AdminCard({
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">{title}</h3>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">{title}</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{description}</p>
         </div>
       </div>
@@ -99,7 +106,6 @@ export function AdminCard({
   )
 }
 
-// ===== ADMIN INPUT =====
 interface AdminInputProps {
   type?: 'text' | 'email' | 'password' | 'number' | 'url' | 'tel'
   value: string | number
@@ -141,7 +147,6 @@ export function AdminInput({
   )
 }
 
-// ===== ADMIN TEXTAREA =====
 interface AdminTextareaProps {
   value: string
   onChange: (value: string) => void
@@ -174,7 +179,6 @@ export function AdminTextarea({
   )
 }
 
-// ===== ADMIN SELECT =====
 interface AdminSelectOption {
   value: string
   label: string
@@ -217,7 +221,6 @@ export function AdminSelect({
   )
 }
 
-// ===== ADMIN FORM FIELD =====
 interface AdminFormFieldProps {
   label: string
   required?: boolean

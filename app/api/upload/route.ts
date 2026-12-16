@@ -72,8 +72,8 @@ export async function POST(req: NextRequest) {
       upsert: false,
     })
 
-    // Fallback to shared 'galeri' bucket under a category folder if the dedicated bucket does not exist yet
-    if (uploadRes.error && requestedBucket !== FALLBACK_BUCKET) {
+    // Fallback to shared 'galeri' bucket only for images when a dedicated bucket does not exist yet
+    if (uploadRes.error && detected.kind === 'image' && requestedBucket !== FALLBACK_BUCKET) {
       const msg = uploadRes.error.message.toLowerCase()
       if (msg.includes('not found') || msg.includes('bucket')) {
         finalBucket = FALLBACK_BUCKET
@@ -88,7 +88,12 @@ export async function POST(req: NextRequest) {
     if (uploadRes.error) {
       logError('Admin upload storage error', uploadRes.error.message, 'API')
       return NextResponse.json(
-        { error: `Upload ke penyimpanan gagal: ${uploadRes.error.message}` },
+        {
+          error:
+            detected.kind === 'video'
+              ? 'Upload video gagal. Pastikan bucket "identitas" di Supabase Storage sudah dibuat dengan skrip setup-storage.sql.'
+              : 'Upload gambar ke penyimpanan gagal. Pastikan konfigurasi Supabase Storage aktif.',
+        },
         { status: 500 }
       )
     }

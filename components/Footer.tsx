@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, Globe, Mail, MapPin, Phone, Share2, Video } from 'lucide-react'
 import Link from 'next/link'
 import type { KontakInfo } from '../app/utils/queries'
+import { isSafeExternalUrl } from '../app/utils/urlHelpers'
 import SchoolLogoMark from './SchoolLogoMark'
 
 const PROFIL_LINKS = [
@@ -31,12 +32,6 @@ export interface FooterIdentitasMeta {
   npsn?: string
   akreditasi?: string
   kurikulum?: string
-}
-
-function isSafeExternalUrl(raw?: string): raw is string {
-  if (!raw) return false
-  const trimmed = raw.trim()
-  return trimmed.startsWith('https://') || trimmed.startsWith('http://')
 }
 
 interface FooterProps {
@@ -121,18 +116,26 @@ export default function Footer({
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-sky-300 flex-shrink-0" aria-hidden="true" />
-                <a href={`tel:${kontak.telepon}`} className="hover:text-white transition-colors">
-                  {kontak.telepon || 'Telepon belum diatur'}
-                </a>
+                {kontak.telepon ? (
+                  <a href={`tel:${kontak.telepon}`} className="hover:text-white transition-colors">
+                    {kontak.telepon}
+                  </a>
+                ) : (
+                  <span>Telepon belum diatur</span>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-sky-300 flex-shrink-0" aria-hidden="true" />
-                <a
-                  href={`mailto:${kontak.email}`}
-                  className="hover:text-white transition-colors break-all"
-                >
-                  {kontak.email || 'Email belum diatur'}
-                </a>
+                {kontak.email ? (
+                  <a
+                    href={`mailto:${kontak.email}`}
+                    className="hover:text-white transition-colors break-all"
+                  >
+                    {kontak.email}
+                  </a>
+                ) : (
+                  <span>Email belum diatur</span>
+                )}
               </div>
             </div>
 

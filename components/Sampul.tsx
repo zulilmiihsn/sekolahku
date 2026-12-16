@@ -3,16 +3,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { IdentitasSekolah } from '../app/utils/defaults'
 import { isVideoMediaUrl } from '../app/utils/uploadValidation'
+import { sanitizeHref, shouldUnoptimizeImage } from '../app/utils/urlHelpers'
 
 const DEFAULT_HERO_IMAGE = '/images/hero-kampus.jpg'
-
-function resolveSafeHeroUrl(raw?: string): string {
-  const t = (raw || '').trim()
-  if (t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')) {
-    return t
-  }
-  return DEFAULT_HERO_IMAGE
-}
 
 interface HeroProps {
   initialSiteName?: string
@@ -22,25 +15,36 @@ interface HeroProps {
 /** Full-bleed campus hero supporting admin-configurable photo/video with default fallback. */
 export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: HeroProps) {
   const year = new Date().getFullYear()
-  const heroUrl = resolveSafeHeroUrl(identitas?.heroMediaUrl)
+  const heroUrl = sanitizeHref(identitas?.heroMediaUrl, DEFAULT_HERO_IMAGE)
   const isVideo = isVideoMediaUrl(heroUrl)
-  const isUnoptimized = !heroUrl.startsWith('/') && !heroUrl.includes('.supabase.co')
+  const isUnoptimized = shouldUnoptimizeImage(heroUrl)
 
   return (
     <section aria-label={`Beranda ${initialSiteName}`}>
       {/* Full-Bleed Campus Background (Photo or Video with Automatic Default Fallback) */}
       <div className="relative min-h-[72dvh] sm:min-h-[80dvh] flex items-end overflow-hidden bg-brand-dark">
         {isVideo ? (
-          <video
-            src={heroUrl}
-            poster={DEFAULT_HERO_IMAGE}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
-          />
+          <>
+            <video
+              src={heroUrl}
+              poster={DEFAULT_HERO_IMAGE}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none motion-reduce:hidden"
+            />
+            <Image
+              src={DEFAULT_HERO_IMAGE}
+              alt={`Lingkungan kampus ${initialSiteName}`}
+              fill
+              priority
+              quality={65}
+              sizes="100vw"
+              className="hidden motion-reduce:block object-cover object-center"
+            />
+          </>
         ) : (
           <Image
             src={heroUrl}

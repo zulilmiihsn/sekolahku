@@ -4,6 +4,7 @@ import { Award, Calendar, ChevronLeft, ChevronRight, Trophy, X } from 'lucide-re
 import Image from 'next/image'
 import { useCallback, useEffect, useState } from 'react'
 import AnimasiSection from '../../components/AnimasiSection'
+import { formatDateID, isSafeUrl, shouldUnoptimizeImage } from '../utils/urlHelpers'
 
 export interface PrestasiItem {
   id: number
@@ -81,51 +82,55 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
     <>
       <AnimasiSection>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {prestasi.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setCurrentIndex(index)}
-              className="text-left bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-white/40 group"
-            >
-              <div className="aspect-video relative overflow-hidden">
-                {item.gambar ? (
-                  <Image
-                    src={item.gambar}
-                    alt={item.judul}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                    <Trophy className="w-12 h-12 text-primary/60" aria-hidden="true" />
+          {prestasi.map((item, index) => {
+            const safeImg = isSafeUrl(item.gambar) ? item.gambar : null
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setCurrentIndex(index)}
+                className="text-left bg-white/70 backdrop-blur-md rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-white/40 group"
+              >
+                <div className="aspect-video relative overflow-hidden">
+                  {safeImg ? (
+                    <Image
+                      src={safeImg}
+                      alt={item.judul}
+                      fill
+                      unoptimized={shouldUnoptimizeImage(safeImg)}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+                      <Trophy className="w-12 h-12 text-primary/60" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="absolute top-4 right-4">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${getTingkatColor(item.tingkat)}`}
+                    >
+                      {item.tingkat}
+                    </span>
                   </div>
-                )}
-                <div className="absolute top-4 right-4">
-                  <span
-                    className={`px-3 py-1 rounded-full text-xs font-medium ${getTingkatColor(item.tingkat)}`}
-                  >
-                    {item.tingkat}
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <KategoriIcon kategori={item.kategori} />
+                    <span className="text-sm text-text/60 capitalize">{item.kategori}</span>
+                  </div>
+                  <span className="block font-bold text-lg text-primary mb-2 line-clamp-2 group-hover:text-accent transition-colors">
+                    {item.judul}
                   </span>
+                  <p className="text-text/70 text-sm line-clamp-3 mb-4">{item.deskripsi}</p>
+                  <div className="flex items-center gap-2 text-xs text-text/50">
+                    <Calendar className="w-4 h-4" aria-hidden="true" />
+                    <span>{formatDateID(item.tanggal)}</span>
+                  </div>
                 </div>
-              </div>
-              <div className="p-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <KategoriIcon kategori={item.kategori} />
-                  <span className="text-sm text-text/60 capitalize">{item.kategori}</span>
-                </div>
-                <h2 className="font-bold text-lg text-primary mb-2 line-clamp-2 group-hover:text-accent transition-colors">
-                  {item.judul}
-                </h2>
-                <p className="text-text/70 text-sm line-clamp-3 mb-4">{item.deskripsi}</p>
-                <div className="flex items-center gap-2 text-xs text-text/50">
-                  <Calendar className="w-4 h-4" aria-hidden="true" />
-                  <span>{new Date(item.tanggal).toLocaleDateString('id-ID')}</span>
-                </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            )
+          })}
         </div>
       </AnimasiSection>
 
@@ -138,6 +143,7 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
         >
           <button
             type="button"
+            tabIndex={-1}
             aria-label="Tutup detail prestasi"
             onClick={closeModal}
             className="absolute inset-0 h-full w-full cursor-default"
@@ -163,7 +169,7 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
                     aria-label="Tutup detail prestasi"
                     className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-5 h-5" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -172,16 +178,17 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
 
                 <div className="flex items-center gap-2 text-sm text-text/50">
                   <Calendar className="w-4 h-4" aria-hidden="true" />
-                  <span>{new Date(selectedPrestasi.tanggal).toLocaleDateString('id-ID')}</span>
+                  <span>{formatDateID(selectedPrestasi.tanggal)}</span>
                 </div>
               </div>
 
-              {selectedPrestasi.gambar && (
+              {isSafeUrl(selectedPrestasi.gambar) && (
                 <div className="w-full md:w-80 h-64 md:h-80 relative flex-shrink-0">
                   <Image
                     src={selectedPrestasi.gambar}
                     alt={selectedPrestasi.judul}
                     fill
+                    unoptimized={shouldUnoptimizeImage(selectedPrestasi.gambar)}
                     sizes="(max-width: 768px) 100vw, 320px"
                     className="object-cover"
                   />

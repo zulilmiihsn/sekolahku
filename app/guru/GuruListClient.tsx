@@ -4,6 +4,7 @@ import { Search, Users } from 'lucide-react'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
+import { isSafeUrl, shouldUnoptimizeImage } from '../utils/urlHelpers'
 
 export interface PublicGuruItem {
   id: number
@@ -26,10 +27,13 @@ function formatCategoryLabel(key: string): string {
   return CATEGORY_LABELS[key] || key.replace(/_/g, ' ')
 }
 
-function isSafeImage(url?: string): url is string {
-  if (!url) return false
-  const t = url.trim()
-  return t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')
+function compareCategoryKeys(a: string, b: string): number {
+  const ia = CATEGORY_ORDER.indexOf(a)
+  const ib = CATEGORY_ORDER.indexOf(b)
+  if (ia !== -1 && ib !== -1) return ia - ib
+  if (ia !== -1) return -1
+  if (ib !== -1) return 1
+  return a.localeCompare(b)
 }
 
 export default function GuruListClient({ initialGuru }: { initialGuru: PublicGuruItem[] }) {
@@ -42,14 +46,7 @@ export default function GuruListClient({ initialGuru }: { initialGuru: PublicGur
       const key = item.kategori || 'guru'
       counts.set(key, (counts.get(key) ?? 0) + 1)
     }
-    const orderedKeys = Array.from(counts.keys()).sort((a, b) => {
-      const ia = CATEGORY_ORDER.indexOf(a)
-      const ib = CATEGORY_ORDER.indexOf(b)
-      if (ia !== -1 && ib !== -1) return ia - ib
-      if (ia !== -1) return -1
-      if (ib !== -1) return 1
-      return a.localeCompare(b)
-    })
+    const orderedKeys = Array.from(counts.keys()).sort(compareCategoryKeys)
     return orderedKeys.map((key) => ({
       key,
       label: formatCategoryLabel(key),
@@ -76,14 +73,7 @@ export default function GuruListClient({ initialGuru }: { initialGuru: PublicGur
       list.push(item)
       map.set(key, list)
     }
-    return Array.from(map.entries()).sort(([a], [b]) => {
-      const ia = CATEGORY_ORDER.indexOf(a)
-      const ib = CATEGORY_ORDER.indexOf(b)
-      if (ia !== -1 && ib !== -1) return ia - ib
-      if (ia !== -1) return -1
-      if (ib !== -1) return 1
-      return a.localeCompare(b)
-    })
+    return Array.from(map.entries()).sort(([a], [b]) => compareCategoryKeys(a, b))
   }, [filtered])
 
   if (initialGuru.length === 0) {
@@ -166,10 +156,8 @@ export default function GuruListClient({ initialGuru }: { initialGuru: PublicGur
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                 {members.map((item) => {
-                  const safePhoto = isSafeImage(item.foto) ? item.foto : null
-                  const isUnoptimized = safePhoto
-                    ? !safePhoto.startsWith('/') && !safePhoto.includes('.supabase.co')
-                    : false
+                  const safePhoto = isSafeUrl(item.foto) ? item.foto : null
+                  const isUnoptimized = safePhoto ? shouldUnoptimizeImage(safePhoto) : false
                   return (
                     <div
                       key={item.id}

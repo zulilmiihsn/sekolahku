@@ -4,6 +4,7 @@
  * so public storage buckets never need anonymous write policies.
  */
 import { MAX_UPLOAD_BYTES, MAX_VIDEO_UPLOAD_BYTES } from '../../utils/uploadValidation'
+import { tryRefreshSession } from './adminApi'
 
 const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 const ALLOWED_VIDEO_MIME = new Set(['video/mp4', 'video/webm'])
@@ -37,11 +38,22 @@ export async function uploadAdminMedia(
   if (allowVideo) formData.append('allowVideo', '1')
   formData.append('file', file)
 
-  const res = await fetch('/api/upload', {
+  let res = await fetch('/api/upload', {
     method: 'POST',
     credentials: 'include',
     body: formData,
   })
+
+  if (res.status === 401) {
+    const refreshed = await tryRefreshSession()
+    if (refreshed) {
+      res = await fetch('/api/upload', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      })
+    }
+  }
 
   const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
   if (!res.ok || !payload.url) {

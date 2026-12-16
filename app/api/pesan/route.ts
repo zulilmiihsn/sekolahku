@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await query
     if (error) {
       logError('Pesan GET error', error.message, 'API')
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: 'Gagal memuat kotak pesan.' }, { status: 500 })
     }
 
     return NextResponse.json(data || [], { headers: { 'Cache-Control': 'no-store' } })
@@ -123,8 +123,12 @@ export async function PATCH(req: NextRequest) {
       .single()
 
     if (error) {
+      const status = error.code === 'PGRST116' ? 404 : 500
       logError('Pesan PATCH error', error.message, 'API')
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json(
+        { error: status === 404 ? 'Pesan tidak ditemukan.' : 'Gagal memperbarui status pesan.' },
+        { status }
+      )
     }
 
     return NextResponse.json(data)
@@ -145,7 +149,7 @@ export async function DELETE(req: NextRequest) {
     const { error } = await supabaseAdmin.from('Pesan').delete().eq('id', body.id)
     if (error) {
       logError('Pesan DELETE error', error.message, 'API')
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: 'Gagal menghapus pesan.' }, { status: 500 })
     }
     return NextResponse.json({ message: 'Pesan berhasil dihapus.' })
   } catch (error) {

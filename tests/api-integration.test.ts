@@ -476,4 +476,62 @@ describe('API integration: anonymous mutation guard', () => {
     expect(vars['--color-accent']).toBe(DEFAULT_THEME.accent)
     expect(vars['--color-brand-dark']).toBe('#330b17')
   })
+
+  it('rejects protocol-relative URLs, spoofed Supabase hosts, malformed IDs, and HEIC ftyp video headers', async () => {
+    const {
+      formatDateID,
+      isSafeExternalUrl,
+      isSafeUrl,
+      isSupabaseImageHost,
+      parsePositiveIntId,
+      shouldUnoptimizeImage,
+    } = await import('../app/utils/urlHelpers')
+    const { detectVideoSignature } = await import('../app/utils/uploadValidation')
+
+    expect(isSafeUrl('//evil.com/payload.js')).toBe(false)
+    expect(isSafeUrl('javascript:alert(1)')).toBe(false)
+    expect(isSafeUrl('/images/hero.jpg')).toBe(true)
+    expect(isSafeUrl('https://cdn.example.com/a.png')).toBe(true)
+    expect(isSafeExternalUrl('/local')).toBe(false)
+    expect(isSafeExternalUrl('https://instagram.com/sekolah')).toBe(true)
+
+    expect(isSupabaseImageHost('https://evil.com/.supabase.co/a.png')).toBe(false)
+    expect(isSupabaseImageHost('https://abc123.supabase.co/storage/v1/object/public/a.png')).toBe(
+      true
+    )
+    expect(shouldUnoptimizeImage('https://evil.com/.supabase.co/a.png')).toBe(true)
+    expect(shouldUnoptimizeImage('/images/logo.png')).toBe(false)
+
+    expect(parsePositiveIntId('12abc')).toBeNull()
+    expect(parsePositiveIntId('0')).toBeNull()
+    expect(parsePositiveIntId('-5')).toBeNull()
+    expect(parsePositiveIntId('42')).toBe(42)
+
+    expect(formatDateID('2026-03-15')).toBe('15 Maret 2026')
+    expect(formatDateID('not-a-date')).toBe('-')
+
+    // HEIC shares `ftyp` at bytes 4..7 but must not pass as video/mp4
+    const heic = new Uint8Array([
+      0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63, 0, 0, 0, 0,
+    ])
+    const mp4 = new Uint8Array([
+      0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32, 0, 0, 0, 0,
+    ])
+    expect(detectVideoSignature(heic)).toBeNull()
+    expect(detectVideoSignature(mp4)).toEqual({ mime: 'video/mp4', ext: 'mp4' })
+  })
+
+  it('indexes and returns FAQ items by q/a fields in /api/cari', async () => {
+    const { GET: cariGet } = await import('../app/api/cari/route')
+    await withFailingSupabase(async () => {
+      const res = await cariGet(new NextRequest('http://localhost:3000/api/cari?q=beasiswa'))
+      expect(res.status).toBe(200)
+      const json = (await res.json()) as {
+        results: Array<{ type: string; title: string; href: string }>
+      }
+      expect(
+        json.results.some((r) => r.type === 'FAQ' && r.title.toLowerCase().includes('beasiswa'))
+      ).toBe(true)
+    })
+  })
 })

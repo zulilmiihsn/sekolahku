@@ -57,11 +57,15 @@ export default function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
 
   useEffect(() => {
     inputRef.current?.focus()
+    document.body.style.overflow = 'hidden'
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = ''
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [onClose])
 
   useEffect(() => {
@@ -87,7 +91,9 @@ export default function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
       } catch {
         // Ignore aborted or transient fetch errors during typing
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
       }
     }, 200)
 
@@ -111,6 +117,7 @@ export default function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
     >
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Tutup pencarian"
         onClick={onClose}
         className="fixed inset-0 cursor-default"
@@ -129,6 +136,7 @@ export default function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
           <input
             ref={inputRef}
             type="search"
+            aria-label="Cari berita, guru, program, fasilitas, agenda, atau FAQ"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {

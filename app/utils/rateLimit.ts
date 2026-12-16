@@ -72,32 +72,36 @@ class UpstashRestStore implements RateLimitStore {
 
   async increment(key: string, maxRequests: number, windowMs: number): Promise<RateLimitResult> {
     const windowSec = Math.max(1, Math.ceil(windowMs / 1000))
-    const res = await fetch(`${this.url}/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify([
-        ['INCR', `rl:${key}`],
-        ['PEXPIRE', `rl:${key}`, windowMs, 'NX'],
-        ['PTTL', `rl:${key}`],
-      ]),
-    })
+    try {
+      const res = await fetch(`${this.url}/pipeline`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([
+          ['INCR', `rl:${key}`],
+          ['PEXPIRE', `rl:${key}`, windowMs, 'NX'],
+          ['PTTL', `rl:${key}`],
+        ]),
+      })
 
-    if (!res.ok) {
+      if (!res.ok) {
+        return incrementMemory(key, maxRequests, windowMs)
+      }
+
+      const payload = (await res.json()) as Array<{ result?: number }>
+      const count = Number(payload[0]?.result ?? 1)
+      const ttlMs = Number(payload[2]?.result ?? windowSec * 1000)
+      const resetTime = Date.now() + (ttlMs > 0 ? ttlMs : windowMs)
+
+      return {
+        allowed: count <= maxRequests,
+        remaining: Math.max(0, maxRequests - count),
+        resetTime,
+      }
+    } catch {
       return incrementMemory(key, maxRequests, windowMs)
-    }
-
-    const payload = (await res.json()) as Array<{ result?: number }>
-    const count = Number(payload[0]?.result ?? 1)
-    const ttlMs = Number(payload[2]?.result ?? windowSec * 1000)
-    const resetTime = Date.now() + (ttlMs > 0 ? ttlMs : windowMs)
-
-    return {
-      allowed: count <= maxRequests,
-      remaining: Math.max(0, maxRequests - count),
-      resetTime,
     }
   }
 }
@@ -150,7 +154,6 @@ export async function checkDistributedRateLimit(
 }
 
 export const rateLimits = {
-  api: rateLimit('api', 100, 15 * 60 * 1000),
   login: rateLimit('login', 5, 15 * 60 * 1000),
   refresh: rateLimit('refresh', 20, 15 * 60 * 1000),
   pendaftaran: rateLimit('pendaftaran', 10, 15 * 60 * 1000),

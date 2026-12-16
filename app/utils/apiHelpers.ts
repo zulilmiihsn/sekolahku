@@ -7,7 +7,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 import type { ZodSchema } from 'zod'
 import { guardAdmin } from './auth'
 import type { JWTPayload } from './jwt'
-import { rateLimits } from './rateLimit'
+import { checkDistributedRateLimit } from './rateLimit'
 
 export function parsePagination(searchParams: URLSearchParams, defaultLimit = 12, maxLimit = 50) {
   const rawPage = Number.parseInt(searchParams.get('page') || '1', 10)
@@ -24,7 +24,7 @@ export function parsePagination(searchParams: URLSearchParams, defaultLimit = 12
 export async function guardAdminRequest(
   req: NextRequest
 ): Promise<{ user: JWTPayload; response: null } | { user: null; response: NextResponse }> {
-  const limited = rateLimits.admin(req)
+  const limited = await checkDistributedRateLimit(req, 'admin', 60, 5 * 60 * 1000)
   if (limited) return { user: null, response: limited }
   return guardAdmin(req)
 }

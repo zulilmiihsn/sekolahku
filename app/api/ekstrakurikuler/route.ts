@@ -7,6 +7,7 @@ import {
   parseValidatedBody,
 } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
+import { revalidatePublicPaths } from '../../utils/revalidate'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import { supabase } from '../../utils/supabaseClient'
 
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
     logError('Ekstrakurikuler POST error', error.message, 'API')
     return NextResponse.json({ error: 'Gagal menambahkan ekstrakurikuler' }, { status: 500 })
   }
+  revalidatePublicPaths(['/', '/ekstrakurikuler'])
   return NextResponse.json(data?.[0] || {}, { status: 201 })
 }
 
@@ -114,6 +116,7 @@ export async function PUT(req: NextRequest) {
     logError('Ekstrakurikuler PUT error', error.message, 'API')
     return NextResponse.json({ error: 'Gagal memperbarui ekstrakurikuler' }, { status: 500 })
   }
+  revalidatePublicPaths(['/', '/ekstrakurikuler'])
   return NextResponse.json(data?.[0] || {})
 }
 
@@ -134,5 +137,6 @@ export async function DELETE(req: NextRequest) {
     logError('Ekstrakurikuler DELETE error', error.message, 'API')
     return NextResponse.json({ error: 'Gagal menghapus ekstrakurikuler' }, { status: 500 })
   }
+  revalidatePublicPaths(['/', '/ekstrakurikuler'])
   return NextResponse.json({ success: true })
 }

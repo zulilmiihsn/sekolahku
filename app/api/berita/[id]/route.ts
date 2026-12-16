@@ -6,6 +6,7 @@ import { logError } from '../../../utils/logger'
 import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { supabaseAdmin } from '../../../utils/supabaseAdmin'
 import { supabase } from '../../../utils/supabaseClient'
+import { parsePositiveIntId } from '../../../utils/urlHelpers'
 
 const updateBeritaSchema = z.object({
   judul: z.string().trim().min(2).max(200).optional(),
@@ -16,8 +17,8 @@ const updateBeritaSchema = z.object({
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const numericId = Number.parseInt(id, 10)
-  if (!Number.isFinite(numericId) || numericId <= 0) {
+  const numericId = parsePositiveIntId(id)
+  if (!numericId) {
     return NextResponse.json({ error: 'ID berita tidak valid' }, { status: 400 })
   }
 
@@ -60,10 +61,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   if (response) return response
 
   const { id } = await params
+  const numericId = parsePositiveIntId(id)
+  if (!numericId) {
+    return NextResponse.json({ error: 'ID berita tidak valid' }, { status: 400 })
+  }
+
   const { data, error } = await supabaseAdmin
     .from('Berita')
     .update(body)
-    .eq('id', id)
+    .eq('id', numericId)
     .select('id, judul, deskripsi, gambar, tanggal, konten')
 
   if (error) {
@@ -71,8 +77,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: 'Gagal memperbarui berita' }, { status: 500 })
   }
 
-  revalidatePublicPaths(['/', '/berita', `/berita/${id}`, '/sitemap.xml'])
-  return NextResponse.json(data?.[0] || {})
+  if (!data || data.length === 0) {
+    return NextResponse.json({ error: 'Berita tidak ditemukan' }, { status: 404 })
+  }
+
+  revalidatePublicPaths(['/', '/berita', `/berita/${numericId}`, '/sitemap.xml'])
+  return NextResponse.json(data[0])
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -80,12 +90,17 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   if (authRes) return authRes
 
   const { id } = await params
-  const { error } = await supabaseAdmin.from('Berita').delete().eq('id', id)
+  const numericId = parsePositiveIntId(id)
+  if (!numericId) {
+    return NextResponse.json({ error: 'ID berita tidak valid' }, { status: 400 })
+  }
+
+  const { error } = await supabaseAdmin.from('Berita').delete().eq('id', numericId)
   if (error) {
     logError('Berita DELETE error', error.message, 'API')
     return NextResponse.json({ error: 'Gagal menghapus berita' }, { status: 500 })
   }
 
-  revalidatePublicPaths(['/', '/berita', `/berita/${id}`, '/sitemap.xml'])
+  revalidatePublicPaths(['/', '/berita', `/berita/${numericId}`, '/sitemap.xml'])
   return NextResponse.json({ success: true })
 }

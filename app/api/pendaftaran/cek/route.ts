@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { parseValidatedBody } from '../../../utils/apiHelpers'
 import { logError } from '../../../utils/logger'
 import { formatRegistrationCode, parseRegistrationCode } from '../../../utils/pendaftaranHelpers'
-import { rateLimits } from '../../../utils/rateLimit'
+import { checkDistributedRateLimit } from '../../../utils/rateLimit'
 import { supabaseAdmin } from '../../../utils/supabaseAdmin'
 
 const cekStatusSchema = z.object({
@@ -17,7 +17,7 @@ const cekStatusSchema = z.object({
  * info without exposing parent phone/address PII.
  */
 export async function POST(req: NextRequest) {
-  const limited = rateLimits.pendaftaran(req)
+  const limited = await checkDistributedRateLimit(req, 'pendaftaran', 10, 15 * 60 * 1000)
   if (limited) return limited
 
   const { data: body, response } = await parseValidatedBody(req, cekStatusSchema)
@@ -36,7 +36,6 @@ export async function POST(req: NextRequest) {
       .from('Pendaftaran')
       .select('id, nama_lengkap, email, status, created_at')
       .eq('id', id)
-      .ilike('email', body.email)
       .maybeSingle()
 
     if (error) {
@@ -44,7 +43,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Gagal memeriksa status pendaftaran' }, { status: 500 })
     }
 
-    if (!data) {
+    if (!data || data.email.trim().toLowerCase() !== body.email.trim().toLowerCase()) {
       return NextResponse.json(
         { error: 'Data pendaftaran tidak ditemukan. Periksa kode dan email Anda.' },
         { status: 404 }

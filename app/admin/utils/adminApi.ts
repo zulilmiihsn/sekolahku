@@ -9,7 +9,7 @@
 
 let inflightRefresh: Promise<boolean> | null = null
 
-async function tryRefreshSession(): Promise<boolean> {
+export async function tryRefreshSession(): Promise<boolean> {
   if (!inflightRefresh) {
     inflightRefresh = fetch('/api/refresh', {
       method: 'POST',

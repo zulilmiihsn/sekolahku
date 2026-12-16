@@ -42,7 +42,12 @@ const kategoriItemSchema = z.object({
   key: z.string().trim().min(1).max(60),
   label: z.string().trim().min(1).max(100),
   deskripsi: z.string().trim().max(300).optional().default(''),
-  warna: z.string().trim().max(30).optional().default('#3B82F6'),
+  warna: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Format warna harus #RRGGBB')
+    .optional()
+    .default('#3B82F6'),
 })
 
 const kategoriBodySchema = z.union([

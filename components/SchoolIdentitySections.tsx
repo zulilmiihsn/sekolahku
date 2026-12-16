@@ -1,15 +1,4 @@
-import {
-  ArrowRight,
-  Award,
-  BookOpen,
-  Calendar,
-  ExternalLink,
-  FileDown,
-  Megaphone,
-  Quote,
-  ShieldCheck,
-  User,
-} from 'lucide-react'
+import { ArrowRight, Calendar, ExternalLink, FileDown, Megaphone, Quote, User } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type {
@@ -18,35 +7,26 @@ import type {
   IdentitasSekolah,
   TestimoniItem,
 } from '../app/utils/defaults'
-
-function sanitizeHref(raw: string): string | null {
-  const trimmed = raw.trim()
-  if (!trimmed) return null
-  if (trimmed.startsWith('/') || trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
-    return trimmed
-  }
-  return null
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('')
-}
+import {
+  getInitials,
+  isSafeExternalUrl,
+  sanitizeHref,
+  shouldUnoptimizeImage,
+} from '../app/utils/urlHelpers'
 
 export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah }) {
   if (!identitas.pengumumanAktif || !identitas.pengumumanTeks.trim()) return null
   const href = sanitizeHref(identitas.pengumumanLink)
-  const isExternal = href ? href.startsWith('http://') || href.startsWith('https://') : false
+  const isExternal = isSafeExternalUrl(href)
 
   return (
     <div className="bg-primary text-white border-b border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm">
         <div className="flex items-start sm:items-center gap-2.5">
-          <Megaphone className="w-4 h-4 text-sky-200 flex-shrink-0 mt-0.5 sm:mt-0" />
+          <Megaphone
+            className="w-4 h-4 text-sky-200 flex-shrink-0 mt-0.5 sm:mt-0"
+            aria-hidden="true"
+          />
           <p className="font-medium leading-snug text-white/95">{identitas.pengumumanTeks}</p>
         </div>
         {href &&
@@ -58,7 +38,7 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
               className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition active:scale-[0.98] flex-shrink-0"
             >
               Selengkapnya
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           ) : (
             <Link
@@ -66,7 +46,7 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
               className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition active:scale-[0.98] flex-shrink-0"
             >
               Selengkapnya
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           ))}
       </div>
@@ -74,72 +54,10 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
   )
 }
 
-export function SchoolIdentityBadges({ identitas }: { identitas: IdentitasSekolah }) {
-  const badges = [
-    {
-      key: 'npsn',
-      label: 'NPSN Resmi',
-      value: identitas.npsn || '-',
-      sub: 'Terdaftar di Dapodik Kemendikbud',
-      icon: ShieldCheck,
-    },
-    {
-      key: 'akreditasi',
-      label: 'Status Akreditasi',
-      value: identitas.akreditasi || '-',
-      sub: identitas.tahunAkreditasi
-        ? `BAN-S/M · Berlaku sejak ${identitas.tahunAkreditasi}`
-        : 'Terakreditasi BAN-S/M',
-      icon: Award,
-    },
-    {
-      key: 'kurikulum',
-      label: 'Kurikulum Aktif',
-      value: identitas.kurikulum || '-',
-      sub: 'Pembelajaran berbasis kompetensi & karakter',
-      icon: BookOpen,
-    },
-  ]
-
-  return (
-    <section
-      aria-label="Identitas resmi sekolah"
-      className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
-    >
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-        {badges.map((badge, idx) => {
-          const Icon = badge.icon
-          const colSpan =
-            idx === 1 ? 'md:col-span-5' : idx === 0 ? 'md:col-span-3' : 'md:col-span-4'
-          return (
-            <div
-              key={badge.key}
-              className={`${colSpan} bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex items-start gap-4`}
-            >
-              <Icon
-                className="w-5 h-5 text-primary mt-0.5 flex-shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500">{badge.label}</p>
-                <p className="text-lg font-bold text-slate-900 mt-0.5 truncate">{badge.value}</p>
-                <p className="text-xs text-slate-500 mt-1">{badge.sub}</p>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
 export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSekolah }) {
   if (!identitas.kepsekSambutan.trim()) return null
   const safePhoto = sanitizeHref(identitas.kepsekFoto)
-  const isUnoptimized = safePhoto
-    ? !safePhoto.startsWith('/') && !safePhoto.includes('.supabase.co')
-    : false
+  const isUnoptimized = safePhoto ? shouldUnoptimizeImage(safePhoto) : false
 
   return (
     <section
@@ -239,7 +157,7 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
             <article key={item.id} className="relative flex flex-col">
               <div className="flex items-center gap-3 mb-4 relative z-10">
                 <span className="w-9 h-9 rounded-full bg-white border-2 border-primary text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
-                  0{idx + 1}
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
                   <Calendar className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
@@ -321,8 +239,8 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {dokumen.map((doc) => {
-          const href = sanitizeHref(doc.url) || '/'
-          const isExternal = href.startsWith('http://') || href.startsWith('https://')
+          const href = sanitizeHref(doc.url, '/')
+          const isExternal = isSafeExternalUrl(href)
 
           return isExternal ? (
             <a key={doc.id} href={href} target="_blank" rel="noopener noreferrer">

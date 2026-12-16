@@ -14,7 +14,6 @@ export async function POST() {
     const response = NextResponse.json({ success: true })
     response.cookies.set('access_token', '', CLEAR_COOKIE_OPTIONS)
     response.cookies.set('refresh_token', '', CLEAR_COOKIE_OPTIONS)
-    response.cookies.set('admin_session', '', CLEAR_COOKIE_OPTIONS)
     return response
   } catch (error) {
     logError('Logout error', error instanceof Error ? error.message : String(error), 'AUTH')

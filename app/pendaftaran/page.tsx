@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { queryIdentitasSekolah, queryKontak, querySiteName } from '../utils/queries'
 import PendaftaranClient from './PendaftaranClient'
 
+export const revalidate = 300
+
 export const metadata: Metadata = {
   title: 'Pendaftaran Siswa Baru (PPDB)',
   description:
@@ -15,5 +17,12 @@ export default async function PendaftaranPage() {
     queryKontak(),
   ])
 
-  return <PendaftaranClient siteName={siteName} identitas={identitas} kontak={kontak} />
+  return (
+    <PendaftaranClient
+      siteName={siteName}
+      identitas={identitas}
+      kontak={kontak}
+      academicYear={new Date().getFullYear()}
+    />
+  )
 }

@@ -23,6 +23,7 @@ import {
   type StrukturNode,
   type StrukturTreeNode,
 } from '../../utils/strukturHelpers'
+import { getInitials, isSafeUrl, shouldUnoptimizeImage } from '../../utils/urlHelpers'
 import { AdminButton, AdminFormField, AdminSelect } from './KomponenForm'
 
 interface AdminStrukturEditorProps {
@@ -42,21 +43,6 @@ function generateNodeId(): string {
   return `str-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 }
 
-function getInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((w) => w && !w.endsWith('.'))
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() || '')
-    .join('')
-}
-
-function isSafeImage(url?: string): url is string {
-  if (!url) return false
-  const t = url.trim()
-  return t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')
-}
-
 interface InteractiveBranchProps {
   node: StrukturTreeNode
   selectedId: string | null
@@ -65,9 +51,9 @@ interface InteractiveBranchProps {
   dropTarget: DropTargetState | null
   onSelect: (id: string) => void
   onAddChild: (parentId: string) => void
-  onDragStart: (e: DragEvent<HTMLDivElement>, id: string) => void
-  onDragOverNode: (e: DragEvent<HTMLDivElement>, id: string) => void
-  onDropNode: (e: DragEvent<HTMLDivElement>, id: string) => void
+  onDragStart: (e: DragEvent<HTMLElement>, id: string) => void
+  onDragOverNode: (e: DragEvent<HTMLElement>, id: string) => void
+  onDropNode: (e: DragEvent<HTMLElement>, id: string) => void
   onDragEnd: () => void
 }
 
@@ -91,17 +77,13 @@ function InteractiveTreeBranch({
   const isForbidden = draggedId !== null && forbiddenIds.has(node.id)
   const isDragged = draggedId === node.id
   const activePlacement = dropTarget?.targetId === node.id ? dropTarget.placement : null
-  const safePhoto = isSafeImage(node.foto) ? node.foto : null
-  const isUnoptimized = safePhoto
-    ? !safePhoto.startsWith('/') && !safePhoto.includes('.supabase.co')
-    : false
+  const safePhoto = isSafeUrl(node.foto) ? node.foto : null
+  const isUnoptimized = safePhoto ? shouldUnoptimizeImage(safePhoto) : false
 
   return (
     <div className="flex flex-col items-center">
-      <div
-        role="treeitem"
-        aria-selected={isSelected}
-        tabIndex={0}
+      <article
+        aria-label={`${node.jabatan || 'Jabatan'} — ${node.nama || 'Belum diisi'}`}
         draggable
         onDragStart={(e) => onDragStart(e, node.id)}
         onDragOver={(e) => onDragOverNode(e, node.id)}
@@ -150,8 +132,9 @@ function InteractiveTreeBranch({
 
         <button
           type="button"
+          aria-pressed={isSelected}
           onClick={() => onSelect(node.id)}
-          className="w-full p-3 pr-8 text-left flex items-start gap-2.5 rounded-xl focus:outline-none"
+          className="w-full p-3 pr-8 text-left flex items-start gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <GripVertical
             className={`w-3.5 h-3.5 mt-1 flex-shrink-0 ${
@@ -209,7 +192,7 @@ function InteractiveTreeBranch({
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
-      </div>
+      </article>
 
       {count > 0 && (
         <>
@@ -335,7 +318,7 @@ export default function AdminStrukturEditor({
     }
   }
 
-  const handleDragStart = (e: DragEvent<HTMLDivElement>, id: string) => {
+  const handleDragStart = (e: DragEvent<HTMLElement>, id: string) => {
     e.stopPropagation()
     setDraggedId(id)
     setDropTarget(null)
@@ -343,7 +326,7 @@ export default function AdminStrukturEditor({
     e.dataTransfer.setData('text/plain', id)
   }
 
-  const handleDragOverNode = (e: DragEvent<HTMLDivElement>, targetId: string) => {
+  const handleDragOverNode = (e: DragEvent<HTMLElement>, targetId: string) => {
     e.preventDefault()
     e.stopPropagation()
     if (!draggedId || forbiddenIds.has(targetId)) {
@@ -362,7 +345,7 @@ export default function AdminStrukturEditor({
     }
   }
 
-  const handleDropNode = (e: DragEvent<HTMLDivElement>, targetId: string) => {
+  const handleDropNode = (e: DragEvent<HTMLElement>, targetId: string) => {
     e.preventDefault()
     e.stopPropagation()
     const sourceId = draggedId || e.dataTransfer.getData('text/plain')
@@ -475,7 +458,7 @@ export default function AdminStrukturEditor({
             </AdminButton>
           </div>
         ) : (
-          <div className="overflow-x-auto pb-2" role="tree" aria-label="Bagan struktur organisasi">
+          <section className="overflow-x-auto pb-2" aria-label="Bagan struktur organisasi">
             <div className="inline-flex min-w-full justify-center gap-6 pt-3">
               {roots.map((root) => (
                 <InteractiveTreeBranch
@@ -494,7 +477,7 @@ export default function AdminStrukturEditor({
                 />
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
 
@@ -616,8 +599,7 @@ export default function AdminStrukturEditor({
         </button>
 
         {showList && (
-          <div
-            role="listbox"
+          <ul
             aria-label="Daftar jabatan struktur organisasi"
             className="divide-y divide-gray-100 bg-white"
           >
@@ -625,11 +607,8 @@ export default function AdminStrukturEditor({
               const parent = nodes.find((p) => p.id === node.parentId)
               const isSelected = activeNode?.id === node.id
               return (
-                <div
+                <li
                   key={node.id}
-                  role="option"
-                  aria-selected={isSelected}
-                  tabIndex={0}
                   draggable
                   onDragStart={(e) => handleDragStart(e, node.id)}
                   onDragOver={(e) => handleDragOverNode(e, node.id)}
@@ -641,6 +620,7 @@ export default function AdminStrukturEditor({
                 >
                   <button
                     type="button"
+                    aria-current={isSelected ? 'true' : undefined}
                     onClick={() => setSelectedId(node.id)}
                     className="flex items-center gap-2.5 text-left min-w-0 flex-1"
                   >
@@ -666,12 +646,14 @@ export default function AdminStrukturEditor({
                     variant="danger"
                     size="sm"
                     icon={Trash2}
+                    ariaLabel={`Hapus jabatan ${node.jabatan || 'ini'}`}
+                    title="Hapus jabatan"
                     onClick={() => handleDeleteNode(node.id)}
                   />
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ul>
         )}
       </div>
     </div>

@@ -14,11 +14,16 @@ interface AdminModalProps {
 export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: AdminModalProps) {
   useEffect(() => {
     if (!isOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isOpen, onClose])
 
   if (!isOpen) return null
@@ -39,6 +44,7 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
     >
       <button
         type="button"
+        tabIndex={-1}
         aria-label="Tutup modal"
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default"
@@ -47,7 +53,7 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
         className={`relative bg-white rounded-t-2xl sm:rounded-2xl w-full ${sizeClasses[size]} max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80`}
       >
         <div className="flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 flex-shrink-0">
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 pr-2 truncate">{title}</h3>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 pr-2 truncate">{title}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -110,7 +116,7 @@ export function AdminAlert({ type, children, onClose, className = '' }: AdminAle
       role={type === 'error' ? 'alert' : 'status'}
       className={`flex items-start gap-3 p-4 rounded-lg border ${config.bgColor} ${config.borderColor} ${config.textColor} ${className}`}
     >
-      <Icon className={`w-5 h-5 mt-0.5 flex-shrink-0 ${config.iconColor}`} />
+      <Icon className={`w-5 h-5 mt-0.5 flex-shrink-0 ${config.iconColor}`} aria-hidden="true" />
       <div className="flex-1">{children}</div>
       {onClose && (
         <button
@@ -119,7 +125,7 @@ export function AdminAlert({ type, children, onClose, className = '' }: AdminAle
           aria-label="Tutup notifikasi"
           className={`p-1 hover:bg-black/10 rounded transition-colors ${config.textColor}`}
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       )}
     </div>

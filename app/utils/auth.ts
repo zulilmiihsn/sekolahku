@@ -24,7 +24,12 @@ async function verifyActiveUser(token: string): Promise<JWTPayload | null> {
     return null
   }
 
-  return payload
+  // Always use the live role & username from the database so demoted admins lose privileges immediately.
+  return {
+    ...payload,
+    username: user.username,
+    role: user.role,
+  }
 }
 
 /** Authenticates an incoming API request via httpOnly cookie or Bearer header. */

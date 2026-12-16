@@ -14,9 +14,22 @@ function isStrictDynamicPath(pathname: string): boolean {
   return false
 }
 
+function getSupabaseOrigin(): string {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+  if (raw) {
+    try {
+      return new URL(raw).origin
+    } catch {
+      // Fallback to wildcard subdomain when env URL is absent or invalid
+    }
+  }
+  return 'https://*.supabase.co'
+}
+
 function buildCspHeader(nonce: string, pathname: string): string {
   const isDev = process.env.NODE_ENV === 'development'
   const useStrictNonce = isStrictDynamicPath(pathname)
+  const supabaseOrigin = getSupabaseOrigin()
 
   const scriptSrc = useStrictNonce
     ? isDev
@@ -30,10 +43,11 @@ function buildCspHeader(nonce: string, pathname: string): string {
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com",
-    "media-src 'self' blob: https://*.supabase.co",
+    `img-src 'self' data: blob: ${supabaseOrigin} https://*.tile.openstreetmap.org https://unpkg.com`,
+    `media-src 'self' blob: ${supabaseOrigin}`,
     "font-src 'self' https://fonts.gstatic.com",
-    "connect-src 'self' https://*.supabase.co",
+    `connect-src 'self' ${supabaseOrigin}`,
+    "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

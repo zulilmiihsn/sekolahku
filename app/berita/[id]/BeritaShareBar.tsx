@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, Link2, MessageCircle, Printer } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface BeritaShareBarProps {
   title: string
@@ -10,6 +10,22 @@ interface BeritaShareBarProps {
 
 export default function BeritaShareBar({ title, path }: BeritaShareBarProps) {
   const [copied, setCopied] = useState(false)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const markCopied = () => {
+    setCopied(true)
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      setCopied(false)
+      timerRef.current = null
+    }, 2000)
+  }
 
   const getShareUrl = () => {
     if (typeof window === 'undefined') return path
@@ -20,8 +36,7 @@ export default function BeritaShareBar({ title, path }: BeritaShareBarProps) {
     const url = getShareUrl()
     try {
       await navigator.clipboard.writeText(url)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      markCopied()
     } catch {
       const textarea = document.createElement('textarea')
       textarea.value = url
@@ -31,8 +46,7 @@ export default function BeritaShareBar({ title, path }: BeritaShareBarProps) {
       textarea.select()
       document.execCommand('copy')
       document.body.removeChild(textarea)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      markCopied()
     }
   }
 

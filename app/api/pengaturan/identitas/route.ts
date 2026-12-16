@@ -6,6 +6,25 @@ import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from '../../../utils
 import { logError } from '../../../utils/logger'
 import { revalidatePublicPaths } from '../../../utils/revalidate'
 import { getSettingValueResult, SETTING_KEYS, upsertSettings } from '../../../utils/settingsStore'
+import { isSafeExternalUrl, isSafeUrl } from '../../../utils/urlHelpers'
+
+const optionalSafeUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .default('')
+  .refine((u) => u === '' || isSafeUrl(u), {
+    message: 'URL harus berupa path lokal (/...) atau https:// yang valid',
+  })
+
+const requiredSafeUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(500)
+  .refine((u) => isSafeUrl(u), {
+    message: 'URL dokumen harus diawali / atau https://',
+  })
 
 const agendaItemSchema = z.object({
   id: z.string().min(1).max(60),
@@ -20,14 +39,7 @@ const dokumenItemSchema = z.object({
   judul: z.string().trim().min(1).max(160),
   kategori: z.string().trim().min(1).max(60),
   ukuran: z.string().trim().max(60).optional().default(''),
-  url: z
-    .string()
-    .trim()
-    .min(1)
-    .max(500)
-    .refine((u) => u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'), {
-      message: 'URL dokumen harus diawali / atau https://',
-    }),
+  url: requiredSafeUrlSchema,
 })
 
 const testimoniItemSchema = z.object({
@@ -42,7 +54,7 @@ const strukturNodeSchema = z.object({
   jabatan: z.string().trim().min(1).max(140),
   nama: z.string().trim().min(1).max(140),
   parentId: z.string().trim().max(60).nullable().default(null),
-  foto: z.string().trim().max(500).optional().default(''),
+  foto: optionalSafeUrlSchema.optional().default(''),
 })
 
 const optionalHexColorSchema = z
@@ -58,7 +70,7 @@ const optionalHttpUrlSchema = z
   .trim()
   .max(300)
   .default('')
-  .refine((u) => u === '' || u.startsWith('https://') || u.startsWith('http://'), {
+  .refine((u) => u === '' || isSafeExternalUrl(u), {
     message: 'URL media sosial harus diawali https:// atau http://',
   })
 
@@ -74,31 +86,15 @@ const identitasSchema = z.object({
   kepsekNama: z.string().trim().max(150).default(''),
   kepsekJabatan: z.string().trim().max(100).default('Kepala Sekolah'),
   kepsekSambutan: z.string().trim().max(2000).default(''),
-  kepsekFoto: z.string().trim().max(500).default(''),
-  logoUrl: z
-    .string()
-    .trim()
-    .max(500)
-    .default('')
-    .refine(
-      (u) => u === '' || u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'),
-      { message: 'URL logo sekolah harus diawali /, https://, atau http://' }
-    ),
-  heroMediaUrl: z
-    .string()
-    .trim()
-    .max(500)
-    .default('')
-    .refine(
-      (u) => u === '' || u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'),
-      { message: 'URL background hero harus diawali /, https://, atau http://' }
-    ),
+  kepsekFoto: optionalSafeUrlSchema,
+  logoUrl: optionalSafeUrlSchema,
+  heroMediaUrl: optionalSafeUrlSchema,
   temaPrimary: optionalHexColorSchema,
   temaAccent: optionalHexColorSchema,
   temaDark: optionalHexColorSchema,
   pengumumanAktif: z.boolean().default(false),
   pengumumanTeks: z.string().trim().max(300).default(''),
-  pengumumanLink: z.string().trim().max(200).default('/pendaftaran'),
+  pengumumanLink: optionalSafeUrlSchema.default('/pendaftaran'),
   agenda: z.array(agendaItemSchema).max(30).default([]),
   dokumen: z.array(dokumenItemSchema).max(30).default([]),
   testimoni: z.array(testimoniItemSchema).max(20).default([]),

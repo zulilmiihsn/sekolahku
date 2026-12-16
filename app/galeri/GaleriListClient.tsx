@@ -4,6 +4,7 @@ import { Calendar, Camera, Search } from 'lucide-react'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
+import { formatDateID, isSafeUrl, shouldUnoptimizeImage } from '../utils/urlHelpers'
 
 export interface PublicGaleriItem {
   id: number
@@ -84,45 +85,49 @@ export default function GaleriListClient({ initialGaleri }: { initialGaleri: Pub
       {visible.length > 0 ? (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visible.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white/80 backdrop-blur-md rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all"
-              >
-                <div className="aspect-video relative overflow-hidden bg-gray-100">
-                  {item.foto ? (
-                    <Image
-                      src={item.foto}
-                      alt={item.judul}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Camera className="w-10 h-10 text-gray-300" aria-hidden="true" />
-                    </div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-gray-500 mb-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                      {item.tanggal ? new Date(item.tanggal).toLocaleDateString('id-ID') : '-'}
-                    </span>
-                    {item.kategori && (
-                      <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary capitalize">
-                        {item.kategori}
-                      </span>
+            {visible.map((item) => {
+              const safeImg = isSafeUrl(item.foto) ? item.foto : null
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white/80 backdrop-blur-md rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all"
+                >
+                  <div className="aspect-video relative overflow-hidden bg-gray-100">
+                    {safeImg ? (
+                      <Image
+                        src={safeImg}
+                        alt={item.judul}
+                        fill
+                        unoptimized={shouldUnoptimizeImage(safeImg)}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Camera className="w-10 h-10 text-gray-300" aria-hidden="true" />
+                      </div>
                     )}
                   </div>
-                  <h2 className="font-bold text-primary text-base line-clamp-1 mb-1">
-                    {item.judul}
-                  </h2>
-                  <p className="text-sm text-text/70 line-clamp-2">{item.deskripsi}</p>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-gray-500 mb-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                        {item.tanggal ? formatDateID(item.tanggal) : '-'}
+                      </span>
+                      {item.kategori && (
+                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary capitalize">
+                          {item.kategori}
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="font-bold text-primary text-base line-clamp-1 mb-1">
+                      {item.judul}
+                    </h2>
+                    <p className="text-sm text-text/70 line-clamp-2">{item.deskripsi}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           {totalPages > 1 && (

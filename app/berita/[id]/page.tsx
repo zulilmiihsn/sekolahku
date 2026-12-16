@@ -13,9 +13,15 @@ import {
   queryKontak,
   querySiteName,
 } from '../../utils/queries'
+import {
+  formatDateID,
+  isSafeUrl,
+  parsePositiveIntId,
+  shouldUnoptimizeImage,
+} from '../../utils/urlHelpers'
 import BeritaShareBar from './BeritaShareBar'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 function estimateReadingMinutes(text: string): number {
   const words = text
@@ -26,20 +32,14 @@ function estimateReadingMinutes(text: string): number {
   return Math.max(1, Math.ceil(words / 200))
 }
 
-function isSafeImage(url?: string | null): url is string {
-  if (!url) return false
-  const t = url.trim()
-  return t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
   const { id } = await params
-  const numericId = Number.parseInt(id, 10)
-  if (!Number.isFinite(numericId)) return { title: 'Berita Tidak Ditemukan' }
+  const numericId = parsePositiveIntId(id)
+  if (!numericId) return { title: 'Berita Tidak Ditemukan' }
 
   const berita = await queryBeritaById(numericId)
   if (!berita) return { title: 'Berita Tidak Ditemukan' }
@@ -65,8 +65,8 @@ export async function generateMetadata({
 
 export default async function DetailBerita({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const numericId = Number.parseInt(id, 10)
-  if (!Number.isFinite(numericId)) notFound()
+  const numericId = parsePositiveIntId(id)
+  if (!numericId) notFound()
 
   const [berita, recentBerita, siteName, identitas, kontak] = await Promise.all([
     queryBeritaById(numericId),
@@ -79,16 +79,10 @@ export default async function DetailBerita({ params }: { params: Promise<{ id: s
 
   const content = berita.konten || berita.deskripsi || ''
   const readMinutes = estimateReadingMinutes(content)
-  const formattedDate = new Date(berita.tanggal).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  const formattedDate = formatDateID(berita.tanggal)
   const related = recentBerita.filter((item) => item.id !== berita.id).slice(0, 3)
-  const heroImage = isSafeImage(berita.gambar) ? berita.gambar : null
-  const heroUnoptimized = heroImage
-    ? !heroImage.startsWith('/') && !heroImage.includes('.supabase.co')
-    : false
+  const heroImage = isSafeUrl(berita.gambar) ? berita.gambar : null
+  const heroUnoptimized = heroImage ? shouldUnoptimizeImage(heroImage) : false
 
   const articleLd = {
     '@context': 'https://schema.org',
@@ -194,10 +188,8 @@ export default async function DetailBerita({ params }: { params: Promise<{ id: s
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {related.map((item) => {
-                  const thumb = isSafeImage(item.gambar) ? item.gambar : null
-                  const thumbUnopt = thumb
-                    ? !thumb.startsWith('/') && !thumb.includes('.supabase.co')
-                    : false
+                  const thumb = isSafeUrl(item.gambar) ? item.gambar : null
+                  const thumbUnopt = thumb ? shouldUnoptimizeImage(thumb) : false
                   return (
                     <Link
                       key={item.id}

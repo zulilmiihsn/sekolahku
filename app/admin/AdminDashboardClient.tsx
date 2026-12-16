@@ -24,28 +24,83 @@ import {
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { LoadingSpinner } from '../../components/LoadingSpinner'
 import SchoolLogoMark from '../../components/SchoolLogoMark'
 import { clientFetchSiteName } from '../utils/api'
 import { adminFetch, adminJsonInit } from './utils/adminApi'
 
-const AdminOverview = dynamic(() => import('./components/AdminOverview'), { ssr: false })
-const AdminPendaftaran = dynamic(() => import('./components/AdminPendaftaran'), { ssr: false })
-const AdminPesan = dynamic(() => import('./components/AdminPesan'), { ssr: false })
-const AdminIdentitas = dynamic(() => import('./components/AdminIdentitas'), { ssr: false })
-const AdminFaq = dynamic(() => import('./components/AdminFaq'), { ssr: false })
-const AdminBerita = dynamic(() => import('./components/AdminBerita'), { ssr: false })
-const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), { ssr: false })
-const AdminPrestasi = dynamic(() => import('./components/AdminPrestasi'), { ssr: false })
-const AdminGaleri = dynamic(() => import('./components/AdminGaleri'), { ssr: false })
+function TabLoadingFallback() {
+  return (
+    <div className="py-16 flex justify-center">
+      <LoadingSpinner />
+    </div>
+  )
+}
+
+const AdminOverview = dynamic(() => import('./components/AdminOverview'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminPendaftaran = dynamic(() => import('./components/AdminPendaftaran'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminPesan = dynamic(() => import('./components/AdminPesan'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminIdentitas = dynamic(() => import('./components/AdminIdentitas'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminFaq = dynamic(() => import('./components/AdminFaq'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminBerita = dynamic(() => import('./components/AdminBerita'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminFasilitas = dynamic(() => import('./components/AdminFasilitas'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminPrestasi = dynamic(() => import('./components/AdminPrestasi'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminGaleri = dynamic(() => import('./components/AdminGaleri'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
 const AdminEkstrakurikuler = dynamic(() => import('./components/AdminEkstrakurikuler'), {
   ssr: false,
+  loading: TabLoadingFallback,
 })
-const AdminProfil = dynamic(() => import('./components/AdminProfil'), { ssr: false })
-const AdminProgram = dynamic(() => import('./components/AdminProgram'), { ssr: false })
-const AdminTentang = dynamic(() => import('./components/AdminTentang'), { ssr: false })
-const AdminGuru = dynamic(() => import('./components/AdminGuru'), { ssr: false })
-const AdminKategoriGuru = dynamic(() => import('./components/AdminKategoriGuru'), { ssr: false })
-const AdminKontak = dynamic(() => import('./components/AdminKontak'), { ssr: false })
+const AdminProfil = dynamic(() => import('./components/AdminProfil'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminProgram = dynamic(() => import('./components/AdminProgram'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminTentang = dynamic(() => import('./components/AdminTentang'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminGuru = dynamic(() => import('./components/AdminGuru'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminKategoriGuru = dynamic(() => import('./components/AdminKategoriGuru'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
+const AdminKontak = dynamic(() => import('./components/AdminKontak'), {
+  ssr: false,
+  loading: TabLoadingFallback,
+})
 
 interface AdminMenuGroup {
   heading: string
@@ -98,15 +153,19 @@ export default function AdminDashboardClient({
   initialLogoUrl = '',
 }: AdminDashboardClientProps) {
   const [siteName, setSiteName] = useState(initialSiteName)
-  const [logoUrl] = useState(initialLogoUrl)
+  const logoUrl = initialLogoUrl
   const [activeTab, setActiveTab] = useState('dashboard')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     if (initialSiteName && initialSiteName !== 'Sekolah Modern') return
+    let mounted = true
     clientFetchSiteName().then((name) => {
-      setSiteName(name)
+      if (mounted) setSiteName(name)
     })
+    return () => {
+      mounted = false
+    }
   }, [initialSiteName])
 
   useEffect(() => {
@@ -215,46 +274,45 @@ export default function AdminDashboardClient({
         {renderSidebarFooter()}
       </aside>
 
-      {/* Mobile Drawer Backdrop */}
+      {/* Mobile Drawer Backdrop & Panel (only mounted while open to avoid off-screen tab traps) */}
       {isMobileMenuOpen && (
-        <button
-          type="button"
-          aria-label="Tutup menu admin"
-          className="lg:hidden fixed inset-0 z-40 bg-slate-900/50"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Mobile Drawer */}
-      <aside
-        aria-label="Navigasi admin mobile"
-        className={`lg:hidden fixed top-0 left-0 h-[100dvh] w-72 max-w-[85vw] bg-white shadow-2xl z-50 transform transition-transform duration-200 ease-out flex flex-col ${
-          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/80 flex-shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <SchoolLogoMark
-              logoUrl={logoUrl}
-              alt={`Logo ${siteName}`}
-              className="w-7 h-7 text-primary flex-shrink-0"
-            />
-            <span className="font-bold text-sm text-brand-dark truncate">
-              {siteName || 'Sekolah Modern'}
-            </span>
-          </div>
+        <>
           <button
             type="button"
+            tabIndex={-1}
+            aria-label="Tutup menu admin"
+            className="lg:hidden fixed inset-0 z-40 bg-slate-900/50"
             onClick={() => setIsMobileMenuOpen(false)}
-            aria-label="Tutup menu navigasi"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+          />
+          <aside
+            aria-label="Navigasi admin mobile"
+            className="lg:hidden fixed top-0 left-0 h-[100dvh] w-72 max-w-[85vw] bg-white shadow-2xl z-50 flex flex-col animate-page-enter"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
-        {renderSidebarNav(true)}
-        {renderSidebarFooter()}
-      </aside>
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/80 flex-shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <SchoolLogoMark
+                  logoUrl={logoUrl}
+                  alt={`Logo ${siteName}`}
+                  className="w-7 h-7 text-primary flex-shrink-0"
+                />
+                <span className="font-bold text-sm text-brand-dark truncate">
+                  {siteName || 'Sekolah Modern'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Tutup menu navigasi"
+                className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            {renderSidebarNav(true)}
+            {renderSidebarFooter()}
+          </aside>
+        </>
+      )}
 
       {/* Main Content Column (Single Unified Sticky Topbar — No Double Header on Mobile) */}
       <div className="flex-1 min-w-0 flex flex-col">

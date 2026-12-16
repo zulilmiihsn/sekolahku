@@ -1,8 +1,9 @@
 /**
  * Public queries backed by the Setting table (site name, contact info,
- * FAQ list). Split from `contentQueries` because these read key/value
- * settings via `settingsStore` rather than entity tables.
+ * FAQ list, school identity). Wrapped with React `cache()` so layout,
+ * metadata, and page components share one DB round-trip per render.
  */
+import { cache } from 'react'
 import {
   DEFAULT_FAQ_ITEMS,
   DEFAULT_IDENTITAS_SEKOLAH,
@@ -27,7 +28,13 @@ export interface KontakInfo {
   lng: string
 }
 
-export async function querySiteName(): Promise<string> {
+export interface FaqItem {
+  id: number
+  q: string
+  a: string
+}
+
+export const querySiteName = cache(async (): Promise<string> => {
   try {
     const val = await getSettingValue(SETTING_KEYS.siteName)
     return val || DEFAULT_SITE_NAME
@@ -39,9 +46,9 @@ export async function querySiteName(): Promise<string> {
     )
     return DEFAULT_SITE_NAME
   }
-}
+})
 
-export async function queryKontak(): Promise<KontakInfo> {
+export const queryKontak = cache(async (): Promise<KontakInfo> => {
   try {
     const map = await getSettingValues(KONTAK_PUBLIC_KEYS)
     return {
@@ -59,23 +66,23 @@ export async function queryKontak(): Promise<KontakInfo> {
     )
     return { ...DEFAULT_KONTAK }
   }
-}
+})
 
-export async function queryFaq() {
+export const queryFaq = cache(async (): Promise<FaqItem[]> => {
   try {
     const raw = await getSettingValue(SETTING_KEYS.faqList)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as FaqItem[]
     }
     return DEFAULT_FAQ_ITEMS
   } catch (error) {
     logError('queryFaq exception', error instanceof Error ? error.message : String(error), 'QUERY')
     return DEFAULT_FAQ_ITEMS
   }
-}
+})
 
-export async function queryIdentitasSekolah(): Promise<IdentitasSekolah> {
+export const queryIdentitasSekolah = cache(async (): Promise<IdentitasSekolah> => {
   try {
     const raw = await getSettingValue(SETTING_KEYS.identitasSekolah)
     if (raw) {
@@ -103,4 +110,4 @@ export async function queryIdentitasSekolah(): Promise<IdentitasSekolah> {
     )
     return DEFAULT_IDENTITAS_SEKOLAH
   }
-}
+})

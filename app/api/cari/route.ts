@@ -64,8 +64,130 @@ const STATIC_PAGES: SearchResultItem[] = [
   },
 ]
 
-function matchesQuery(q: string, ...fields: Array<string | null | undefined>): boolean {
-  return fields.some((field) => field?.toLowerCase().includes(q))
+const CORPUS_TTL_MS = 30_000
+let cachedCorpus: { expiresAt: number; items: SearchResultItem[] } | null = null
+
+async function loadSearchCorpus(): Promise<SearchResultItem[]> {
+  const now = Date.now()
+  if (cachedCorpus && cachedCorpus.expiresAt > now) {
+    return cachedCorpus.items
+  }
+
+  const [berita, guru, program, fasilitas, ekskul, prestasi, faq, identitas] = await Promise.all([
+    queryBeritaList(50),
+    queryGuru(),
+    queryProgram(),
+    queryFasilitas(),
+    queryEkstrakurikuler(),
+    queryPrestasi(),
+    queryFaq(),
+    queryIdentitasSekolah(),
+  ])
+
+  const items: SearchResultItem[] = [...STATIC_PAGES]
+
+  for (const item of berita) {
+    items.push({
+      id: `berita-${item.id}`,
+      type: 'Berita',
+      title: item.judul,
+      subtitle: item.deskripsi || 'Berita & Pengumuman Sekolah',
+      href: `/berita/${item.id}`,
+    })
+  }
+
+  for (const node of identitas.struktur) {
+    items.push({
+      id: `struktur-${node.id}`,
+      type: 'Struktur',
+      title: `${node.jabatan} — ${node.nama}`,
+      subtitle: 'Susunan Struktur Organisasi Sekolah',
+      href: '/guru',
+    })
+  }
+
+  for (const item of guru) {
+    items.push({
+      id: `guru-${item.id}`,
+      type: 'Guru & Staff',
+      title: item.nama,
+      subtitle: item.jabatan,
+      href: '/guru',
+    })
+  }
+
+  for (const item of program) {
+    items.push({
+      id: `program-${item.id}`,
+      type: 'Program',
+      title: item.nama,
+      subtitle: item.deskripsi || 'Program Unggulan Sekolah',
+      href: '/program',
+    })
+  }
+
+  for (const item of fasilitas) {
+    items.push({
+      id: `fasilitas-${item.id}`,
+      type: 'Fasilitas',
+      title: item.nama,
+      subtitle: item.kategori || item.deskripsi || 'Fasilitas Kampus',
+      href: '/fasilitas',
+    })
+  }
+
+  for (const item of ekskul) {
+    items.push({
+      id: `ekskul-${item.id}`,
+      type: 'Ekstrakurikuler',
+      title: item.nama,
+      subtitle: item.kategori || item.deskripsi || 'Kegiatan Ekstrakurikuler',
+      href: '/ekstrakurikuler',
+    })
+  }
+
+  for (const item of prestasi) {
+    items.push({
+      id: `prestasi-${item.id}`,
+      type: 'Prestasi',
+      title: item.judul,
+      subtitle: item.tingkat || item.deskripsi || 'Prestasi Siswa',
+      href: '/prestasi',
+    })
+  }
+
+  for (const item of faq) {
+    items.push({
+      id: `faq-${item.id}`,
+      type: 'FAQ',
+      title: item.q,
+      subtitle: item.a,
+      href: '/tanya-jawab',
+    })
+  }
+
+  for (const item of identitas.agenda) {
+    items.push({
+      id: `agenda-${item.id}`,
+      type: 'Agenda',
+      title: item.judul,
+      subtitle: `${item.tanggal} · ${item.kategori}`,
+      href: '/dokumen#agenda',
+    })
+  }
+
+  for (const doc of identitas.dokumen) {
+    items.push({
+      id: `dokumen-${doc.id}`,
+      type: 'Dokumen',
+      title: doc.judul,
+      subtitle: doc.kategori,
+      href: '/dokumen#dokumen',
+    })
+  }
+
+  cachedCorpus = { expiresAt: now + CORPUS_TTL_MS, items }
+  return items
 }
 
 export async function GET(req: NextRequest) {
@@ -81,163 +203,19 @@ export async function GET(req: NextRequest) {
   }
 
   const q = rawQ.slice(0, 80).toLowerCase()
+  const corpus = await loadSearchCorpus()
 
-  const [berita, guru, program, fasilitas, ekskul, prestasi, faq, identitas] = await Promise.all([
-    queryBeritaList(30),
-    queryGuru(),
-    queryProgram(),
-    queryFasilitas(),
-    queryEkstrakurikuler(),
-    queryPrestasi(),
-    queryFaq(),
-    queryIdentitasSekolah(),
-  ])
-
-  const results: SearchResultItem[] = []
-
-  for (const page of STATIC_PAGES) {
-    if (matchesQuery(q, page.title, page.subtitle, page.type)) {
-      results.push(page)
-    }
-  }
-
-  for (const item of berita) {
-    if (matchesQuery(q, item.judul, item.deskripsi)) {
-      results.push({
-        id: `berita-${item.id}`,
-        type: 'Berita',
-        title: item.judul,
-        subtitle: item.deskripsi || 'Berita & Pengumuman Sekolah',
-        href: `/berita/${item.id}`,
-      })
-    }
-  }
-
-  for (const node of identitas.struktur) {
-    if (matchesQuery(q, node.jabatan, node.nama)) {
-      results.push({
-        id: `struktur-${node.id}`,
-        type: 'Struktur',
-        title: `${node.jabatan} — ${node.nama}`,
-        subtitle: 'Susunan Struktur Organisasi Sekolah',
-        href: '/guru',
-      })
-    }
-  }
-
-  for (const item of guru as Array<{ id: number; nama: string; jabatan: string }>) {
-    if (matchesQuery(q, item.nama, item.jabatan)) {
-      results.push({
-        id: `guru-${item.id}`,
-        type: 'Guru & Staff',
-        title: item.nama,
-        subtitle: item.jabatan,
-        href: '/guru',
-      })
-    }
-  }
-
-  for (const item of program as Array<{ id: number; nama: string; deskripsi?: string }>) {
-    if (matchesQuery(q, item.nama, item.deskripsi)) {
-      results.push({
-        id: `program-${item.id}`,
-        type: 'Program',
-        title: item.nama,
-        subtitle: item.deskripsi || 'Program Unggulan Sekolah',
-        href: '/program',
-      })
-    }
-  }
-
-  for (const item of fasilitas as Array<{
-    id: number
-    nama: string
-    deskripsi?: string
-    kategori?: string
-  }>) {
-    if (matchesQuery(q, item.nama, item.deskripsi, item.kategori)) {
-      results.push({
-        id: `fasilitas-${item.id}`,
-        type: 'Fasilitas',
-        title: item.nama,
-        subtitle: item.kategori || item.deskripsi || 'Fasilitas Kampus',
-        href: '/fasilitas',
-      })
-    }
-  }
-
-  for (const item of ekskul as Array<{
-    id: number
-    nama: string
-    deskripsi?: string
-    kategori?: string
-  }>) {
-    if (matchesQuery(q, item.nama, item.deskripsi, item.kategori)) {
-      results.push({
-        id: `ekskul-${item.id}`,
-        type: 'Ekstrakurikuler',
-        title: item.nama,
-        subtitle: item.kategori || item.deskripsi || 'Kegiatan Ekstrakurikuler',
-        href: '/ekstrakurikuler',
-      })
-    }
-  }
-
-  for (const item of prestasi as Array<{
-    id: number
-    judul: string
-    deskripsi?: string
-    tingkat?: string
-  }>) {
-    if (matchesQuery(q, item.judul, item.deskripsi, item.tingkat)) {
-      results.push({
-        id: `prestasi-${item.id}`,
-        type: 'Prestasi',
-        title: item.judul,
-        subtitle: item.tingkat || item.deskripsi || 'Prestasi Siswa',
-        href: '/prestasi',
-      })
-    }
-  }
-
-  for (const item of faq) {
-    if (matchesQuery(q, item.pertanyaan, item.jawaban)) {
-      results.push({
-        id: `faq-${item.id}`,
-        type: 'FAQ',
-        title: item.pertanyaan,
-        subtitle: item.jawaban,
-        href: '/tanya-jawab',
-      })
-    }
-  }
-
-  for (const item of identitas.agenda) {
-    if (matchesQuery(q, item.judul, item.tanggal, item.kategori, item.keterangan)) {
-      results.push({
-        id: `agenda-${item.id}`,
-        type: 'Agenda',
-        title: item.judul,
-        subtitle: `${item.tanggal} · ${item.kategori}`,
-        href: '/dokumen#agenda',
-      })
-    }
-  }
-
-  for (const doc of identitas.dokumen) {
-    if (matchesQuery(q, doc.judul, doc.kategori)) {
-      results.push({
-        id: `dokumen-${doc.id}`,
-        type: 'Dokumen',
-        title: doc.judul,
-        subtitle: doc.kategori,
-        href: '/dokumen#dokumen',
-      })
-    }
-  }
+  const results = corpus
+    .filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.subtitle.toLowerCase().includes(q) ||
+        item.type.toLowerCase().includes(q)
+    )
+    .slice(0, 20)
 
   return NextResponse.json(
-    { results: results.slice(0, 20) },
+    { results },
     { headers: { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=60' } }
   )
 }

@@ -169,7 +169,7 @@ export default function AdminPendaftaran() {
       item.status,
       item.created_at,
     ])
-    const csv = [headers, ...rows].map((row) => row.map(sanitizeCsvCell).join(',')).join('\n')
+    const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(sanitizeCsvCell).join(',')).join('\n')}`
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')

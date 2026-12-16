@@ -5,18 +5,11 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
 import type { AgendaItem, DokumenPublikItem } from '../utils/defaults'
+import { sanitizeHref } from '../utils/urlHelpers'
 
 interface DokumenAgendaClientProps {
   agenda: AgendaItem[]
   dokumen: DokumenPublikItem[]
-}
-
-function sanitizeHref(raw: string): string {
-  const t = raw.trim()
-  if (t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')) {
-    return t
-  }
-  return '/'
 }
 
 function DokumenCard({ doc, isExternal }: { doc: DokumenPublikItem; isExternal: boolean }) {
@@ -221,7 +214,7 @@ export default function DokumenAgendaClient({ agenda, dokumen }: DokumenAgendaCl
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredDocs.map((doc) => {
-              const href = sanitizeHref(doc.url)
+              const href = sanitizeHref(doc.url, '/')
               const isExternal = href.startsWith('http://') || href.startsWith('https://')
 
               return isExternal ? (

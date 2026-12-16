@@ -254,7 +254,7 @@ export default async function Home() {
       </Section>
 
       {/* Deep-Blue Contrast Showcase Band — Program Unggulan */}
-      <section id="program" className="bg-[#072B49] text-white py-16 sm:py-24">
+      <section id="program" className="bg-brand-dark text-white py-16 sm:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div className="flex items-center gap-3.5">
@@ -300,7 +300,7 @@ export default async function Home() {
               </div>
               <Link
                 href="/program"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-[#072B49] font-semibold text-sm hover:bg-sky-50 active:scale-[0.98] transition-all flex-shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-brand-dark font-semibold text-sm hover:bg-sky-50 active:scale-[0.98] transition-all flex-shrink-0"
               >
                 Buka Halaman Program
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -346,7 +346,8 @@ export default async function Home() {
       </Section>
 
       <Section id="lokasi" title="Lokasi Sekolah" muted>
-        {kontak.lat && kontak.lng ? (
+        {Number.isFinite(Number.parseFloat(kontak.lat)) &&
+        Number.isFinite(Number.parseFloat(kontak.lng)) ? (
           <div className="space-y-4">
             <div className="relative z-0 isolate rounded-2xl overflow-hidden border border-slate-200/80 bg-white shadow-sm">
               <LazyPetaSekolah

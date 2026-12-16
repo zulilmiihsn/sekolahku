@@ -1,15 +1,9 @@
+import { isSafeUrl } from '../app/utils/urlHelpers'
+
 interface SchoolLogoMarkProps {
   className?: string
   logoUrl?: string
   alt?: string
-}
-
-function resolveSafeLogoUrl(raw?: string): string | null {
-  const t = (raw || '').trim()
-  if (t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')) {
-    return t
-  }
-  return null
 }
 
 /**
@@ -21,7 +15,7 @@ export default function SchoolLogoMark({
   logoUrl,
   alt = 'Logo sekolah',
 }: SchoolLogoMarkProps) {
-  const safeLogo = resolveSafeLogoUrl(logoUrl)
+  const safeLogo = isSafeUrl(logoUrl) ? logoUrl.trim() : null
 
   if (safeLogo) {
     return (

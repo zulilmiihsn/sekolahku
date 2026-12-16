@@ -167,6 +167,7 @@ export default function AdminPesan() {
               />
               <input
                 type="search"
+                aria-label="Cari nama, subjek, atau pesan"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nama, subjek, atau pesan..."
@@ -211,7 +212,7 @@ export default function AdminPesan() {
                           })}
                         </span>
                       </div>
-                      <h4 className="font-bold text-gray-900 mt-1.5">{item.subjek}</h4>
+                      <h3 className="font-bold text-gray-900 mt-1.5">{item.subjek}</h3>
                       <p className="text-xs text-gray-600 mt-0.5">
                         Pengirim: <span className="font-semibold text-gray-800">{item.nama}</span> ·{' '}
                         {item.kontak}
@@ -245,6 +246,8 @@ export default function AdminPesan() {
                         variant="danger"
                         size="sm"
                         icon={Trash2}
+                        ariaLabel={`Hapus pesan ${item.subjek}`}
+                        title="Hapus pesan"
                         loading={busyId === item.id}
                         onClick={() => setConfirmTarget(item)}
                       />

@@ -47,6 +47,7 @@ export default async function GuruPage() {
             siteName={siteName}
             identitas={identitas}
             kontak={kontak}
+            academicYear={new Date().getFullYear()}
           />
 
           {/* Teacher & Staff List (hidden when exporting org chart PDF) */}
