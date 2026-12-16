@@ -32,7 +32,7 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -44,20 +44,20 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
         className="absolute inset-0 h-full w-full cursor-default"
       />
       <div
-        className={`relative bg-white rounded-2xl w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden shadow-2xl`}
+        className={`relative bg-white rounded-t-2xl sm:rounded-2xl w-full ${sizeClasses[size]} max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80`}
       >
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-primary">{title}</h3>
+        <div className="flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 flex-shrink-0">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 pr-2 truncate">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center flex-shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">{children}</div>
       </div>
     </div>
   )

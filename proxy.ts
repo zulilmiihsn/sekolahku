@@ -31,6 +31,7 @@ function buildCspHeader(nonce: string, pathname: string): string {
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com",
+    "media-src 'self' blob: https://*.supabase.co",
     "font-src 'self' https://fonts.gstatic.com",
     "connect-src 'self' https://*.supabase.co",
     "frame-ancestors 'none'",

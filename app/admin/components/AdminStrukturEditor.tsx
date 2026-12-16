@@ -432,9 +432,15 @@ export default function AdminStrukturEditor({
             Tarik Otomatis dari Data Guru
           </AdminButton>
         </div>
-        <p className="text-xs text-gray-500">
-          Seret kartu ke kartu lain untuk ubah atasan, ke sisi kiri/kanan untuk geser urutan, atau
-          klik kartu untuk edit.
+        <p className="text-xs text-slate-500">
+          <span className="hidden md:inline">
+            Seret kartu ke kartu lain untuk ubah atasan, ke sisi kiri/kanan untuk geser urutan, atau
+            klik kartu untuk edit.
+          </span>
+          <span className="md:hidden">
+            Ketuk kartu di bagan untuk edit, lalu gunakan tombol Kiri/Kanan atau dropdown Atasan
+            Langsung.
+          </span>
         </p>
       </div>
 

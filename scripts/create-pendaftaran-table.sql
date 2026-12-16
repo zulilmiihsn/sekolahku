@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS "Pendaftaran" (
   pekerjaan_orang_tua TEXT DEFAULT '',
   alamat_orang_tua TEXT DEFAULT '',
   status TEXT NOT NULL DEFAULT 'pending'
-    CHECK (status IN ('pending', 'verifikasi', 'diterima', 'ditolak')),
+    CHECK (status IN ('pending', 'diproses', 'diterima', 'ditolak')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

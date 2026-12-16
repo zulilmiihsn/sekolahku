@@ -1,6 +1,6 @@
 'use client'
 
-import { Download, GraduationCap, Trash2 } from 'lucide-react'
+import { Download, GraduationCap, Search, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import { logError } from '../../utils/logger'
@@ -42,6 +42,7 @@ export default function AdminPendaftaran() {
   const [items, setItems] = useState<Pendaftar[]>([])
   const [loading, setLoading] = useState(true)
   const [filterStatus, setFilterStatus] = useState<string>('semua')
+  const [searchQuery, setSearchQuery] = useState('')
   const [updatingId, setUpdatingId] = useState<number | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState<{ id: number; nama: string } | null>(null)
@@ -68,10 +69,24 @@ export default function AdminPendaftaran() {
     void fetchPendaftar()
   }, [fetchPendaftar])
 
-  const filtered = useMemo(
-    () => (filterStatus === 'semua' ? items : items.filter((i) => i.status === filterStatus)),
-    [items, filterStatus]
-  )
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return items.filter((item) => {
+      const matchStatus = filterStatus === 'semua' || item.status === filterStatus
+      if (!matchStatus) return false
+      if (!q) return true
+      const kode = (
+        item.kode_pendaftaran || formatRegistrationCode(item.id, item.created_at)
+      ).toLowerCase()
+      return (
+        kode.includes(q) ||
+        item.nama_lengkap.toLowerCase().includes(q) ||
+        item.email.toLowerCase().includes(q) ||
+        (item.asal_sekolah || '').toLowerCase().includes(q) ||
+        item.nama_orang_tua.toLowerCase().includes(q)
+      )
+    })
+  }, [items, filterStatus, searchQuery])
 
   const handleStatusChange = async (id: number, status: PendaftaranStatus) => {
     setUpdatingId(id)
@@ -176,33 +191,51 @@ export default function AdminPendaftaran() {
         description="Tinjau calon siswa baru, perbarui status penerimaan, atau ekspor CSV"
         icon={GraduationCap}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                aria-label="Cari calon siswa PPDB"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari nama, kode, atau asal sekolah..."
+                className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-transparent"
+              />
+            </div>
+
+            <AdminButton
+              size="sm"
+              variant="outline"
+              icon={Download}
+              onClick={handleExportCsv}
+              disabled={filtered.length === 0}
+              className="w-full sm:w-auto"
+            >
+              Export CSV ({filtered.length})
+            </AdminButton>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
             {['semua', ...PENDAFTARAN_STATUSES].map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => setFilterStatus(status)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
                   filterStatus === status
                     ? 'bg-primary text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 {status}
               </button>
             ))}
           </div>
-
-          <AdminButton
-            size="sm"
-            variant="outline"
-            icon={Download}
-            onClick={handleExportCsv}
-            disabled={filtered.length === 0}
-          >
-            Export CSV ({filtered.length})
-          </AdminButton>
         </div>
 
         {filtered.length === 0 ? (
@@ -237,7 +270,7 @@ export default function AdminPendaftaran() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                       <select
                         aria-label={`Ubah status ${item.nama_lengkap}`}
                         value={item.status}
@@ -245,7 +278,7 @@ export default function AdminPendaftaran() {
                         onChange={(e) =>
                           handleStatusChange(item.id, e.target.value as PendaftaranStatus)
                         }
-                        className="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white"
+                        className="flex-1 sm:flex-initial text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white min-h-[36px]"
                       >
                         {PENDAFTARAN_STATUSES.map((st) => (
                           <option key={st} value={st}>

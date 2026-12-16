@@ -37,6 +37,7 @@ interface PendaftaranClientProps {
 
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Menunggu Verifikasi',
+  diproses: 'Sedang Diproses',
   diterima: 'Diterima',
   ditolak: 'Belum Diterima',
 }

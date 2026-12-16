@@ -1,6 +1,14 @@
 'use client'
 
-import { BookOpen, Building2, GraduationCap, Newspaper, UploadCloud, Users } from 'lucide-react'
+import {
+  BookOpen,
+  Building2,
+  GraduationCap,
+  Inbox,
+  Newspaper,
+  UploadCloud,
+  Users,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SkeletonLoader } from '../../../components/LoadingSpinner'
 import { adminFetch } from '../utils/adminApi'
@@ -9,6 +17,8 @@ import { AdminAlert } from './KomponenUi'
 interface OverviewStats {
   pendaftarTotal: number
   pendaftarPending: number
+  pesanTotal: number
+  pesanBaru: number
   berita: number
   guru: number
   fasilitas: number
@@ -30,6 +40,7 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
     const load = async () => {
       const results = await Promise.allSettled([
         adminFetch<Array<{ status?: string }>>('/api/pendaftaran?limit=100'),
+        adminFetch<Array<{ status?: string }>>('/api/pesan'),
         adminFetch<{ data?: unknown[]; pagination?: { total?: number } }>('/api/berita?limit=1'),
         adminFetch<unknown[]>('/api/guru'),
         adminFetch<unknown[]>('/api/fasilitas'),
@@ -42,24 +53,28 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
       const failed = results.filter((r) => r.status === 'rejected').length
       if (failed > 0) {
         setWarning(
-          'Sebagian data statistik gagal dimuat (database mungkin sedang tidak terjangkau).'
+          'Sebagian data statistik gagal dimuat (database atau tabel terkait mungkin belum disiapkan).'
         )
       }
 
       const pendaftar =
         results[0].status === 'fulfilled' && Array.isArray(results[0].value) ? results[0].value : []
-      const beritaRes = results[1].status === 'fulfilled' ? results[1].value : null
+      const pesan =
+        results[1].status === 'fulfilled' && Array.isArray(results[1].value) ? results[1].value : []
+      const beritaRes = results[2].status === 'fulfilled' ? results[2].value : null
       const guru =
-        results[2].status === 'fulfilled' && Array.isArray(results[2].value) ? results[2].value : []
-      const fasilitas =
         results[3].status === 'fulfilled' && Array.isArray(results[3].value) ? results[3].value : []
-      const program =
+      const fasilitas =
         results[4].status === 'fulfilled' && Array.isArray(results[4].value) ? results[4].value : []
-      const galeriRes = results[5].status === 'fulfilled' ? results[5].value : null
+      const program =
+        results[5].status === 'fulfilled' && Array.isArray(results[5].value) ? results[5].value : []
+      const galeriRes = results[6].status === 'fulfilled' ? results[6].value : null
 
       setStats({
         pendaftarTotal: pendaftar.length,
         pendaftarPending: pendaftar.filter((p) => p.status === 'pending').length,
+        pesanTotal: pesan.length,
+        pesanBaru: pesan.filter((m) => m.status === 'baru').length,
         berita: beritaRes?.pagination?.total ?? beritaRes?.data?.length ?? 0,
         guru: guru.length,
         fasilitas: fasilitas.length,
@@ -81,6 +96,15 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
       value: stats?.pendaftarTotal ?? 0,
       sub: `${stats?.pendaftarPending ?? 0} menunggu verifikasi`,
       icon: GraduationCap,
+      highlight: (stats?.pendaftarPending ?? 0) > 0,
+    },
+    {
+      key: 'pesan',
+      label: 'Pesan Masuk',
+      value: stats?.pesanTotal ?? 0,
+      sub: `${stats?.pesanBaru ?? 0} pesan belum dibaca`,
+      icon: Inbox,
+      highlight: (stats?.pesanBaru ?? 0) > 0,
     },
     {
       key: 'berita',
@@ -120,11 +144,11 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
   ]
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <h2 className="text-xl font-bold text-primary">Ringkasan Website Sekolah</h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Pantau statistik konten dan pendaftar PPDB secara langsung dari satu panel.
+    <div className="space-y-5">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900">Ringkasan Website Sekolah</h2>
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          Pantau pendaftar PPDB, pesan wali murid, dan konten aktif dari satu panel.
         </p>
       </div>
 
@@ -135,26 +159,30 @@ export default function AdminOverview({ onNavigate }: AdminOverviewProps) {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5">
           <SkeletonLoader lines={4} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {cards.map((card) => (
             <button
               key={card.key}
               type="button"
               onClick={() => onNavigate(card.key)}
-              className="text-left bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md hover:border-primary/30 active:scale-[0.99] transition-all"
+              className={`text-left bg-white rounded-2xl border p-4 sm:p-5 shadow-sm hover:border-primary/40 active:scale-[0.99] transition-all ${
+                card.highlight ? 'border-primary/35' : 'border-slate-200/80'
+              }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-medium text-gray-600">{card.label}</span>
-                <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                  <card.icon className="w-5 h-5" aria-hidden="true" />
-                </div>
+                <span className="text-xs sm:text-sm font-semibold text-slate-600">
+                  {card.label}
+                </span>
+                <card.icon className="w-5 h-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <div className="text-3xl font-extrabold text-gray-900">{card.value}</div>
-              <p className="text-xs text-gray-500 mt-1">{card.sub}</p>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">
+                {card.value}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">{card.sub}</p>
             </button>
           ))}
         </div>

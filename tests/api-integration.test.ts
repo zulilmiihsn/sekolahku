@@ -423,4 +423,33 @@ describe('API integration: anonymous mutation guard', () => {
       expect(json.results.some((r) => r.href.startsWith('/dokumen'))).toBe(true)
     })
   })
+
+  it('auto-refreshes expired admin access tokens once on 401 inside adminFetch', async () => {
+    const { adminFetch } = await import('../app/admin/utils/adminApi')
+    const originalFetch = globalThis.fetch
+    let calls = 0
+    let refreshCalled = 0
+
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString()
+      if (url === '/api/refresh') {
+        refreshCalled += 1
+        return new Response(JSON.stringify({ success: true }), { status: 200 })
+      }
+      calls += 1
+      if (calls === 1) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    }) as typeof fetch
+
+    try {
+      const data = await adminFetch<{ ok: boolean }>('/api/pesan')
+      expect(data).toEqual({ ok: true })
+      expect(refreshCalled).toBe(1)
+      expect(calls).toBe(2)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
 })
