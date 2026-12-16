@@ -1,7 +1,7 @@
 import { ArrowRight, GraduationCap } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { IdentitasSekolah } from '../app/utils/defaults'
+import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from '../app/utils/defaults'
 import { isVideoMediaUrl } from '../app/utils/uploadValidation'
 import { sanitizeHref, shouldUnoptimizeImage } from '../app/utils/urlHelpers'
 
@@ -18,6 +18,12 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
   const heroUrl = sanitizeHref(identitas?.heroMediaUrl, DEFAULT_HERO_IMAGE)
   const isVideo = isVideoMediaUrl(heroUrl)
   const isUnoptimized = shouldUnoptimizeImage(heroUrl)
+  const heroTitle = identitas?.heroJudul?.trim() || initialSiteName
+  const heroSubtitle = identitas?.heroSubjudul?.trim() || DEFAULT_IDENTITAS_SEKOLAH.heroSubjudul
+  const primaryCtaLabel = identitas?.heroCtaUtamaTeks?.trim() || `Daftar PPDB ${year}/${year + 1}`
+  const primaryCtaHref = sanitizeHref(identitas?.heroCtaUtamaLink, '/pendaftaran')
+  const secondaryCtaLabel = identitas?.heroCtaSekunderTeks?.trim() || 'Tentang Sekolah'
+  const secondaryCtaHref = sanitizeHref(identitas?.heroCtaSekunderLink, '/tentang')
 
   return (
     <section aria-label={`Beranda ${initialSiteName}`}>
@@ -72,26 +78,25 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 sm:pb-16">
           <div className="max-w-2xl">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
-              {initialSiteName}
+              {heroTitle}
             </h1>
             <p className="mt-4 text-base sm:text-lg text-white/90 leading-relaxed max-w-xl">
-              Membentuk generasi berilmu, disiplin, dan berkarakter melalui lingkungan belajar yang
-              nyaman, terstruktur, dan modern.
+              {heroSubtitle}
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <Link
-                href="/pendaftaran"
+                href={primaryCtaHref}
                 className="px-7 py-3.5 rounded-xl bg-white text-brand-dark font-semibold shadow-sm hover:bg-sky-50 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-dark"
               >
                 <GraduationCap className="w-5 h-5 text-primary" aria-hidden="true" />
-                Daftar PPDB {year}/{year + 1}
+                {primaryCtaLabel}
               </Link>
               <Link
-                href="/tentang"
+                href={secondaryCtaHref}
                 className="px-7 py-3.5 rounded-xl bg-brand-dark/50 text-white border border-white/40 font-semibold hover:bg-brand-dark/70 active:scale-[0.98] transition-colors duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-dark"
               >
-                Tentang Sekolah
+                {secondaryCtaLabel}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>

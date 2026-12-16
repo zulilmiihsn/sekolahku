@@ -1,23 +1,31 @@
 'use client'
 
-import { BookOpen, Heart, Save, Target, Users } from 'lucide-react'
+import { BookOpen, ExternalLink, Heart, Plus, Save, Target, Trash2, Users } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import { DEFAULT_TENTANG_NILAI, normalizeTentangNilai } from '../../utils/defaults'
 import { logError } from '../../utils/logger'
 import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
 
-interface ListEntry {
+interface MisiEntry {
   id: string
   text: string
+}
+
+interface NilaiEntry {
+  id: string
+  judul: string
+  deskripsi: string
 }
 
 interface TentangData {
   sejarah: string
   visi: string
-  misi: ListEntry[]
-  nilai: ListEntry[]
+  misi: MisiEntry[]
+  nilai: NilaiEntry[]
 }
 
 interface ProfilSekolahRow {
@@ -25,9 +33,19 @@ interface ProfilSekolahRow {
   konten?: string | { sejarah?: string; visi?: string; misi?: unknown; nilai?: unknown }
 }
 
-function toEntries(items: unknown, prefix: string): ListEntry[] {
+function toMisiEntries(items: unknown): MisiEntry[] {
   if (!Array.isArray(items)) return []
-  return items.map((text, idx) => ({ id: `${prefix}-${idx}-${Date.now()}`, text: String(text) }))
+  return items.map((text, idx) => ({ id: `misi-${idx}-${Date.now()}`, text: String(text) }))
+}
+
+function toNilaiEntries(items: unknown): NilaiEntry[] {
+  const normalized = normalizeTentangNilai(items)
+  const source = normalized.length > 0 ? normalized : DEFAULT_TENTANG_NILAI
+  return source.map((item, idx) => ({
+    id: `nilai-${idx}-${Date.now()}`,
+    judul: item.judul,
+    deskripsi: item.deskripsi,
+  }))
 }
 
 export default function AdminTentang() {
@@ -57,8 +75,8 @@ export default function AdminTentang() {
         setData({
           sejarah: parsed.sejarah || '',
           visi: parsed.visi || '',
-          misi: toEntries(parsed.misi, 'misi'),
-          nilai: toEntries(parsed.nilai, 'nilai'),
+          misi: toMisiEntries(parsed.misi),
+          nilai: toNilaiEntries(parsed.nilai),
         })
       }
     } catch (error) {
@@ -87,15 +105,17 @@ export default function AdminTentang() {
         adminJsonInit('POST', {
           section: 'tentang',
           konten: {
-            sejarah: data.sejarah,
-            visi: data.visi,
+            sejarah: data.sejarah.trim(),
+            visi: data.visi.trim(),
             misi: data.misi.map((m) => m.text.trim()).filter(Boolean),
-            nilai: data.nilai.map((n) => n.text.trim()).filter(Boolean),
+            nilai: data.nilai
+              .map((n) => ({ judul: n.judul.trim(), deskripsi: n.deskripsi.trim() }))
+              .filter((n) => n.judul.length > 0),
           },
         }),
         'Gagal menyimpan data!'
       )
-      setMessage('Data tentang sekolah berhasil diperbarui!')
+      setMessage('Sejarah, Visi, Misi, dan Nilai Sekolah berhasil diperbarui!')
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Gagal menyimpan data!')
     } finally {
@@ -121,17 +141,17 @@ export default function AdminTentang() {
     setData((prev) => ({ ...prev, misi: prev.misi.filter((m) => m.id !== id) }))
   }
 
-  const updateNilai = (id: string, text: string) => {
+  const updateNilai = (id: string, patch: Partial<Pick<NilaiEntry, 'judul' | 'deskripsi'>>) => {
     setData((prev) => ({
       ...prev,
-      nilai: prev.nilai.map((n) => (n.id === id ? { ...n, text } : n)),
+      nilai: prev.nilai.map((n) => (n.id === id ? { ...n, ...patch } : n)),
     }))
   }
 
   const addNilai = () => {
     setData((prev) => ({
       ...prev,
-      nilai: [...prev.nilai, { id: `nilai-${crypto.randomUUID()}`, text: '' }],
+      nilai: [...prev.nilai, { id: `nilai-${crypto.randomUUID()}`, judul: '', deskripsi: '' }],
     }))
   }
 
@@ -153,6 +173,22 @@ export default function AdminTentang() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200/80 text-xs sm:text-sm text-slate-600">
+        <span>
+          Semua teks di bawah ini tampil di halaman publik{' '}
+          <strong className="font-mono text-slate-900">/tentang</strong>.
+        </span>
+        <Link
+          href="/tentang"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-semibold text-primary hover:text-accent"
+        >
+          Lihat Halaman Tentang
+          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
       {message && (
         <AdminAlert
           type={message.includes('berhasil') ? 'success' : 'error'}
@@ -163,11 +199,11 @@ export default function AdminTentang() {
       )}
 
       <AdminCard
-        title="Sejarah Sekolah"
-        description="Edit sejarah berdirinya sekolah"
+        title="1. Sejarah Sekolah"
+        description="Paragraf pembuka tentang latar belakang dan perjalanan sekolah di bagian atas halaman /tentang."
         icon={BookOpen}
       >
-        <AdminFormField label="Sejarah Sekolah" required>
+        <AdminFormField label="Teks Sejarah Sekolah" required>
           <AdminTextarea
             value={data.sejarah}
             onChange={(val) => setData((prev) => ({ ...prev, sejarah: val }))}
@@ -178,8 +214,12 @@ export default function AdminTentang() {
         </AdminFormField>
       </AdminCard>
 
-      <AdminCard title="Visi Sekolah" description="Edit visi sekolah" icon={Target}>
-        <AdminFormField label="Visi Sekolah" required>
+      <AdminCard
+        title="2. Visi Sekolah"
+        description="Kalimat cita-cita utama sekolah (tampil berdampingan dengan Misi di halaman /tentang)."
+        icon={Target}
+      >
+        <AdminFormField label="Pernyataan Visi" required>
           <AdminTextarea
             value={data.visi}
             onChange={(val) => setData((prev) => ({ ...prev, visi: val }))}
@@ -190,76 +230,93 @@ export default function AdminTentang() {
         </AdminFormField>
       </AdminCard>
 
-      <AdminCard title="Misi Sekolah" description="Edit misi-misi sekolah" icon={Users}>
-        <div className="space-y-4">
+      <AdminCard
+        title="3. Misi Sekolah"
+        description="Daftar poin langkah nyata untuk mewujudkan visi sekolah (otomatis bernomor urut)."
+        icon={Users}
+      >
+        <div className="space-y-3">
           {data.misi.map((item, index) => (
             <div key={item.id} className="flex items-start gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-sm mt-1">
+              <div className="w-8 h-8 bg-primary/10 text-primary rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs mt-1">
                 {index + 1}
               </div>
               <div className="flex-1">
                 <AdminTextarea
                   value={item.text}
                   onChange={(val) => updateMisi(item.id, val)}
-                  placeholder={`Misi ${index + 1}`}
+                  placeholder={`Tuliskan poin misi ke-${index + 1}...`}
                   rows={2}
                 />
               </div>
               <button
                 type="button"
                 aria-label={`Hapus misi ${index + 1}`}
+                title="Hapus poin misi"
                 onClick={() => removeMisi(item.id)}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1"
+                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1 min-h-[36px] min-w-[36px] flex items-center justify-center"
               >
-                ×
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           ))}
-          <AdminButton onClick={addMisi} variant="outline" icon={Users}>
-            Tambah Misi
+          <AdminButton onClick={addMisi} variant="outline" size="sm" icon={Plus}>
+            Tambah Poin Misi
           </AdminButton>
         </div>
       </AdminCard>
 
       <AdminCard
-        title="Nilai-Nilai Sekolah"
-        description="Edit nilai-nilai yang dianut sekolah"
+        title="4. Nilai-Nilai Kami"
+        description="Kartu karakter dan budaya sekolah di bagian bawah halaman /tentang (tiap kartu memiliki judul dan penjelasan singkat)."
         icon={Heart}
       >
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {data.nilai.map((item, index) => (
-              <div key={item.id} className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Heart className="w-4 h-4 text-primary" />
+              <div
+                key={item.id}
+                className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-600">Nilai #{index + 1}</span>
+                  <button
+                    type="button"
+                    aria-label={`Hapus nilai ${item.judul || index + 1}`}
+                    title="Hapus nilai ini"
+                    onClick={() => removeNilai(item.id)}
+                    className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
-                <div className="flex-1">
+                <AdminFormField label="Nama Nilai" required>
                   <AdminInput
-                    value={item.text}
-                    onChange={(val) => updateNilai(item.id, val)}
-                    placeholder={`Nilai ${index + 1}`}
+                    value={item.judul}
+                    onChange={(val) => updateNilai(item.id, { judul: val })}
+                    placeholder="Contoh: Integritas"
                   />
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Hapus nilai ${index + 1}`}
-                  onClick={() => removeNilai(item.id)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                >
-                  ×
-                </button>
+                </AdminFormField>
+                <AdminFormField label="Penjelasan Singkat">
+                  <AdminTextarea
+                    value={item.deskripsi}
+                    onChange={(val) => updateNilai(item.id, { deskripsi: val })}
+                    rows={2}
+                    placeholder="Contoh: Menjunjung tinggi kejujuran dan transparansi dalam setiap tindakan"
+                  />
+                </AdminFormField>
               </div>
             ))}
           </div>
-          <AdminButton onClick={addNilai} variant="outline" icon={Heart}>
-            Tambah Nilai
+          <AdminButton onClick={addNilai} variant="outline" size="sm" icon={Plus}>
+            Tambah Kartu Nilai
           </AdminButton>
         </div>
       </AdminCard>
 
       <div className="flex justify-end">
         <AdminButton onClick={handleSave} loading={saving} icon={Save} size="lg">
-          Simpan Semua Perubahan
+          Simpan Perubahan Tentang Sekolah
         </AdminButton>
       </div>
     </div>

@@ -575,4 +575,19 @@ describe('API integration: anonymous mutation guard', () => {
     revalidatePublicPaths(['/berita'])
     expect(getCachedSearchCorpus()).toBeNull()
   })
+
+  it('normalizes both structured and legacy Tentang Nilai entries cleanly', async () => {
+    const { normalizeTentangNilai } = await import('../app/utils/defaults')
+    const normalized = normalizeTentangNilai([
+      { judul: 'Integritas', deskripsi: 'Jujur dan amanah' },
+      'Disiplin — Tepat waktu setiap hari',
+      'Kreativitas',
+      '   ',
+    ])
+    expect(normalized).toEqual([
+      { judul: 'Integritas', deskripsi: 'Jujur dan amanah' },
+      { judul: 'Disiplin', deskripsi: 'Tepat waktu setiap hari' },
+      { judul: 'Kreativitas', deskripsi: '' },
+    ])
+  })
 })

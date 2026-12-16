@@ -355,7 +355,7 @@ export default function AdminDashboardClient({
             {activeTab === 'dashboard' && <AdminOverview onNavigate={setActiveTab} />}
             {activeTab === 'pendaftaran' && <AdminPendaftaran />}
             {activeTab === 'pesan' && <AdminPesan />}
-            {activeTab === 'identitas' && <AdminIdentitas />}
+            {activeTab === 'identitas' && <AdminIdentitas siteName={siteName} />}
             {activeTab === 'profil' && <AdminProfil />}
             {activeTab === 'program' && <AdminProgram />}
             {activeTab === 'berita' && <AdminBerita />}

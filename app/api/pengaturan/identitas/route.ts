@@ -74,6 +74,13 @@ const optionalHttpUrlSchema = z
     message: 'URL media sosial harus diawali https:// atau http://',
   })
 
+const pilarBerandaSchema = z.object({
+  id: z.enum(['guru', 'fasilitas', 'prestasi', 'ekstrakurikuler']),
+  href: requiredSafeUrlSchema,
+  judul: z.string().trim().min(1).max(80),
+  deskripsi: z.string().trim().min(1).max(240),
+})
+
 const identitasSchema = z.object({
   npsn: z.string().trim().max(30).default(''),
   akreditasi: z.string().trim().max(60).default(''),
@@ -89,6 +96,14 @@ const identitasSchema = z.object({
   kepsekFoto: optionalSafeUrlSchema,
   logoUrl: optionalSafeUrlSchema,
   heroMediaUrl: optionalSafeUrlSchema,
+  heroJudul: z.string().trim().max(140).default(''),
+  heroSubjudul: z.string().trim().max(400).default(DEFAULT_IDENTITAS_SEKOLAH.heroSubjudul),
+  heroCtaUtamaTeks: z.string().trim().max(80).default(''),
+  heroCtaUtamaLink: optionalSafeUrlSchema.default('/pendaftaran'),
+  heroCtaSekunderTeks: z.string().trim().max(80).default('Tentang Sekolah'),
+  heroCtaSekunderLink: optionalSafeUrlSchema.default('/tentang'),
+  berandaProfilJudul: z.string().trim().max(100).default('Mengenal Sekolah Kami'),
+  berandaPilar: z.array(pilarBerandaSchema).max(4).default(DEFAULT_IDENTITAS_SEKOLAH.berandaPilar),
   temaPrimary: optionalHexColorSchema,
   temaAccent: optionalHexColorSchema,
   temaDark: optionalHexColorSchema,

@@ -99,6 +99,10 @@ export const queryIdentitasSekolah = cache(async (): Promise<IdentitasSekolah> =
           Array.isArray(parsed.struktur) && parsed.struktur.length > 0
             ? parsed.struktur
             : DEFAULT_IDENTITAS_SEKOLAH.struktur,
+        berandaPilar:
+          Array.isArray(parsed.berandaPilar) && parsed.berandaPilar.length > 0
+            ? parsed.berandaPilar
+            : DEFAULT_IDENTITAS_SEKOLAH.berandaPilar,
       }
     }
     return DEFAULT_IDENTITAS_SEKOLAH

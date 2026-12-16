@@ -58,6 +58,99 @@ export interface TestimoniItem {
   isi: string
 }
 
+export interface PilarBerandaItem {
+  id: 'guru' | 'fasilitas' | 'prestasi' | 'ekstrakurikuler'
+  href: string
+  judul: string
+  deskripsi: string
+}
+
+export interface TentangNilaiItem {
+  judul: string
+  deskripsi: string
+}
+
+export const DEFAULT_TENTANG_NILAI: TentangNilaiItem[] = [
+  {
+    judul: 'Integritas',
+    deskripsi: 'Menjunjung tinggi kejujuran dan transparansi dalam setiap tindakan',
+  },
+  {
+    judul: 'Inovasi',
+    deskripsi: 'Terus berinovasi dalam metode pembelajaran dan pengembangan diri',
+  },
+  {
+    judul: 'Kolaborasi',
+    deskripsi: 'Membangun kerja sama yang solid antara siswa, guru, dan orang tua',
+  },
+  {
+    judul: 'Excellence',
+    deskripsi: 'Berusaha mencapai keunggulan dalam setiap aspek pendidikan',
+  },
+  {
+    judul: 'Respect',
+    deskripsi: 'Menghargai perbedaan dan menghormati setiap individu',
+  },
+  {
+    judul: 'Responsibility',
+    deskripsi: 'Bertanggung jawab atas tindakan dan keputusan yang diambil',
+  },
+]
+
+/**
+ * Normalizes `tentang.nilai` from either structured `{ judul, deskripsi }` objects
+ * or legacy plain strings (`"Integritas"` or `"Integritas — Penjelasan"`).
+ */
+export function normalizeTentangNilai(raw: unknown): TentangNilaiItem[] {
+  if (!Array.isArray(raw)) return []
+  const items: TentangNilaiItem[] = []
+  for (const entry of raw) {
+    if (typeof entry === 'string') {
+      const trimmed = entry.trim()
+      if (!trimmed) continue
+      const parts = trimmed.split(/\s+[—–-]\s+|:/)
+      if (parts.length >= 2) {
+        items.push({ judul: parts[0].trim(), deskripsi: parts.slice(1).join(':').trim() })
+      } else {
+        items.push({ judul: trimmed, deskripsi: '' })
+      }
+    } else if (entry && typeof entry === 'object') {
+      const rec = entry as { judul?: unknown; title?: unknown; deskripsi?: unknown; desc?: unknown }
+      const judul = String(rec.judul ?? rec.title ?? '').trim()
+      const deskripsi = String(rec.deskripsi ?? rec.desc ?? '').trim()
+      if (judul) items.push({ judul, deskripsi })
+    }
+  }
+  return items
+}
+
+export const DEFAULT_BERANDA_PILAR: PilarBerandaItem[] = [
+  {
+    id: 'guru',
+    href: '/guru',
+    judul: 'Struktur & Guru',
+    deskripsi: 'Susunan organisasi pimpinan serta daftar tenaga pendidik resmi.',
+  },
+  {
+    id: 'fasilitas',
+    href: '/fasilitas',
+    judul: 'Fasilitas Kampus',
+    deskripsi: 'Ruang kelas, laboratorium, perpustakaan, dan sarana pendukung.',
+  },
+  {
+    id: 'prestasi',
+    href: '/prestasi',
+    judul: 'Prestasi Siswa',
+    deskripsi: 'Rekam jejak capaian akademik, sains, olahraga, dan seni.',
+  },
+  {
+    id: 'ekstrakurikuler',
+    href: '/ekstrakurikuler',
+    judul: 'Ekstrakurikuler',
+    deskripsi: 'Pengembangan minat, bakat, dan kepemimpinan peserta didik.',
+  },
+]
+
 export interface IdentitasSekolah {
   npsn: string
   akreditasi: string
@@ -73,6 +166,14 @@ export interface IdentitasSekolah {
   kepsekFoto: string
   logoUrl: string
   heroMediaUrl: string
+  heroJudul: string
+  heroSubjudul: string
+  heroCtaUtamaTeks: string
+  heroCtaUtamaLink: string
+  heroCtaSekunderTeks: string
+  heroCtaSekunderLink: string
+  berandaProfilJudul: string
+  berandaPilar: PilarBerandaItem[]
   temaPrimary: string
   temaAccent: string
   temaDark: string
@@ -101,6 +202,15 @@ export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
   kepsekFoto: '',
   logoUrl: '',
   heroMediaUrl: '',
+  heroJudul: '',
+  heroSubjudul:
+    'Membentuk generasi berilmu, disiplin, dan berkarakter melalui lingkungan belajar yang nyaman, terstruktur, dan modern.',
+  heroCtaUtamaTeks: '',
+  heroCtaUtamaLink: '/pendaftaran',
+  heroCtaSekunderTeks: 'Tentang Sekolah',
+  heroCtaSekunderLink: '/tentang',
+  berandaProfilJudul: 'Mengenal Sekolah Kami',
+  berandaPilar: DEFAULT_BERANDA_PILAR,
   temaPrimary: '#005a9c',
   temaAccent: '#0284c7',
   temaDark: '#081c2e',

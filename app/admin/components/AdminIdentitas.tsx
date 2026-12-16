@@ -16,6 +16,7 @@ import { logError } from '../../utils/logger'
 import { buildStrukturFromGuru, type GuruLike } from '../../utils/strukturHelpers'
 import { resolveThemeCssVars } from '../../utils/themeHelpers'
 import { adminFetch, adminJsonInit } from '../utils/adminApi'
+import AdminHeroBerandaEditor from './AdminHeroBerandaEditor'
 import AdminIdentitasCollections from './AdminIdentitasCollections'
 import AdminImageInput from './AdminImageInput'
 import AdminStrukturEditor from './AdminStrukturEditor'
@@ -23,7 +24,11 @@ import AdminThemePicker from './AdminThemePicker'
 import { AdminButton, AdminCard, AdminFormField, AdminInput, AdminTextarea } from './KomponenForm'
 import { AdminAlert } from './KomponenUi'
 
-export default function AdminIdentitas() {
+interface AdminIdentitasProps {
+  siteName?: string
+}
+
+export default function AdminIdentitas({ siteName = 'Sekolah Modern' }: AdminIdentitasProps) {
   const [form, setForm] = useState<IdentitasSekolah>(DEFAULT_IDENTITAS_SEKOLAH)
   const [guruList, setGuruList] = useState<GuruLike[]>([])
   const [loading, setLoading] = useState(true)
@@ -56,6 +61,10 @@ export default function AdminIdentitas() {
           Array.isArray(data.struktur) && data.struktur.length > 0
             ? data.struktur
             : DEFAULT_IDENTITAS_SEKOLAH.struktur,
+        berandaPilar:
+          Array.isArray(data.berandaPilar) && data.berandaPilar.length > 0
+            ? data.berandaPilar
+            : DEFAULT_IDENTITAS_SEKOLAH.berandaPilar,
       })
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Gagal memuat identitas sekolah'
@@ -244,6 +253,12 @@ export default function AdminIdentitas() {
           </AdminFormField>
         </div>
       </AdminCard>
+
+      <AdminHeroBerandaEditor
+        form={form}
+        siteName={siteName}
+        onChange={(patch) => setForm((p) => ({ ...p, ...patch }))}
+      />
 
       <AdminCard
         title="Warna Tema Website (Custom Bebas)"

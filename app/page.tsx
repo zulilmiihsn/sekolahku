@@ -12,7 +12,12 @@ import {
   PrincipalGreetingSection,
   TestimoniSection,
 } from '../components/SchoolIdentitySections'
-import { DEFAULT_IDENTITAS_SEKOLAH, type IdentitasSekolah } from './utils/defaults'
+import {
+  DEFAULT_BERANDA_PILAR,
+  DEFAULT_IDENTITAS_SEKOLAH,
+  type IdentitasSekolah,
+  type PilarBerandaItem,
+} from './utils/defaults'
 import { logError } from './utils/logger'
 import {
   queryBeritaList,
@@ -23,6 +28,7 @@ import {
   querySiteName,
 } from './utils/queries'
 import { getSettingValue, SETTING_KEYS } from './utils/settingsStore'
+import { sanitizeHref } from './utils/urlHelpers'
 
 export const revalidate = 60
 
@@ -70,32 +76,12 @@ interface HomeProgramItem {
   durasi?: string
 }
 
-const DIRECTORY_PILLARS = [
-  {
-    href: '/guru',
-    title: 'Struktur & Guru',
-    desc: 'Susunan organisasi pimpinan serta daftar tenaga pendidik resmi.',
-    icon: Users,
-  },
-  {
-    href: '/fasilitas',
-    title: 'Fasilitas Kampus',
-    desc: 'Ruang kelas, laboratorium, perpustakaan, dan sarana pendukung.',
-    icon: Building2,
-  },
-  {
-    href: '/prestasi',
-    title: 'Prestasi Siswa',
-    desc: 'Rekam jejak capaian akademik, sains, olahraga, dan seni.',
-    icon: Award,
-  },
-  {
-    href: '/ekstrakurikuler',
-    title: 'Ekstrakurikuler',
-    desc: 'Pengembangan minat, bakat, dan kepemimpinan peserta didik.',
-    icon: Sparkles,
-  },
-]
+const PILLAR_ICONS: Record<PilarBerandaItem['id'], typeof Users> = {
+  guru: Users,
+  fasilitas: Building2,
+  prestasi: Award,
+  ekstrakurikuler: Sparkles,
+}
 
 async function getServerData() {
   const fallbackData = {
@@ -196,6 +182,12 @@ export default async function Home() {
   const [serverData, siteName] = await Promise.all([getServerData(), querySiteName()])
   const { profil, program: programs, berita, galeri, kontak, identitas } = serverData
 
+  const profilSectionTitle = identitas.berandaProfilJudul?.trim() || 'Mengenal Sekolah Kami'
+  const berandaPillars =
+    identitas.berandaPilar && identitas.berandaPilar.length > 0
+      ? identitas.berandaPilar
+      : DEFAULT_BERANDA_PILAR
+
   return (
     <div>
       <AnnouncementBanner identitas={identitas} />
@@ -208,7 +200,7 @@ export default async function Home() {
       {/* Profil & 4-Pillar School Directory Bento */}
       <Section
         id="profil"
-        title="Mengenal Sekolah Kami"
+        title={profilSectionTitle}
         action={{ href: '/tentang', label: 'Visi, Misi & Sejarah' }}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -225,12 +217,13 @@ export default async function Home() {
             </Link>
           </div>
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {DIRECTORY_PILLARS.map((pillar) => {
-              const Icon = pillar.icon
+            {berandaPillars.map((pillar) => {
+              const Icon = PILLAR_ICONS[pillar.id] || Users
+              const safeHref = sanitizeHref(pillar.href, `/${pillar.id}`)
               return (
                 <Link
-                  key={pillar.href}
-                  href={pillar.href}
+                  key={pillar.id}
+                  href={safeHref}
                   className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 hover:bg-white hover:border-primary/40 hover:shadow-sm transition-all group active:scale-[0.98]"
                 >
                   <div className="flex items-center justify-between mb-3">
@@ -244,8 +237,10 @@ export default async function Home() {
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="font-bold text-slate-900 text-base mb-1">{pillar.title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{pillar.desc}</p>
+                  <h3 className="font-bold text-slate-900 text-base mb-1">{pillar.judul}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {pillar.deskripsi}
+                  </p>
                 </Link>
               )
             })}

@@ -2,6 +2,7 @@ import { BookOpen, Heart, Target, Users } from 'lucide-react'
 import type { Metadata } from 'next'
 import AnimasiHalaman from '../../components/AnimasiHalaman'
 import AnimasiSection from '../../components/AnimasiSection'
+import { DEFAULT_TENTANG_NILAI, normalizeTentangNilai } from '../utils/defaults'
 import { queryTentang } from '../utils/queries'
 
 export const revalidate = 300
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
 
 export default async function Tentang() {
   const tentang = await queryTentang()
+  const parsedNilai = tentang ? normalizeTentangNilai(tentang.nilai) : []
+  const nilaiItems = parsedNilai.length > 0 ? parsedNilai : DEFAULT_TENTANG_NILAI
 
   return (
     <AnimasiHalaman>
@@ -84,42 +87,25 @@ export default async function Tentang() {
               <AnimasiSection>
                 <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200/80">
                   <div className="flex items-center gap-3 mb-7">
-                    <Users className="w-6 h-6 text-primary flex-shrink-0" strokeWidth={1.75} />
+                    <Users
+                      className="w-6 h-6 text-primary flex-shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     <h2 className="text-2xl font-bold text-slate-900">Nilai-nilai Kami</h2>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {[
-                      {
-                        title: 'Integritas',
-                        desc: 'Menjunjung tinggi kejujuran dan transparansi dalam setiap tindakan',
-                      },
-                      {
-                        title: 'Inovasi',
-                        desc: 'Terus berinovasi dalam metode pembelajaran dan pengembangan diri',
-                      },
-                      {
-                        title: 'Kolaborasi',
-                        desc: 'Membangun kerja sama yang solid antara siswa, guru, dan orang tua',
-                      },
-                      {
-                        title: 'Excellence',
-                        desc: 'Berusaha mencapai keunggulan dalam setiap aspek pendidikan',
-                      },
-                      {
-                        title: 'Respect',
-                        desc: 'Menghargai perbedaan dan menghormati setiap individu',
-                      },
-                      {
-                        title: 'Responsibility',
-                        desc: 'Bertanggung jawab atas tindakan dan keputusan yang diambil',
-                      },
-                    ].map((nilai) => (
+                    {nilaiItems.map((nilai) => (
                       <div
-                        key={nilai.title}
+                        key={`${nilai.judul}-${nilai.deskripsi}`}
                         className="p-5 rounded-xl bg-slate-50 border border-slate-200/70"
                       >
-                        <h3 className="font-bold text-base text-slate-900 mb-1.5">{nilai.title}</h3>
-                        <p className="text-slate-600 text-sm leading-relaxed">{nilai.desc}</p>
+                        <h3 className="font-bold text-base text-slate-900 mb-1.5">{nilai.judul}</h3>
+                        {nilai.deskripsi ? (
+                          <p className="text-slate-600 text-sm leading-relaxed">
+                            {nilai.deskripsi}
+                          </p>
+                        ) : null}
                       </div>
                     ))}
                   </div>
