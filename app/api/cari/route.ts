@@ -10,14 +10,13 @@ import {
   queryProgram,
 } from '../../utils/queries'
 import { checkDistributedRateLimit } from '../../utils/rateLimit'
+import {
+  getCachedSearchCorpus,
+  type SearchCorpusItem,
+  setCachedSearchCorpus,
+} from '../../utils/searchCorpusCache'
 
-export interface SearchResultItem {
-  id: string
-  type: string
-  title: string
-  subtitle: string
-  href: string
-}
+export type SearchResultItem = SearchCorpusItem
 
 const STATIC_PAGES: SearchResultItem[] = [
   {
@@ -64,14 +63,9 @@ const STATIC_PAGES: SearchResultItem[] = [
   },
 ]
 
-const CORPUS_TTL_MS = 30_000
-let cachedCorpus: { expiresAt: number; items: SearchResultItem[] } | null = null
-
 async function loadSearchCorpus(): Promise<SearchResultItem[]> {
-  const now = Date.now()
-  if (cachedCorpus && cachedCorpus.expiresAt > now) {
-    return cachedCorpus.items
-  }
+  const cached = getCachedSearchCorpus()
+  if (cached) return cached
 
   const [berita, guru, program, fasilitas, ekskul, prestasi, faq, identitas] = await Promise.all([
     queryBeritaList(50),
@@ -186,7 +180,7 @@ async function loadSearchCorpus(): Promise<SearchResultItem[]> {
     })
   }
 
-  cachedCorpus = { expiresAt: now + CORPUS_TTL_MS, items }
+  setCachedSearchCorpus(items)
   return items
 }
 

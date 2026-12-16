@@ -21,9 +21,41 @@ export function parsePagination(searchParams: URLSearchParams, defaultLimit = 12
   return { page, limit, offset }
 }
 
+const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+/**
+ * Defense-in-depth CSRF guard complementing `SameSite=Strict` cookies.
+ * Rejects cross-site browser mutations via `Sec-Fetch-Site` and `Origin` host match.
+ */
+export function guardSameOrigin(req: NextRequest): NextResponse | null {
+  if (!MUTATION_METHODS.has(req.method.toUpperCase())) return null
+
+  const secFetchSite = req.headers.get('sec-fetch-site')?.toLowerCase()
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return NextResponse.json({ error: 'Permintaan lintas origin ditolak' }, { status: 403 })
+  }
+
+  const origin = req.headers.get('origin')
+  if (origin) {
+    const expectedHost = (req.headers.get('host') || req.nextUrl.host).toLowerCase()
+    try {
+      const originHost = new URL(origin).host.toLowerCase()
+      if (originHost !== expectedHost) {
+        return NextResponse.json({ error: 'Origin permintaan tidak diizinkan' }, { status: 403 })
+      }
+    } catch {
+      return NextResponse.json({ error: 'Header origin tidak valid' }, { status: 403 })
+    }
+  }
+
+  return null
+}
+
 export async function guardAdminRequest(
   req: NextRequest
 ): Promise<{ user: JWTPayload; response: null } | { user: null; response: NextResponse }> {
+  const csrfRes = guardSameOrigin(req)
+  if (csrfRes) return { user: null, response: csrfRes }
   const limited = await checkDistributedRateLimit(req, 'admin', 60, 5 * 60 * 1000)
   if (limited) return { user: null, response: limited }
   return guardAdmin(req)

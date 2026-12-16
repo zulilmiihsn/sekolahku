@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { guardSameOrigin } from '../../utils/apiHelpers'
 import { generateTokenPair, verifyToken } from '../../utils/jwt'
 import { logError } from '../../utils/logger'
-import { rateLimits } from '../../utils/rateLimit'
+import { checkDistributedRateLimit } from '../../utils/rateLimit'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 
 const COOKIE_OPTIONS = {
@@ -12,7 +13,9 @@ const COOKIE_OPTIONS = {
 }
 
 export async function POST(req: NextRequest) {
-  const limited = rateLimits.refresh(req)
+  const csrfRes = guardSameOrigin(req)
+  if (csrfRes) return csrfRes
+  const limited = await checkDistributedRateLimit(req, 'refresh', 10, 5 * 60 * 1000)
   if (limited) return limited
 
   try {

@@ -2,9 +2,10 @@
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { logError } from '../app/utils/logger'
 import { isSafeUrl, shouldUnoptimizeImage } from '../app/utils/urlHelpers'
+import { useFocusTrap } from '../app/utils/useFocusTrap'
 import { LoadingSpinner } from './LoadingSpinner'
 
 export interface GaleriSectionItem {
@@ -30,6 +31,7 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
     index: number
   } | null>(null)
   const [currentSlide, setCurrentSlide] = useState(0)
+  const lightboxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (hasInitial) return
@@ -91,16 +93,17 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
     )
   }, [selectedImage])
 
+  useFocusTrap(lightboxRef, selectedImage !== null, closeLightbox)
+
   useEffect(() => {
     if (!selectedImage) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox()
-      else if (e.key === 'ArrowRight') nextSlide()
+      if (e.key === 'ArrowRight') nextSlide()
       else if (e.key === 'ArrowLeft') prevSlide()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [selectedImage, closeLightbox, nextSlide, prevSlide])
+  }, [selectedImage, nextSlide, prevSlide])
 
   const openLightbox = (item: GaleriSectionItem, index: number) => {
     setSelectedImage({ item, index })
@@ -185,7 +188,7 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
             onClick={closeLightbox}
             className="absolute inset-0 h-full w-full cursor-default"
           />
-          <div className="relative max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh]">
+          <div ref={lightboxRef} className="relative max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh]">
             <button
               type="button"
               onClick={closeLightbox}

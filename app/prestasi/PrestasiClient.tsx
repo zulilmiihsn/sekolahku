@@ -2,9 +2,10 @@
 
 import { Award, Calendar, ChevronLeft, ChevronRight, Trophy, X } from 'lucide-react'
 import Image from 'next/image'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import AnimasiSection from '../../components/AnimasiSection'
 import { formatDateID, isSafeUrl, shouldUnoptimizeImage } from '../utils/urlHelpers'
+import { useFocusTrap } from '../utils/useFocusTrap'
 
 export interface PrestasiItem {
   id: number
@@ -38,6 +39,7 @@ function KategoriIcon({ kategori }: { kategori: string }) {
 
 export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] }) {
   const [currentIndex, setCurrentIndex] = useState<number | null>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
 
   const selectedPrestasi = currentIndex !== null ? (prestasi[currentIndex] ?? null) : null
 
@@ -51,16 +53,17 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
     setCurrentIndex((prev) => (prev === null ? null : prev === 0 ? prestasi.length - 1 : prev - 1))
   }, [prestasi.length])
 
+  useFocusTrap(modalRef, currentIndex !== null, closeModal)
+
   useEffect(() => {
     if (currentIndex === null) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeModal()
-      else if (e.key === 'ArrowRight' && prestasi.length > 1) nextPrestasi()
+      if (e.key === 'ArrowRight' && prestasi.length > 1) nextPrestasi()
       else if (e.key === 'ArrowLeft' && prestasi.length > 1) prevPrestasi()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [currentIndex, closeModal, nextPrestasi, prevPrestasi, prestasi.length])
+  }, [currentIndex, nextPrestasi, prevPrestasi, prestasi.length])
 
   if (prestasi.length === 0) {
     return (
@@ -148,7 +151,10 @@ export default function PrestasiClient({ prestasi }: { prestasi: PrestasiItem[] 
             onClick={closeModal}
             className="absolute inset-0 h-full w-full cursor-default"
           />
-          <div className="relative bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+          <div
+            ref={modalRef}
+            className="relative bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl"
+          >
             <div className="flex flex-col md:flex-row">
               <div className="flex-1 p-6">
                 <div className="flex items-center justify-between mb-4">

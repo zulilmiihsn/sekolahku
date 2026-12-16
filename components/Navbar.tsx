@@ -4,7 +4,8 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useFocusTrap } from '../app/utils/useFocusTrap'
 import SchoolLogoMark from './SchoolLogoMark'
 
 const GlobalSearchModal = dynamic(() => import('./GlobalSearchModal'), { ssr: false })
@@ -66,8 +67,12 @@ export default function Navbar({
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
+  const mobileMenuRef = useRef<HTMLDivElement>(null)
   const prevPathRef = useRef(pathname)
   const siteName = initialSiteName
+  const closeMobileMenu = useCallback(() => setIsOpen(false), [])
+
+  useFocusTrap(mobileMenuRef, isOpen, closeMobileMenu)
 
   useEffect(() => {
     const onShortcut = (e: KeyboardEvent) => {
@@ -91,18 +96,16 @@ export default function Navbar({
   }, [pathname])
 
   useEffect(() => {
-    if (!isOpen && !openDropdown) return
+    if (!openDropdown) return
 
     const handleClickOutside = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
         setOpenDropdown(null)
       }
     }
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsOpen(false)
         setOpenDropdown(null)
       }
     }
@@ -113,15 +116,7 @@ export default function Navbar({
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleEscape)
     }
-  }, [isOpen, openDropdown])
-
-  useEffect(() => {
-    if (!isOpen) return
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [isOpen])
+  }, [openDropdown])
 
   const homeActive = isActivePath(pathname, '/')
 
@@ -291,6 +286,7 @@ export default function Navbar({
       {/* Mobile Menu */}
       {isOpen && (
         <div
+          ref={mobileMenuRef}
           id="mobile-menu"
           className="lg:hidden bg-white border-t border-slate-200/80 fixed inset-x-0 top-16 sm:top-20 bottom-0 overflow-y-auto z-40"
           role="dialog"

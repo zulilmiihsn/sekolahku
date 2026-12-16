@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import type { CacheContentType } from './cache'
+import { invalidateSearchCorpusCache } from './searchCorpusCache'
 
 const CONTENT_REVALIDATE_PATHS: Record<CacheContentType, string[]> = {
   'site-settings': ['/'],
@@ -23,6 +24,7 @@ const CONTENT_REVALIDATE_PATHS: Record<CacheContentType, string[]> = {
  * stores (for example during isolated unit tests).
  */
 export function revalidatePublicPaths(paths: string[], type?: 'page' | 'layout'): void {
+  invalidateSearchCorpusCache()
   try {
     for (const path of paths) {
       if (type) {

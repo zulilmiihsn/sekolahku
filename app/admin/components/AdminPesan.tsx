@@ -4,6 +4,7 @@ import { CheckCircle2, Eye, Inbox, Search, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
 import ResponsiveFilterBar from '../../../components/ResponsiveFilterBar'
+import { formatDateID } from '../../utils/urlHelpers'
 import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard } from './KomponenForm'
 import { AdminAlert, AdminConfirmModal } from './KomponenUi'
@@ -203,7 +204,7 @@ export default function AdminPesan() {
                           {item.status}
                         </span>
                         <span className="text-xs text-gray-400">
-                          {new Date(item.created_at).toLocaleDateString('id-ID', {
+                          {formatDateID(item.created_at, {
                             day: 'numeric',
                             month: 'short',
                             year: 'numeric',

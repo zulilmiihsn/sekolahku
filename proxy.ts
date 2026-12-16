@@ -74,6 +74,7 @@ export function proxy(request: NextRequest) {
       const loginUrl = new URL('/admin/masuk', request.url)
       const redirectRes = NextResponse.redirect(loginUrl)
       redirectRes.headers.set('Content-Security-Policy', csp)
+      redirectRes.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
       return redirectRes
     }
   }
@@ -84,6 +85,7 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set('Content-Security-Policy', csp)
+  response.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
   return response
 }
 

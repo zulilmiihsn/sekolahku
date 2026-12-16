@@ -3,6 +3,7 @@
 import { ArrowRight, Loader2, Search, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { useFocusTrap } from '../app/utils/useFocusTrap'
 
 interface SearchResultItem {
   id: string
@@ -49,24 +50,18 @@ interface GlobalSearchModalProps {
 
 export default function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
   const router = useRouter()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResultItem[]>(QUICK_LINKS)
   const [loading, setLoading] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
 
+  useFocusTrap(dialogRef, true, onClose, { autoFocus: false })
+
   useEffect(() => {
     inputRef.current?.focus()
-    document.body.style.overflow = 'hidden'
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = ''
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [onClose])
+  }, [])
 
   useEffect(() => {
     const trimmed = query.trim()
@@ -123,7 +118,10 @@ export default function GlobalSearchModal({ onClose }: GlobalSearchModalProps) {
         className="fixed inset-0 cursor-default"
       />
 
-      <div className="relative z-10 w-full max-w-xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div
+        ref={dialogRef}
+        className="relative z-10 w-full max-w-xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden"
+      >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
           {loading ? (
             <Loader2

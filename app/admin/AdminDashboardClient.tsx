@@ -23,10 +23,11 @@ import {
 } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { LoadingSpinner } from '../../components/LoadingSpinner'
 import SchoolLogoMark from '../../components/SchoolLogoMark'
 import { clientFetchSiteName } from '../utils/api'
+import { useFocusTrap } from '../utils/useFocusTrap'
 import { adminFetch, adminJsonInit } from './utils/adminApi'
 
 function TabLoadingFallback() {
@@ -156,6 +157,10 @@ export default function AdminDashboardClient({
   const logoUrl = initialLogoUrl
   const [activeTab, setActiveTab] = useState('dashboard')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const mobileDrawerRef = useRef<HTMLElement>(null)
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), [])
+
+  useFocusTrap(mobileDrawerRef, isMobileMenuOpen, closeMobileMenu)
 
   useEffect(() => {
     if (initialSiteName && initialSiteName !== 'Sekolah Modern') return
@@ -167,19 +172,6 @@ export default function AdminDashboardClient({
       mounted = false
     }
   }, [initialSiteName])
-
-  useEffect(() => {
-    if (!isMobileMenuOpen) return
-    document.body.style.overflow = 'hidden'
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMobileMenuOpen(false)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.body.style.overflow = ''
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [isMobileMenuOpen])
 
   const handleLogout = async () => {
     try {
@@ -255,6 +247,12 @@ export default function AdminDashboardClient({
 
   return (
     <div className="min-h-[100dvh] flex bg-slate-50 text-slate-900">
+      <a
+        href="#admin-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Langsung ke konten admin
+      </a>
       {/* Desktop Sticky Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 xl:w-72 bg-white border-r border-slate-200/80 sticky top-0 h-[100dvh] flex-shrink-0">
         <div className="px-5 py-4 border-b border-slate-200/80 flex items-center gap-3 flex-shrink-0">
@@ -285,6 +283,9 @@ export default function AdminDashboardClient({
             onClick={() => setIsMobileMenuOpen(false)}
           />
           <aside
+            ref={mobileDrawerRef}
+            role="dialog"
+            aria-modal="true"
             aria-label="Navigasi admin mobile"
             className="lg:hidden fixed top-0 left-0 h-[100dvh] w-72 max-w-[85vw] bg-white shadow-2xl z-50 flex flex-col animate-page-enter"
           >
@@ -349,7 +350,7 @@ export default function AdminDashboardClient({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="admin-main" className="flex-1 p-4 sm:p-6 lg:p-8">
           <div className="max-w-5xl mx-auto">
             {activeTab === 'dashboard' && <AdminOverview onNavigate={setActiveTab} />}
             {activeTab === 'pendaftaran' && <AdminPendaftaran />}

@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
+import { guardSameOrigin } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
 
 const CLEAR_COOKIE_OPTIONS = {
@@ -9,7 +10,10 @@ const CLEAR_COOKIE_OPTIONS = {
   maxAge: 0,
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  const csrfRes = guardSameOrigin(req)
+  if (csrfRes) return csrfRes
+
   try {
     const response = NextResponse.json({ success: true })
     response.cookies.set('access_token', '', CLEAR_COOKIE_OPTIONS)

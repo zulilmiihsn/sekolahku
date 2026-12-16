@@ -534,4 +534,45 @@ describe('API integration: anonymous mutation guard', () => {
       ).toBe(true)
     })
   })
+
+  it('enforces same-origin CSRF checks, COOP headers, and search cache invalidation on revalidate', async () => {
+    const { guardSameOrigin } = await import('../app/utils/apiHelpers')
+    const { proxy } = await import('../proxy')
+    const { getCachedSearchCorpus, setCachedSearchCorpus } = await import(
+      '../app/utils/searchCorpusCache'
+    )
+    const { revalidatePublicPaths } = await import('../app/utils/revalidate')
+
+    const crossOriginReq = new NextRequest('http://localhost:3000/api/berita', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', host: 'localhost:3000' },
+    })
+    expect(guardSameOrigin(crossOriginReq)?.status).toBe(403)
+
+    const crossSiteReq = new NextRequest('http://localhost:3000/api/logout', {
+      method: 'POST',
+      headers: { 'sec-fetch-site': 'cross-site' },
+    })
+    expect(guardSameOrigin(crossSiteReq)?.status).toBe(403)
+
+    const sameOriginReq = new NextRequest('http://localhost:3000/api/berita', {
+      method: 'POST',
+      headers: {
+        origin: 'http://localhost:3000',
+        host: 'localhost:3000',
+        'sec-fetch-site': 'same-origin',
+      },
+    })
+    expect(guardSameOrigin(sameOriginReq)).toBeNull()
+
+    const proxyRes = proxy(new NextRequest('http://localhost:3000/'))
+    expect(proxyRes.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
+
+    setCachedSearchCorpus([
+      { id: 'test-1', type: 'Berita', title: 'Contoh', subtitle: 'Sub', href: '/berita/1' },
+    ])
+    expect(getCachedSearchCorpus()?.length).toBe(1)
+    revalidatePublicPaths(['/berita'])
+    expect(getCachedSearchCorpus()).toBeNull()
+  })
 })

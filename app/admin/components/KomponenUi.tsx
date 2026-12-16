@@ -1,7 +1,8 @@
 'use client'
 
 import { AlertCircle, CheckCircle, Info, X } from 'lucide-react'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useRef } from 'react'
+import { useFocusTrap } from '../../utils/useFocusTrap'
 
 interface AdminModalProps {
   isOpen: boolean
@@ -12,19 +13,8 @@ interface AdminModalProps {
 }
 
 export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: AdminModalProps) {
-  useEffect(() => {
-    if (!isOpen) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen, onClose])
+  const panelRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(panelRef, isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -50,6 +40,7 @@ export function AdminModal({ isOpen, onClose, title, children, size = 'md' }: Ad
         className="absolute inset-0 h-full w-full cursor-default"
       />
       <div
+        ref={panelRef}
         className={`relative bg-white rounded-t-2xl sm:rounded-2xl w-full ${sizeClasses[size]} max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80`}
       >
         <div className="flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 flex-shrink-0">
