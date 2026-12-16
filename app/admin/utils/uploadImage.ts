@@ -3,23 +3,38 @@
  * The server re-validates magic bytes and uploads using the Supabase service role,
  * so public storage buckets never need anonymous write policies.
  */
-import { MAX_UPLOAD_BYTES } from '../../utils/uploadValidation'
+import { MAX_UPLOAD_BYTES, MAX_VIDEO_UPLOAD_BYTES } from '../../utils/uploadValidation'
 
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+const ALLOWED_VIDEO_MIME = new Set(['video/mp4', 'video/webm'])
 
-export async function uploadAdminImage(bucket: string, file: File): Promise<string> {
-  if (!ALLOWED_MIME_TYPES.has(file.type)) {
-    throw new Error('Format gambar harus JPG, PNG, WebP, atau GIF.')
+export async function uploadAdminMedia(
+  bucket: string,
+  file: File,
+  options?: { allowVideo?: boolean }
+): Promise<string> {
+  const allowVideo = Boolean(options?.allowVideo)
+  const isImage = ALLOWED_IMAGE_MIME.has(file.type)
+  const isVideo = allowVideo && ALLOWED_VIDEO_MIME.has(file.type)
+
+  if (!isImage && !isVideo) {
+    throw new Error(
+      allowVideo
+        ? 'Format file harus JPG, PNG, WebP, GIF, MP4, atau WebM.'
+        : 'Format gambar harus JPG, PNG, WebP, atau GIF.'
+    )
   }
   if (file.size === 0) {
-    throw new Error('File gambar tidak boleh kosong.')
+    throw new Error('File tidak boleh kosong.')
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Ukuran gambar maksimal 5 MB.')
+  const maxBytes = isVideo ? MAX_VIDEO_UPLOAD_BYTES : MAX_UPLOAD_BYTES
+  if (file.size > maxBytes) {
+    throw new Error(isVideo ? 'Ukuran video maksimal 15 MB.' : 'Ukuran gambar maksimal 5 MB.')
   }
 
   const formData = new FormData()
   formData.append('bucket', bucket)
+  if (allowVideo) formData.append('allowVideo', '1')
   formData.append('file', file)
 
   const res = await fetch('/api/upload', {
@@ -30,8 +45,12 @@ export async function uploadAdminImage(bucket: string, file: File): Promise<stri
 
   const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
   if (!res.ok || !payload.url) {
-    throw new Error(payload.error || 'Upload gambar gagal.')
+    throw new Error(payload.error || 'Upload media gagal.')
   }
 
   return payload.url
+}
+
+export async function uploadAdminImage(bucket: string, file: File): Promise<string> {
+  return uploadAdminMedia(bucket, file, { allowVideo: false })
 }

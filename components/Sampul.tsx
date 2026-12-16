@@ -2,30 +2,58 @@ import { ArrowRight, GraduationCap } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { IdentitasSekolah } from '../app/utils/defaults'
+import { isVideoMediaUrl } from '../app/utils/uploadValidation'
+
+const DEFAULT_HERO_IMAGE = '/images/hero-kampus.jpg'
+
+function resolveSafeHeroUrl(raw?: string): string {
+  const t = (raw || '').trim()
+  if (t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')) {
+    return t
+  }
+  return DEFAULT_HERO_IMAGE
+}
 
 interface HeroProps {
   initialSiteName?: string
   identitas?: IdentitasSekolah
 }
 
-/** Full-bleed photographic campus hero anchored by an understated institutional info bar. */
+/** Full-bleed campus hero supporting admin-configurable photo/video with default fallback. */
 export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: HeroProps) {
   const year = new Date().getFullYear()
+  const heroUrl = resolveSafeHeroUrl(identitas?.heroMediaUrl)
+  const isVideo = isVideoMediaUrl(heroUrl)
+  const isUnoptimized = !heroUrl.startsWith('/') && !heroUrl.includes('.supabase.co')
 
   return (
     <section aria-label={`Beranda ${initialSiteName}`}>
-      {/* Full-Bleed Campus Photograph */}
+      {/* Full-Bleed Campus Background (Photo or Video with Automatic Default Fallback) */}
       <div className="relative min-h-[72dvh] sm:min-h-[80dvh] flex items-end overflow-hidden bg-[#081C2E]">
-        <Image
-          src="/images/hero-kampus.jpg"
-          alt={`Lingkungan kampus ${initialSiteName}`}
-          fill
-          priority
-          fetchPriority="high"
-          quality={65}
-          sizes="100vw"
-          className="object-cover object-center"
-        />
+        {isVideo ? (
+          <video
+            src={heroUrl}
+            poster={DEFAULT_HERO_IMAGE}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+          />
+        ) : (
+          <Image
+            src={heroUrl}
+            alt={`Lingkungan kampus ${initialSiteName}`}
+            fill
+            priority
+            fetchPriority="high"
+            quality={65}
+            unoptimized={isUnoptimized}
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+        )}
 
         {/* Disciplined bottom-left scrim so sunlight & architecture stay vivid */}
         <div

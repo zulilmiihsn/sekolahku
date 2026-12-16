@@ -4,8 +4,9 @@ import { guardAdminRequest } from '../../utils/apiHelpers'
 import { logError } from '../../utils/logger'
 import { supabaseAdmin } from '../../utils/supabaseAdmin'
 import {
-  detectImageSignature,
+  detectMediaSignature,
   MAX_UPLOAD_BYTES,
+  MAX_VIDEO_UPLOAD_BYTES,
   normalizeUploadBucket,
 } from '../../utils/uploadValidation'
 
@@ -19,28 +20,45 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData()
     const file = formData.get('file')
     const requestedBucket = normalizeUploadBucket(formData.get('bucket'))
+    const allowVideo = formData.get('allowVideo') === '1' && requestedBucket === 'identitas'
 
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: 'File gambar wajib disertakan.' }, { status: 400 })
+      return NextResponse.json({ error: 'File media wajib disertakan.' }, { status: 400 })
     }
 
     if (file.size === 0) {
-      return NextResponse.json({ error: 'File gambar tidak boleh kosong.' }, { status: 400 })
+      return NextResponse.json({ error: 'File tidak boleh kosong.' }, { status: 400 })
     }
 
-    if (file.size > MAX_UPLOAD_BYTES) {
-      return NextResponse.json({ error: 'Ukuran gambar maksimal 5 MB.' }, { status: 400 })
+    const hardMax = allowVideo ? MAX_VIDEO_UPLOAD_BYTES : MAX_UPLOAD_BYTES
+    if (file.size > hardMax) {
+      return NextResponse.json(
+        {
+          error: allowVideo
+            ? 'Ukuran media maksimal 15 MB untuk video atau 5 MB untuk gambar.'
+            : 'Ukuran gambar maksimal 5 MB.',
+        },
+        { status: 400 }
+      )
     }
 
     const arrayBuffer = await file.arrayBuffer()
     const bytes = new Uint8Array(arrayBuffer)
-    const detected = detectImageSignature(bytes)
+    const detected = detectMediaSignature(bytes, allowVideo)
 
     if (!detected) {
       return NextResponse.json(
-        { error: 'Format file tidak valid. Gunakan gambar JPG, PNG, WebP, atau GIF asli.' },
+        {
+          error: allowVideo
+            ? 'Format file tidak valid. Gunakan gambar (JPG, PNG, WebP, GIF) atau video (MP4, WebM) asli.'
+            : 'Format file tidak valid. Gunakan gambar JPG, PNG, WebP, atau GIF asli.',
+        },
         { status: 400 }
       )
+    }
+
+    if (detected.kind === 'image' && file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ error: 'Ukuran gambar maksimal 5 MB.' }, { status: 400 })
     }
 
     const randomToken = crypto.randomBytes(6).toString('hex')
@@ -82,6 +100,7 @@ export async function POST(req: NextRequest) {
         url: data.publicUrl,
         bucket: finalBucket,
         path: finalPath,
+        kind: detected.kind,
       },
       { status: 201 }
     )
@@ -91,6 +110,6 @@ export async function POST(req: NextRequest) {
       error instanceof Error ? error.message : String(error),
       'API'
     )
-    return NextResponse.json({ error: 'Gagal memproses unggahan gambar.' }, { status: 500 })
+    return NextResponse.json({ error: 'Gagal memproses unggahan media.' }, { status: 500 })
   }
 }

@@ -71,6 +71,7 @@ export interface IdentitasSekolah {
   kepsekJabatan: string
   kepsekSambutan: string
   kepsekFoto: string
+  heroMediaUrl: string
   pengumumanAktif: boolean
   pengumumanTeks: string
   pengumumanLink: string
@@ -94,6 +95,7 @@ export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
   kepsekSambutan:
     'Selamat datang di portal resmi sekolah kami. Kami berkomitmen menghadirkan lingkungan belajar yang disiplin, inklusif, dan adaptif terhadap perkembangan ilmu pengetahuan serta karakter peserta didik.',
   kepsekFoto: '',
+  heroMediaUrl: '',
   pengumumanAktif: true,
   pengumumanTeks: 'Penerimaan Peserta Didik Baru (PPDB) telah dibuka. Daftar online sekarang.',
   pengumumanLink: '/pendaftaran',

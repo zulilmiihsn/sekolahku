@@ -1,4 +1,5 @@
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+export const MAX_VIDEO_UPLOAD_BYTES = 15 * 1024 * 1024
 
 export const ALLOWED_UPLOAD_BUCKETS = new Set([
   'galeri',
@@ -14,6 +15,14 @@ export interface DetectedImageType {
   mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif'
   ext: 'jpg' | 'png' | 'webp' | 'gif'
 }
+
+export interface DetectedVideoType {
+  mime: 'video/mp4' | 'video/webm'
+  ext: 'mp4' | 'webm'
+}
+
+export type DetectedMediaType =
+  (DetectedImageType & { kind: 'image' }) | (DetectedVideoType & { kind: 'video' })
 
 /**
  * Inspects leading file magic bytes instead of trusting client-reported MIME headers.
@@ -68,6 +77,42 @@ export function detectImageSignature(bytes: Uint8Array): DetectedImageType | nul
   }
 
   return null
+}
+
+/** Validates MP4 (ISO Base Media `ftyp`) or WebM (EBML `1A 45 DF A3`) magic bytes. */
+export function detectVideoSignature(bytes: Uint8Array): DetectedVideoType | null {
+  if (bytes.length < 12) return null
+
+  // MP4: ....ftyp
+  if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
+    return { mime: 'video/mp4', ext: 'mp4' }
+  }
+
+  // WebM / Matroska EBML header: 1A 45 DF A3
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+    return { mime: 'video/webm', ext: 'webm' }
+  }
+
+  return null
+}
+
+export function detectMediaSignature(
+  bytes: Uint8Array,
+  allowVideo = false
+): DetectedMediaType | null {
+  const image = detectImageSignature(bytes)
+  if (image) return { ...image, kind: 'image' }
+  if (allowVideo) {
+    const video = detectVideoSignature(bytes)
+    if (video) return { ...video, kind: 'video' }
+  }
+  return null
+}
+
+export function isVideoMediaUrl(url?: string | null): boolean {
+  if (!url) return false
+  const clean = url.trim().split(/[?#]/)[0]?.toLowerCase() || ''
+  return clean.endsWith('.mp4') || clean.endsWith('.webm')
 }
 
 export function normalizeUploadBucket(rawBucket: unknown): string {

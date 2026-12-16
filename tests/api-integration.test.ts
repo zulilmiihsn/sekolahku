@@ -339,15 +339,16 @@ describe('API integration: anonymous mutation guard', () => {
     expect(afterRemove.find((n) => n.id === 'k1')?.parentId).toBe('root')
   })
 
-  it('validates real image magic bytes and rejects spoofed upload files', async () => {
-    const { detectImageSignature, normalizeUploadBucket } = await import(
-      '../app/utils/uploadValidation'
-    )
+  it('validates real image and video magic bytes and rejects spoofed upload files', async () => {
+    const { detectImageSignature, detectMediaSignature, isVideoMediaUrl, normalizeUploadBucket } =
+      await import('../app/utils/uploadValidation')
 
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
     const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])
     const gif = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0])
+    const mp4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32])
+    const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0])
     const spoofedSvg = new TextEncoder().encode('<svg onload="alert(1)"></svg>')
 
     expect(detectImageSignature(jpeg)).toEqual({ mime: 'image/jpeg', ext: 'jpg' })
@@ -355,6 +356,19 @@ describe('API integration: anonymous mutation guard', () => {
     expect(detectImageSignature(webp)).toEqual({ mime: 'image/webp', ext: 'webp' })
     expect(detectImageSignature(gif)).toEqual({ mime: 'image/gif', ext: 'gif' })
     expect(detectImageSignature(spoofedSvg)).toBeNull()
+    expect(detectMediaSignature(mp4, false)).toBeNull()
+    expect(detectMediaSignature(mp4, true)).toEqual({
+      kind: 'video',
+      mime: 'video/mp4',
+      ext: 'mp4',
+    })
+    expect(detectMediaSignature(webm, true)).toEqual({
+      kind: 'video',
+      mime: 'video/webm',
+      ext: 'webm',
+    })
+    expect(isVideoMediaUrl('https://cdn.test/campus.mp4?t=1')).toBe(true)
+    expect(isVideoMediaUrl('/images/hero-kampus.jpg')).toBe(false)
 
     expect(normalizeUploadBucket('guru')).toBe('guru')
     expect(normalizeUploadBucket('../etc/passwd')).toBe('galeri')

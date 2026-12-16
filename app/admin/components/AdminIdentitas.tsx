@@ -3,6 +3,7 @@
 import {
   Calendar,
   FileText,
+  Image as ImageIcon,
   Megaphone,
   MessageSquareQuote,
   Network,
@@ -309,6 +310,22 @@ export default function AdminIdentitas() {
             />
           </AdminFormField>
         </div>
+      </AdminCard>
+
+      <AdminCard
+        title="Background Hero Beranda (Foto / Video)"
+        description="Ganti latar utama di bagian paling atas beranda dengan foto gedung sekolah atau video profil singkat (MP4/WebM). Kosongkan atau hapus untuk otomatis memakai foto default."
+        icon={ImageIcon}
+      >
+        <AdminFormField label="Foto atau Video Latar Hero (opsional)">
+          <AdminImageInput
+            bucket="identitas"
+            allowVideo
+            defaultPreviewUrl="/images/hero-kampus.jpg"
+            value={form.heroMediaUrl}
+            onChange={(v) => setForm((p) => ({ ...p, heroMediaUrl: v }))}
+          />
+        </AdminFormField>
       </AdminCard>
 
       <AdminCard

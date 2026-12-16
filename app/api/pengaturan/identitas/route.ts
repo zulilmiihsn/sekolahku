@@ -67,6 +67,15 @@ const identitasSchema = z.object({
   kepsekJabatan: z.string().trim().max(100).default('Kepala Sekolah'),
   kepsekSambutan: z.string().trim().max(2000).default(''),
   kepsekFoto: z.string().trim().max(500).default(''),
+  heroMediaUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .default('')
+    .refine(
+      (u) => u === '' || u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'),
+      { message: 'URL background hero harus diawali /, https://, atau http://' }
+    ),
   pengumumanAktif: z.boolean().default(false),
   pengumumanTeks: z.string().trim().max(300).default(''),
   pengumumanLink: z.string().trim().max(200).default('/pendaftaran'),
