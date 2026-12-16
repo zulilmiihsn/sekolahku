@@ -9,6 +9,7 @@ import SchoolJsonLd from '../components/SchoolJsonLd'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { env } from './utils/env'
 import { queryIdentitasSekolah, queryKontak, querySiteName } from './utils/queries'
+import { resolveThemeCssVars } from './utils/themeHelpers'
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -60,8 +61,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     queryIdentitasSekolah(),
   ])
 
+  const themeVars = resolveThemeCssVars(identitas) as React.CSSProperties
+
   return (
-    <html lang="id" className="h-full">
+    <html lang="id" className="h-full" style={themeVars}>
       <body
         className={`${plusJakarta.className} bg-background text-text min-h-[100dvh] flex flex-col`}
       >

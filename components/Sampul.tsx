@@ -29,7 +29,7 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
   return (
     <section aria-label={`Beranda ${initialSiteName}`}>
       {/* Full-Bleed Campus Background (Photo or Video with Automatic Default Fallback) */}
-      <div className="relative min-h-[72dvh] sm:min-h-[80dvh] flex items-end overflow-hidden bg-[#081C2E]">
+      <div className="relative min-h-[72dvh] sm:min-h-[80dvh] flex items-end overflow-hidden bg-brand-dark">
         {isVideo ? (
           <video
             src={heroUrl}
@@ -58,11 +58,11 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
         {/* Disciplined bottom-left scrim so sunlight & architecture stay vivid */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#081C2E]/90 via-[#081C2E]/35 to-[#081C2E]/10"
+          className="absolute inset-0 bg-gradient-to-t from-brand-dark/90 via-brand-dark/35 to-brand-dark/10"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#081C2E]/65 via-transparent to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-brand-dark/65 via-transparent to-transparent"
         />
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 sm:pb-16">
@@ -78,14 +78,14 @@ export default function Hero({ initialSiteName = 'Sekolah Modern', identitas }: 
             <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <Link
                 href="/pendaftaran"
-                className="px-7 py-3.5 rounded-xl bg-white text-[#081C2E] font-semibold shadow-sm hover:bg-sky-50 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#081C2E]"
+                className="px-7 py-3.5 rounded-xl bg-white text-brand-dark font-semibold shadow-sm hover:bg-sky-50 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-dark"
               >
                 <GraduationCap className="w-5 h-5 text-primary" aria-hidden="true" />
                 Daftar PPDB {year}/{year + 1}
               </Link>
               <Link
                 href="/tentang"
-                className="px-7 py-3.5 rounded-xl bg-[#081C2E]/50 text-white border border-white/40 font-semibold hover:bg-[#081C2E]/70 active:scale-[0.98] transition-colors duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#081C2E]"
+                className="px-7 py-3.5 rounded-xl bg-brand-dark/50 text-white border border-white/40 font-semibold hover:bg-brand-dark/70 active:scale-[0.98] transition-colors duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-brand-dark"
               >
                 Tentang Sekolah
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

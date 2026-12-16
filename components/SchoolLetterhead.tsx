@@ -52,13 +52,13 @@ export default function SchoolLetterhead({
         <SchoolLogoMark
           logoUrl={identitas?.logoUrl}
           alt={`Logo ${siteName}`}
-          className="w-14 h-14 flex-shrink-0 text-[#081C2E]"
+          className="w-14 h-14 flex-shrink-0 text-brand-dark"
         />
         <div className="min-w-0 flex-1 text-left">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
             Dokumen Resmi Sekolah
           </p>
-          <h2 className="text-xl font-extrabold uppercase tracking-tight text-[#081C2E] leading-tight">
+          <h2 className="text-xl font-extrabold uppercase tracking-tight text-brand-dark leading-tight">
             {siteName}
           </h2>
           {credentials.length > 0 && (
@@ -73,12 +73,12 @@ export default function SchoolLetterhead({
       </div>
 
       {/* Classic institutional double rule */}
-      <div className="border-b-[3px] border-[#081C2E]" aria-hidden="true" />
-      <div className="mt-[2px] border-b border-[#081C2E]" aria-hidden="true" />
+      <div className="border-b-[3px] border-brand-dark" aria-hidden="true" />
+      <div className="mt-[2px] border-b border-brand-dark" aria-hidden="true" />
 
       {documentTitle && (
         <div className="text-center pt-4 pb-2">
-          <h3 className="text-base font-extrabold uppercase tracking-wide text-[#081C2E]">
+          <h3 className="text-base font-extrabold uppercase tracking-wide text-brand-dark">
             {documentTitle}
           </h3>
           {documentSubtitle && <p className="text-xs text-slate-600 mt-0.5">{documentSubtitle}</p>}

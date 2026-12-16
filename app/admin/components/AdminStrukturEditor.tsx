@@ -109,7 +109,7 @@ function InteractiveTreeBranch({
         onDragEnd={onDragEnd}
         className={`relative group rounded-xl w-52 transition-all select-none ${
           isRoot
-            ? 'bg-[#081C2E] text-white border border-[#081C2E] shadow-md'
+            ? 'bg-brand-dark text-white border border-brand-dark shadow-md'
             : isTierOne
               ? 'bg-white text-slate-900 border border-slate-200 border-t-[3px] border-t-primary shadow-sm'
               : 'bg-white text-slate-900 border border-slate-200 shadow-sm'

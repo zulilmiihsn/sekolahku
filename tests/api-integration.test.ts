@@ -452,4 +452,28 @@ describe('API integration: anonymous mutation guard', () => {
       globalThis.fetch = originalFetch
     }
   })
+
+  it('sanitizes custom hex theme colors and derives harmonious accent and dark tones', async () => {
+    const { DEFAULT_THEME, deriveThemePalette, resolveThemeCssVars, sanitizeHexColor } =
+      await import('../app/utils/themeHelpers')
+
+    expect(sanitizeHexColor('#156142', DEFAULT_THEME.primary)).toBe('#156142')
+    expect(sanitizeHexColor('red; background:url(x)', DEFAULT_THEME.primary)).toBe(
+      DEFAULT_THEME.primary
+    )
+
+    const derived = deriveThemePalette('#156142')
+    expect(derived.primary).toBe('#156142')
+    expect(derived.accent).toMatch(/^#[0-9a-f]{6}$/)
+    expect(derived.dark).toMatch(/^#[0-9a-f]{6}$/)
+
+    const vars = resolveThemeCssVars({
+      temaPrimary: '#8b1e3f',
+      temaAccent: 'invalid',
+      temaDark: '#330b17',
+    })
+    expect(vars['--color-primary']).toBe('#8b1e3f')
+    expect(vars['--color-accent']).toBe(DEFAULT_THEME.accent)
+    expect(vars['--color-brand-dark']).toBe('#330b17')
+  })
 })

@@ -70,7 +70,7 @@ export default function Footer({
   ].filter((item): item is string => Boolean(item))
 
   return (
-    <footer className="bg-[#081C2E] text-white" role="contentinfo">
+    <footer className="bg-brand-dark text-white" role="contentinfo">
       {/* Top Institutional Identity & Quick Action Row */}
       <div className="border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -93,7 +93,7 @@ export default function Footer({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/pendaftaran"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#081C2E] text-sm font-semibold hover:bg-sky-50 active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-brand-dark text-sm font-semibold hover:bg-sky-50 active:scale-[0.98] transition-all"
             >
               Daftar PPDB
               <ArrowRight className="w-4 h-4 text-primary" aria-hidden="true" />

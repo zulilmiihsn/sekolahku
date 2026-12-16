@@ -77,7 +77,7 @@ export default function HomeKontakSection({ kontak }: HomeKontakSectionProps) {
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/pendaftaran"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#081C2E] text-white hover:bg-primary text-sm font-semibold transition-colors active:scale-[0.98]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-dark text-white hover:bg-primary text-sm font-semibold transition-colors active:scale-[0.98]"
           >
             <GraduationCap className="w-4 h-4" aria-hidden="true" />
             Daftar PPDB Online

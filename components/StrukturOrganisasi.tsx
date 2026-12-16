@@ -60,7 +60,7 @@ function OrgCard({
         fullWidth ? 'w-full p-4' : compact ? 'w-48 p-3' : 'w-60 p-4 print:w-48 print:p-3'
       } ${
         isRoot
-          ? 'bg-[#081C2E] text-white border border-[#081C2E] shadow-md'
+          ? 'bg-brand-dark text-white border border-brand-dark shadow-md'
           : isTierOne
             ? 'bg-white text-slate-900 border border-slate-200 border-t-[3px] border-t-primary shadow-sm'
             : 'bg-white text-slate-900 border border-slate-200 shadow-sm'

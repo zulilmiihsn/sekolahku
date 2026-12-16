@@ -73,6 +73,9 @@ export interface IdentitasSekolah {
   kepsekFoto: string
   logoUrl: string
   heroMediaUrl: string
+  temaPrimary: string
+  temaAccent: string
+  temaDark: string
   pengumumanAktif: boolean
   pengumumanTeks: string
   pengumumanLink: string
@@ -98,6 +101,9 @@ export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
   kepsekFoto: '',
   logoUrl: '',
   heroMediaUrl: '',
+  temaPrimary: '#005a9c',
+  temaAccent: '#0284c7',
+  temaDark: '#081c2e',
   pengumumanAktif: true,
   pengumumanTeks: 'Penerimaan Peserta Didik Baru (PPDB) telah dibuka. Daftar online sekarang.',
   pengumumanLink: '/pendaftaran',

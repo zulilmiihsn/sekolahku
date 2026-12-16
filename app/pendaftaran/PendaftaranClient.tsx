@@ -160,7 +160,7 @@ export default function PendaftaranClient({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Nomor Registrasi PPDB
                 </p>
-                <p className="font-mono text-2xl font-extrabold text-[#081C2E] tracking-wider mt-0.5">
+                <p className="font-mono text-2xl font-extrabold text-brand-dark tracking-wider mt-0.5">
                   {kodePendaftaran}
                 </p>
               </div>
@@ -244,7 +244,7 @@ export default function PendaftaranClient({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-5 py-3 bg-[#081C2E] text-white rounded-xl hover:bg-primary active:scale-[0.98] transition-all text-sm font-semibold"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-brand-dark text-white rounded-xl hover:bg-primary active:scale-[0.98] transition-all text-sm font-semibold"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               Cetak / Simpan PDF
@@ -381,7 +381,7 @@ export default function PendaftaranClient({
                   className="hidden print:block"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm sm:text-base font-extrabold text-[#081C2E]">
+                  <span className="font-mono text-sm sm:text-base font-extrabold text-brand-dark">
                     {cekResult.kode}
                   </span>
                   <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary">
@@ -403,7 +403,7 @@ export default function PendaftaranClient({
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#081C2E] text-white hover:bg-primary text-xs font-semibold transition-colors active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-dark text-white hover:bg-primary text-xs font-semibold transition-colors active:scale-[0.98]"
                   >
                     <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                     Cetak / Simpan PDF

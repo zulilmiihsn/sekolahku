@@ -45,6 +45,14 @@ const strukturNodeSchema = z.object({
   foto: z.string().trim().max(500).optional().default(''),
 })
 
+const optionalHexColorSchema = z
+  .string()
+  .trim()
+  .default('')
+  .refine((c) => c === '' || /^#[0-9a-fA-F]{6}$/.test(c), {
+    message: 'Format warna harus heksadesimal #RRGGBB (contoh: #005a9c)',
+  })
+
 const optionalHttpUrlSchema = z
   .string()
   .trim()
@@ -85,6 +93,9 @@ const identitasSchema = z.object({
       (u) => u === '' || u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'),
       { message: 'URL background hero harus diawali /, https://, atau http://' }
     ),
+  temaPrimary: optionalHexColorSchema,
+  temaAccent: optionalHexColorSchema,
+  temaDark: optionalHexColorSchema,
   pengumumanAktif: z.boolean().default(false),
   pengumumanTeks: z.string().trim().max(300).default(''),
   pengumumanLink: z.string().trim().max(200).default('/pendaftaran'),

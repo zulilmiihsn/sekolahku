@@ -48,7 +48,7 @@ export default function AdminLogin() {
         <div className="flex flex-col items-center text-center gap-3">
           <SchoolLogoMark className="w-12 h-12" />
           <div>
-            <h1 className="text-2xl font-extrabold text-[#081C2E] tracking-tight">Portal Admin</h1>
+            <h1 className="text-2xl font-extrabold text-brand-dark tracking-tight">Portal Admin</h1>
             <p className="text-sm text-slate-500 mt-0.5">
               Masuk untuk mengelola konten website dan PPDB sekolah.
             </p>

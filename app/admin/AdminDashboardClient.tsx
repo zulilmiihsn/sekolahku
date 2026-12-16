@@ -205,7 +205,7 @@ export default function AdminDashboardClient({
             className="w-8 h-8 text-primary flex-shrink-0"
           />
           <div className="min-w-0">
-            <p className="font-bold text-sm text-[#081C2E] truncate">
+            <p className="font-bold text-sm text-brand-dark truncate">
               {siteName || 'Sekolah Modern'}
             </p>
             <p className="text-[11px] text-slate-500">Portal Admin</p>
@@ -239,7 +239,7 @@ export default function AdminDashboardClient({
               alt={`Logo ${siteName}`}
               className="w-7 h-7 text-primary flex-shrink-0"
             />
-            <span className="font-bold text-sm text-[#081C2E] truncate">
+            <span className="font-bold text-sm text-brand-dark truncate">
               {siteName || 'Sekolah Modern'}
             </span>
           </div>
