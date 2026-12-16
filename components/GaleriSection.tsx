@@ -1,12 +1,13 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { logError } from '../app/utils/logger'
 import { isSafeUrl, shouldUnoptimizeImage } from '../app/utils/urlHelpers'
 import { useFocusTrap } from '../app/utils/useFocusTrap'
 import { LoadingSpinner } from './LoadingSpinner'
+import ScrollReveal from './ScrollReveal'
 
 export interface GaleriSectionItem {
   id: number
@@ -21,7 +22,10 @@ interface GaleriSectionProps {
   initialGaleri?: GaleriSectionItem[]
 }
 
-/** Interactive gallery grid with accessible keyboard-navigable lightbox modal. */
+/**
+ * Asymmetric editorial gallery bento with cinematic hover captions and
+ * accessible keyboard-navigable lightbox modal.
+ */
 export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
   const hasInitial = initialGaleri !== undefined
   const [galeri, setGaleri] = useState<GaleriSectionItem[]>(initialGaleri ?? [])
@@ -115,62 +119,86 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {galeri.map((item) => {
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+        {galeri.map((item, idx) => {
           const thumb = isSafeUrl(item.foto[0]) ? item.foto[0] : null
+          const isLead = idx === 0 && galeri.length >= 3
+          const spanClass = isLead
+            ? 'md:col-span-7 md:row-span-2'
+            : idx <= 2 && galeri.length >= 3
+              ? 'md:col-span-5'
+              : 'md:col-span-4'
+          const aspectClass = isLead
+            ? 'aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]'
+            : 'aspect-[16/10]'
+
           return (
-            <button
-              key={item.id}
-              type="button"
-              className="text-left bg-white/80 rounded-xl sm:rounded-2xl shadow-lg overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer group"
-              onClick={() => openLightbox(item, 0)}
-              aria-label={`Lihat galeri: ${item.judul}`}
-            >
-              {thumb && (
-                <div className="aspect-video relative">
+            <ScrollReveal key={item.id} delayMs={Math.min(idx, 4) * 70} className={spanClass}>
+              <button
+                type="button"
+                className={`relative w-full text-left rounded-2xl overflow-hidden bg-brand-dark group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:scale-[0.99] transition-transform duration-300 ${aspectClass}`}
+                onClick={() => openLightbox(item, 0)}
+                aria-label={`Lihat galeri: ${item.judul}`}
+              >
+                {thumb && (
                   <Image
                     src={thumb}
                     alt={item.judul}
                     fill
                     unoptimized={shouldUnoptimizeImage(thumb)}
-                    className="object-cover"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    sizes={
+                      isLead ? '(max-width: 768px) 100vw, 58vw' : '(max-width: 768px) 100vw, 40vw'
+                    }
                   />
-                  {item.foto.length > 1 && (
-                    <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded text-xs font-medium">
-                      +{item.foto.length - 1}
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="bg-white/90 rounded-full p-2">
-                        <ChevronRight
-                          className="w-4 h-4 sm:w-6 sm:h-6 text-primary"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </div>
+                )}
+
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-brand-dark/90 via-brand-dark/25 to-transparent opacity-85 group-hover:opacity-95 transition-opacity duration-300"
+                />
+
+                {item.foto.length > 1 && (
+                  <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-brand-dark/70 backdrop-blur-sm border border-white/15 text-white font-mono text-[11px] font-semibold">
+                    +{item.foto.length - 1} foto
+                  </span>
+                )}
+
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4">
+                  <div className="min-w-0 transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5">
+                    {item.kategori && (
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-sky-200 mb-1">
+                        {item.kategori}
+                      </span>
+                    )}
+                    <span
+                      className={`block font-bold text-white leading-snug line-clamp-2 ${
+                        isLead ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg'
+                      }`}
+                    >
+                      {item.judul}
+                    </span>
+                    {item.deskripsi && (
+                      <p className="text-white/75 text-xs sm:text-sm line-clamp-1 mt-1">
+                        {item.deskripsi}
+                      </p>
+                    )}
                   </div>
+
+                  <span className="w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:bg-white group-hover:text-brand-dark">
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
                 </div>
-              )}
-              <div className="p-3 sm:p-4">
-                <span className="block font-semibold text-sm sm:text-base text-primary mb-2 line-clamp-2">
-                  {item.judul}
-                </span>
-                <p className="text-gray-600 text-xs sm:text-sm line-clamp-2">{item.deskripsi}</p>
-              </div>
-            </button>
+              </button>
+            </ScrollReveal>
           )
         })}
       </div>
 
       {galeri.length === 0 && (
-        <div className="text-center py-6 sm:py-8">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-            <ChevronRight className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" aria-hidden="true" />
-          </div>
-          <p className="text-gray-500 text-sm sm:text-base">Belum ada galeri yang tersedia.</p>
+        <div className="text-center py-10 border-y border-slate-200">
+          <p className="text-slate-500 text-sm sm:text-base">Belum ada galeri yang tersedia.</p>
         </div>
       )}
 
@@ -232,16 +260,16 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
               </div>
             )}
 
-            <div className="mt-3 sm:mt-4 text-center text-white px-2">
-              <h3 className="text-lg sm:text-xl font-bold mb-1 sm:mb-2 line-clamp-2">
-                {selectedImage.item.judul}
-              </h3>
-              <p className="text-gray-300 text-sm sm:text-base line-clamp-2">
-                {selectedImage.item.deskripsi}
-              </p>
+            <div className="mt-3 text-center text-white">
+              <p className="font-bold text-base sm:text-lg">{selectedImage.item.judul}</p>
+              {selectedImage.item.deskripsi && (
+                <p className="text-xs sm:text-sm text-white/75 mt-1">
+                  {selectedImage.item.deskripsi}
+                </p>
+              )}
               {selectedImage.item.foto.length > 1 && (
-                <p className="text-xs sm:text-sm text-gray-400 mt-1 sm:mt-2">
-                  {currentSlide + 1} dari {selectedImage.item.foto.length}
+                <p className="text-xs font-mono text-white/60 mt-1.5">
+                  {currentSlide + 1} / {selectedImage.item.foto.length}
                 </p>
               )}
             </div>

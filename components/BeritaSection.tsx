@@ -1,7 +1,8 @@
-import { ArrowRight, Calendar } from 'lucide-react'
+import { ArrowUpRight, Calendar } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { formatDateID, isSafeUrl, shouldUnoptimizeImage } from '../app/utils/urlHelpers'
+import ScrollReveal from './ScrollReveal'
 
 interface Berita {
   id: number
@@ -16,13 +17,16 @@ interface BeritaSectionProps {
   initialBerita?: Berita[]
 }
 
-/** Pure Server Component displaying latest school news with zero client hydration cost. */
+/**
+ * Editorial newspaper layout: featured lead story paired with hairline-separated
+ * side dispatches (pure Server Component children inside progressive ScrollReveal).
+ */
 export default function BeritaSection({ initialBerita = [] }: BeritaSectionProps) {
   if (initialBerita.length === 0) {
     return (
-      <div className="text-center py-6 sm:py-8">
+      <div className="py-12 border-y border-slate-200 text-center">
         <Calendar
-          className="w-8 h-8 text-slate-300 mx-auto mb-3"
+          className="w-7 h-7 text-slate-300 mx-auto mb-3"
           strokeWidth={1.5}
           aria-hidden="true"
         />
@@ -31,60 +35,108 @@ export default function BeritaSection({ initialBerita = [] }: BeritaSectionProps
     )
   }
 
+  const [lead, ...dispatches] = initialBerita
+  const leadImg = isSafeUrl(lead.gambar) ? lead.gambar : null
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-      {initialBerita.map((item) => {
-        const safeImg = isSafeUrl(item.gambar) ? item.gambar : null
-        return (
-          <article
-            key={item.id}
-            className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden hover:border-primary/40 transition-colors group"
-          >
-            {safeImg && (
-              <div className="aspect-video relative bg-slate-100">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      {/* Featured Lead Story */}
+      <ScrollReveal
+        variant="scale"
+        className={dispatches.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}
+      >
+        <article className="group">
+          <Link href={`/berita/${lead.id}`} className="block focus:outline-none">
+            {leadImg && (
+              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-slate-100 mb-5">
                 <Image
-                  src={safeImg}
-                  alt={item.judul}
+                  src={leadImg}
+                  alt={lead.judul}
                   fill
-                  unoptimized={shouldUnoptimizeImage(safeImg)}
-                  className="object-cover"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  unoptimized={shouldUnoptimizeImage(leadImg)}
+                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  sizes="(max-width: 1024px) 100vw, 58vw"
                 />
               </div>
             )}
-            <div className="p-4 sm:p-5">
-              <h3 className="font-bold text-base sm:text-lg text-slate-900 mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                {item.judul}
-              </h3>
-              <div className="flex items-center gap-2 text-slate-500 text-xs sm:text-sm mb-3">
-                <Calendar className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
-                <time dateTime={item.tanggal}>
-                  {formatDateID(item.tanggal, {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </time>
-              </div>
-              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-3 sm:mb-4">
-                {item.deskripsi}
-              </p>
-              <Link
-                href={`/berita/${item.id}`}
-                className="inline-flex items-center gap-2 text-primary hover:text-accent font-semibold transition-colors group/link text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded"
-                aria-label={`Baca artikel: ${item.judul}`}
-              >
-                Baca Selengkapnya
-                <ArrowRight
-                  className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform"
-                  aria-hidden="true"
-                />
-              </Link>
+            <div className="flex items-center gap-3 text-xs font-mono text-slate-500 mb-3">
+              <span className="font-semibold text-primary uppercase tracking-[0.14em]">
+                Sorotan Utama
+              </span>
+              <span aria-hidden="true">&middot;</span>
+              <time dateTime={lead.tanggal}>{formatDateID(lead.tanggal)}</time>
             </div>
-          </article>
-        )
-      })}
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.025em] leading-[1.18] group-hover:text-primary transition-colors mb-3">
+              {lead.judul}
+            </h3>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed line-clamp-3 mb-5">
+              {lead.deskripsi}
+            </p>
+            <span className="editorial-link text-sm font-semibold text-primary group-hover:text-accent transition-colors">
+              <span>Baca Artikel Lengkap</span>
+              <ArrowUpRight
+                className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          </Link>
+        </article>
+      </ScrollReveal>
+
+      {/* Side Dispatches */}
+      {dispatches.length > 0 && (
+        <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-200 pt-6 lg:pt-0 lg:pl-8 divide-y divide-slate-200">
+          {dispatches.map((item, idx) => {
+            const safeImg = isSafeUrl(item.gambar) ? item.gambar : null
+            return (
+              <ScrollReveal key={item.id} delayMs={(idx + 1) * 90}>
+                <article className="group py-6 first:pt-0 last:pb-0">
+                  <Link
+                    href={`/berita/${item.id}`}
+                    className="flex items-start gap-4 focus:outline-none"
+                    aria-label={`Baca artikel: ${item.judul}`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <time
+                        dateTime={item.tanggal}
+                        className="block font-mono text-[11px] text-slate-500"
+                      >
+                        {formatDateID(item.tanggal)}
+                      </time>
+                      <h3 className="font-bold text-base sm:text-lg text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2">
+                        {item.judul}
+                      </h3>
+                      <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2">
+                        {item.deskripsi}
+                      </p>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary pt-1">
+                        <span>Selengkapnya</span>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </div>
+
+                    {safeImg && (
+                      <div className="relative w-24 h-24 sm:w-28 sm:h-24 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
+                        <Image
+                          src={safeImg}
+                          alt={item.judul}
+                          fill
+                          unoptimized={shouldUnoptimizeImage(safeImg)}
+                          className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                          sizes="120px"
+                        />
+                      </div>
+                    )}
+                  </Link>
+                </article>
+              </ScrollReveal>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

@@ -65,22 +65,24 @@ export default function Footer({
   ].filter((item): item is string => Boolean(item))
 
   return (
-    <footer className="bg-brand-dark text-white" role="contentinfo">
+    <footer className="bg-brand-dark architectural-grid-dark text-white" role="contentinfo">
       {/* Top Institutional Identity & Quick Action Row */}
       <div className="border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-3.5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex items-start sm:items-center gap-4">
             <SchoolLogoMark
               logoUrl={initialIdentitas?.logoUrl}
               alt={`Logo ${siteName}`}
-              className="w-10 h-10 text-sky-300 flex-shrink-0"
+              className="w-11 h-11 text-sky-300 flex-shrink-0"
             />
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-white">
                 {siteName}
               </h2>
               {credentials.length > 0 && (
-                <p className="text-xs sm:text-sm text-sky-200/85 mt-1">{credentials.join(' · ')}</p>
+                <p className="text-xs sm:text-sm font-mono text-sky-200/85 mt-1">
+                  {credentials.join(' · ')}
+                </p>
               )}
             </div>
           </div>
@@ -88,14 +90,17 @@ export default function Footer({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/pendaftaran"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-brand-dark text-sm font-semibold hover:bg-sky-50 active:scale-[0.98] transition-all"
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-brand-dark text-sm font-semibold hover:bg-sky-50 active:scale-[0.98] transition-all"
             >
-              Daftar PPDB
-              <ArrowRight className="w-4 h-4 text-primary" aria-hidden="true" />
+              <span>Daftar PPDB</span>
+              <ArrowRight
+                className="w-4 h-4 text-primary transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </Link>
             <Link
               href="/tanya-jawab"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/25 text-white text-sm font-semibold hover:bg-white/10 active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/25 text-white text-sm font-semibold hover:bg-white/10 active:scale-[0.98] transition-all"
             >
               Tanya Jawab
             </Link>
@@ -108,7 +113,9 @@ export default function Footer({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Column 1: Address & Direct Contact */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-5">
-            <h3 className="text-sm font-semibold text-white">Sekretariat &amp; Kontak</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80">
+              Sekretariat &amp; Kontak
+            </h3>
             <div className="space-y-3 text-sm text-slate-300">
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-sky-300 mt-0.5 flex-shrink-0" aria-hidden="true" />
@@ -160,39 +167,47 @@ export default function Footer({
 
           {/* Column 2: Profil Sekolah */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold text-white mb-4">Profil Sekolah</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80 mb-4">
+              Profil Sekolah
+            </h3>
             <nav className="space-y-2.5" aria-label="Navigasi profil sekolah">
               {PROFIL_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="block text-sm text-slate-300 hover:text-white transition-colors"
-                >
-                  {link.label}
-                </Link>
+                <div key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="editorial-link text-sm text-slate-300 hover:text-white transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </div>
               ))}
             </nav>
           </div>
 
           {/* Column 3: Akademik & Informasi */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold text-white mb-4">Akademik &amp; Informasi</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80 mb-4">
+              Akademik &amp; Informasi
+            </h3>
             <nav className="space-y-2.5" aria-label="Navigasi akademik">
               {AKADEMIK_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="block text-sm text-slate-300 hover:text-white transition-colors"
-                >
-                  {link.label}
-                </Link>
+                <div key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="editorial-link text-sm text-slate-300 hover:text-white transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </div>
               ))}
             </nav>
           </div>
 
           {/* Column 4: Jam Layanan */}
           <div className="sm:col-span-2 lg:col-span-2">
-            <h3 className="text-sm font-semibold text-white mb-4">Jam Layanan</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80 mb-4">
+              Jam Layanan
+            </h3>
             <div className="space-y-3 text-sm text-slate-300">
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-sky-300 mt-0.5 flex-shrink-0" aria-hidden="true" />

@@ -6,6 +6,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import SchoolJsonLd from '../components/SchoolJsonLd'
+import ScrollProgressBar from '../components/ScrollProgressBar'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { env } from './utils/env'
 import { queryIdentitasSekolah, queryKontak, querySiteName } from './utils/queries'
@@ -71,7 +72,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SchoolJsonLd siteName={siteName} kontak={kontak} identitas={identitas} />
         <ErrorBoundary>
           <AppShell
-            header={<Navbar initialSiteName={siteName} logoUrl={identitas.logoUrl} />}
+            header={
+              <>
+                <ScrollProgressBar />
+                <Navbar initialSiteName={siteName} logoUrl={identitas.logoUrl} />
+              </>
+            }
             footer={
               <>
                 <Footer
