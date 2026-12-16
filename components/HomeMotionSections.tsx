@@ -167,10 +167,10 @@ export function AnimatedStatsBand({ siswa, guru, staff, akreditasi }: AnimatedSt
       className="bg-white border-b border-slate-200/80 py-14 sm:py-16"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-10">
           {metrics.map((metric, idx) => (
             <div key={metric.label} className="space-y-2">
-              <p className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 tracking-[-0.03em] leading-none">
+              <p className="text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-slate-900 tracking-[-0.03em] leading-none">
                 <CountUpNumber target={metric.value} active={inView} suffix={metric.suffix} />
               </p>
               <div
@@ -187,7 +187,7 @@ export function AnimatedStatsBand({ siswa, guru, staff, akreditasi }: AnimatedSt
           ))}
 
           <div className="space-y-2">
-            <p className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-primary tracking-[-0.03em] leading-none">
+            <p className="text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-primary tracking-[-0.03em] leading-none">
               {akreditasi.split(' ')[0] || 'A'}
             </p>
             <div
@@ -300,7 +300,7 @@ export function TestimoniCarousel({ testimoni }: { testimoni: TestimoniItem[] })
     >
       {/* Active Featured Quote */}
       <figure
-        className={`rounded-2xl bg-brand-dark text-white p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 relative overflow-hidden ${
+        className={`rounded-2xl bg-brand-dark text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-8 sm:gap-10 relative overflow-hidden ${
           sideItems.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
         }`}
       >
@@ -386,7 +386,7 @@ export function TestimoniCarousel({ testimoni }: { testimoni: TestimoniItem[] })
                 onClick={() => {
                   if (targetIdx >= 0) setActiveIndex(targetIdx)
                 }}
-                className="flex-1 text-left bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between gap-6 transition-all duration-300 hover:border-primary/45 hover:-translate-y-0.5 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex-1 text-left bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6 transition-all duration-300 hover:border-primary/45 hover:-translate-y-0.5 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <p className="text-slate-700 leading-[1.7] text-base sm:text-[1.05rem] line-clamp-4">
                   &ldquo;{item.isi}&rdquo;

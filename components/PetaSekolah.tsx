@@ -155,10 +155,10 @@ export default function PetaSekolah({
         />
       )}
 
-      {/* Interactive Style Switcher */}
+      {/* Interactive Style Switcher (never collides with top-left zoom on narrow phones) */}
       <fieldset
         aria-label="Pilih gaya tampilan peta"
-        className="absolute top-3 right-3 z-[500] inline-flex items-center gap-0.5 p-1 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-sm"
+        className="absolute top-3 right-3 z-[500] max-w-[calc(100%-64px)] overflow-x-auto scrollbar-hide inline-flex items-center gap-0.5 p-1 rounded-xl bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-sm"
       >
         {STYLE_MODES.map((mode) => {
           const active = styleMode === mode
@@ -168,7 +168,7 @@ export default function PetaSekolah({
               type="button"
               aria-pressed={active}
               onClick={() => setStyleMode(mode)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+              className={`px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold whitespace-nowrap transition-colors ${
                 active
                   ? 'bg-primary text-white shadow-xs'
                   : 'text-slate-600 hover:text-primary hover:bg-slate-100'
