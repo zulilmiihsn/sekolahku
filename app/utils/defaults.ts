@@ -151,6 +151,8 @@ export const DEFAULT_BERANDA_PILAR: PilarBerandaItem[] = [
   },
 ]
 
+export type MapStyleMode = 'tema' | 'gelap' | 'monokrom' | 'standar'
+
 export interface IdentitasSekolah {
   npsn: string
   akreditasi: string
@@ -177,6 +179,7 @@ export interface IdentitasSekolah {
   temaPrimary: string
   temaAccent: string
   temaDark: string
+  petaGaya: MapStyleMode
   pengumumanAktif: boolean
   pengumumanTeks: string
   pengumumanLink: string
@@ -214,6 +217,7 @@ export const DEFAULT_IDENTITAS_SEKOLAH: IdentitasSekolah = {
   temaPrimary: '#005a9c',
   temaAccent: '#0284c7',
   temaDark: '#081c2e',
+  petaGaya: 'tema',
   pengumumanAktif: true,
   pengumumanTeks: 'Penerimaan Peserta Didik Baru (PPDB) telah dibuka. Daftar online sekarang.',
   pengumumanLink: '/pendaftaran',

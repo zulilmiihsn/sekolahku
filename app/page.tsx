@@ -463,7 +463,13 @@ export default async function Home() {
             <ScrollReveal variant="scale">
               <div className="rounded-2xl overflow-hidden border border-slate-200/90 bg-white">
                 <div className="relative z-0 isolate">
-                  <LazyPetaSekolah lat={parsedLat} lng={parsedLng} alamat={kontak.alamat} />
+                  <LazyPetaSekolah
+                    lat={parsedLat}
+                    lng={parsedLng}
+                    alamat={kontak.alamat}
+                    siteName={siteName}
+                    defaultStyle={identitas.petaGaya}
+                  />
                 </div>
                 <div className="px-5 py-4 sm:px-6 bg-white border-t border-slate-200/80 flex items-start sm:items-center gap-2.5 text-sm text-slate-700">
                   <MapPin

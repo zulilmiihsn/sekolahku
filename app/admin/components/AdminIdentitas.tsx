@@ -269,6 +269,7 @@ export default function AdminIdentitas({ siteName = 'Sekolah Modern' }: AdminIde
           temaPrimary={form.temaPrimary}
           temaAccent={form.temaAccent}
           temaDark={form.temaDark}
+          petaGaya={form.petaGaya}
           onChange={(patch) => setForm((p) => ({ ...p, ...patch }))}
         />
       </AdminCard>

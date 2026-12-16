@@ -296,6 +296,76 @@ html {
   animation: progress-fill 7s linear forwards;
 }
 
+/* Theme-adaptive custom map styling */
+.school-map .leaflet-tile-pane {
+  transition: filter 0.35s ease;
+}
+
+.school-map.map-mode-tema .leaflet-tile-pane {
+  filter: grayscale(100%) contrast(1.06) brightness(1.01);
+}
+
+.school-map.map-mode-gelap .leaflet-tile-pane {
+  filter: contrast(1.05) brightness(0.96);
+}
+
+.school-map.map-mode-monokrom .leaflet-tile-pane {
+  filter: grayscale(100%) contrast(1.05);
+}
+
+.school-map .leaflet-control-zoom {
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+
+.school-map .leaflet-control-zoom a {
+  color: #0f172a !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.school-map .leaflet-control-zoom a:hover {
+  background-color: var(--color-primary) !important;
+  color: #ffffff !important;
+}
+
+.school-map .leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  border-top: 3px solid var(--color-primary);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+}
+
+.school-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(4px);
+  font-size: 10px !important;
+}
+
+@keyframes map-pin-pulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.school-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.school-pin-pulse {
+  animation: map-pin-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media print {
   @page {
     margin: 12mm;

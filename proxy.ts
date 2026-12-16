@@ -43,7 +43,7 @@ function buildCspHeader(nonce: string, pathname: string): string {
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${supabaseOrigin} https://*.tile.openstreetmap.org https://unpkg.com`,
+    `img-src 'self' data: blob: ${supabaseOrigin} https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://unpkg.com`,
     `media-src 'self' blob: ${supabaseOrigin}`,
     "font-src 'self' https://fonts.gstatic.com",
     `connect-src 'self' ${supabaseOrigin}`,

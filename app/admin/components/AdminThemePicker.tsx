@@ -1,6 +1,7 @@
 'use client'
 
-import { RotateCcw, Sparkles } from 'lucide-react'
+import { MapPin, RotateCcw, Sparkles } from 'lucide-react'
+import type { MapStyleMode } from '../../utils/defaults'
 import {
   DEFAULT_THEME,
   deriveThemePalette,
@@ -13,14 +14,27 @@ interface ThemeValues {
   temaPrimary: string
   temaAccent: string
   temaDark: string
+  petaGaya: MapStyleMode
 }
 
 interface AdminThemePickerProps {
   temaPrimary: string
   temaAccent: string
   temaDark: string
+  petaGaya: MapStyleMode
   onChange: (patch: Partial<ThemeValues>) => void
 }
+
+const MAP_STYLE_OPTIONS: Array<{
+  id: MapStyleMode
+  label: string
+  hint: string
+}> = [
+  { id: 'tema', label: 'Ikuti Warna Tema', hint: 'Peta otomatis senada warna utama web' },
+  { id: 'gelap', label: 'Gelap Elegan', hint: 'Permukaan gelap selaras warna tema' },
+  { id: 'monokrom', label: 'Monokrom Bersih', hint: 'Abu-abu netral dengan pin warna tema' },
+  { id: 'standar', label: 'Peta Jalan Standar', hint: 'Warna asli OpenStreetMap + pin tema' },
+]
 
 const THEME_FIELDS = [
   {
@@ -47,9 +61,10 @@ export default function AdminThemePicker({
   temaPrimary,
   temaAccent,
   temaDark,
+  petaGaya,
   onChange,
 }: AdminThemePickerProps) {
-  const values: ThemeValues = { temaPrimary, temaAccent, temaDark }
+  const values = { temaPrimary, temaAccent, temaDark }
   const safePrimary = sanitizeHexColor(temaPrimary, DEFAULT_THEME.primary)
   const safeAccent = sanitizeHexColor(temaAccent, DEFAULT_THEME.accent)
   const safeDark = sanitizeHexColor(temaDark, DEFAULT_THEME.dark)
@@ -171,6 +186,7 @@ export default function AdminThemePicker({
               temaPrimary: DEFAULT_THEME.primary,
               temaAccent: DEFAULT_THEME.accent,
               temaDark: DEFAULT_THEME.dark,
+              petaGaya: 'tema',
             })
           }
         >
@@ -206,6 +222,55 @@ export default function AdminThemePicker({
         >
           <span className="font-semibold">Footer &amp; Kartu Pimpinan</span>
           <span className="text-white/75 font-mono text-[11px]">{safeDark}</span>
+        </div>
+      </div>
+
+      {/* Default Map Style Selector (Follows Active Theme Color) */}
+      <div className="pt-2 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <MapPin className="w-4 h-4 text-primary" aria-hidden="true" />
+          <p className="text-xs font-semibold text-slate-700">
+            Gaya Peta Lokasi Beranda (Otomatis Mengikuti Warna Tema)
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {MAP_STYLE_OPTIONS.map((opt) => {
+            const selected = (petaGaya || 'tema') === opt.id
+            const previewBg =
+              opt.id === 'tema'
+                ? `${safePrimary}1f`
+                : opt.id === 'gelap'
+                  ? safeDark
+                  : opt.id === 'monokrom'
+                    ? '#e2e8f0'
+                    : '#dcfce7'
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onChange({ petaGaya: opt.id })}
+                className={`text-left p-3 rounded-xl border transition-colors ${
+                  selected
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-slate-200 bg-white hover:border-slate-300'
+                }`}
+              >
+                <div
+                  className="h-9 rounded-lg mb-2 flex items-center justify-center border border-black/5"
+                  style={{ backgroundColor: previewBg }}
+                  aria-hidden="true"
+                >
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm"
+                    style={{ backgroundColor: safePrimary }}
+                  />
+                </div>
+                <p className="text-xs font-bold text-slate-900">{opt.label}</p>
+                <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{opt.hint}</p>
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>

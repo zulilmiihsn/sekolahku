@@ -107,6 +107,7 @@ const identitasSchema = z.object({
   temaPrimary: optionalHexColorSchema,
   temaAccent: optionalHexColorSchema,
   temaDark: optionalHexColorSchema,
+  petaGaya: z.enum(['tema', 'gelap', 'monokrom', 'standar']).default('tema'),
   pengumumanAktif: z.boolean().default(false),
   pengumumanTeks: z.string().trim().max(300).default(''),
   pengumumanLink: optionalSafeUrlSchema.default('/pendaftaran'),
