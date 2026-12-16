@@ -68,7 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SchoolJsonLd siteName={siteName} kontak={kontak} identitas={identitas} />
         <ErrorBoundary>
           <AppShell
-            header={<Navbar initialSiteName={siteName} />}
+            header={<Navbar initialSiteName={siteName} logoUrl={identitas.logoUrl} />}
             footer={
               <>
                 <Footer
@@ -80,6 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     youtube: identitas.youtube,
                   }}
                   initialIdentitas={{
+                    logoUrl: identitas.logoUrl,
                     npsn: identitas.npsn,
                     akreditasi: identitas.akreditasi,
                     kurikulum: identitas.kurikulum,

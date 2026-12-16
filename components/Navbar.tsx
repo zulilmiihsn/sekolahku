@@ -56,8 +56,10 @@ function isActivePath(pathname: string | null, href: string): boolean {
 
 export default function Navbar({
   initialSiteName = 'Sekolah Modern',
+  logoUrl,
 }: {
   initialSiteName?: string
+  logoUrl?: string
 }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
@@ -137,7 +139,11 @@ export default function Navbar({
               className="inline-flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg pr-1"
               aria-label={`Beranda - ${siteName}`}
             >
-              <SchoolLogoMark className="w-8 h-8 text-primary group-hover:text-accent transition-colors flex-shrink-0" />
+              <SchoolLogoMark
+                logoUrl={logoUrl}
+                alt={`Logo ${siteName}`}
+                className="w-8 h-8 text-primary group-hover:text-accent transition-colors flex-shrink-0"
+              />
               <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 group-hover:text-primary transition-colors">
                 {siteName}
               </span>

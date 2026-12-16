@@ -27,6 +27,7 @@ export interface SocialLinksConfig {
 }
 
 export interface FooterIdentitasMeta {
+  logoUrl?: string
   npsn?: string
   akreditasi?: string
   kurikulum?: string
@@ -74,7 +75,11 @@ export default function Footer({
       <div className="border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-3.5">
-            <SchoolLogoMark className="w-10 h-10 text-sky-300 flex-shrink-0" />
+            <SchoolLogoMark
+              logoUrl={initialIdentitas?.logoUrl}
+              alt={`Logo ${siteName}`}
+              className="w-10 h-10 text-sky-300 flex-shrink-0"
+            />
             <div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 {siteName}

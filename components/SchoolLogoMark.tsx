@@ -1,9 +1,35 @@
 interface SchoolLogoMarkProps {
   className?: string
+  logoUrl?: string
+  alt?: string
 }
 
-/** Custom institutional shield-and-book crest mark (no rectangular box wrapper). */
-export default function SchoolLogoMark({ className = 'w-8 h-8' }: SchoolLogoMarkProps) {
+function resolveSafeLogoUrl(raw?: string): string | null {
+  const t = (raw || '').trim()
+  if (t.startsWith('/') || t.startsWith('https://') || t.startsWith('http://')) {
+    return t
+  }
+  return null
+}
+
+/**
+ * Displays the admin-uploaded school emblem when configured, or falls back automatically
+ * to the clean institutional shield-and-book SVG crest (no rectangular box wrapper).
+ */
+export default function SchoolLogoMark({
+  className = 'w-8 h-8',
+  logoUrl,
+  alt = 'Logo sekolah',
+}: SchoolLogoMarkProps) {
+  const safeLogo = resolveSafeLogoUrl(logoUrl)
+
+  if (safeLogo) {
+    return (
+      /* biome-ignore lint/performance/noImgElement: supports arbitrary school logo URLs and immediate print/PDF rendering */
+      <img src={safeLogo} alt={alt} className={`${className} object-contain`} />
+    )
+  }
+
   return (
     <svg
       viewBox="0 0 36 36"

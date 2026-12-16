@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { verifyAdminSession } from '../utils/auth'
+import { queryIdentitasSekolah, querySiteName } from '../utils/queries'
 import AdminDashboardClient from './AdminDashboardClient'
 
 export const dynamic = 'force-dynamic'
@@ -10,5 +11,7 @@ export default async function AdminDashboardPage() {
     redirect('/admin/masuk')
   }
 
-  return <AdminDashboardClient />
+  const [siteName, identitas] = await Promise.all([querySiteName(), queryIdentitasSekolah()])
+
+  return <AdminDashboardClient initialSiteName={siteName} initialLogoUrl={identitas.logoUrl} />
 }

@@ -88,16 +88,26 @@ const MENU_GROUPS: AdminMenuGroup[] = [
 
 const ALL_MENU_ITEMS = MENU_GROUPS.flatMap((g) => g.items)
 
-export default function AdminDashboardClient() {
-  const [siteName, setSiteName] = useState('')
+interface AdminDashboardClientProps {
+  initialSiteName?: string
+  initialLogoUrl?: string
+}
+
+export default function AdminDashboardClient({
+  initialSiteName = 'Sekolah Modern',
+  initialLogoUrl = '',
+}: AdminDashboardClientProps) {
+  const [siteName, setSiteName] = useState(initialSiteName)
+  const [logoUrl] = useState(initialLogoUrl)
   const [activeTab, setActiveTab] = useState('dashboard')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
+    if (initialSiteName && initialSiteName !== 'Sekolah Modern') return
     clientFetchSiteName().then((name) => {
       setSiteName(name)
     })
-  }, [])
+  }, [initialSiteName])
 
   useEffect(() => {
     if (!isMobileMenuOpen) return
@@ -189,7 +199,11 @@ export default function AdminDashboardClient() {
       {/* Desktop Sticky Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 xl:w-72 bg-white border-r border-slate-200/80 sticky top-0 h-[100dvh] flex-shrink-0">
         <div className="px-5 py-4 border-b border-slate-200/80 flex items-center gap-3 flex-shrink-0">
-          <SchoolLogoMark className="w-8 h-8 flex-shrink-0" />
+          <SchoolLogoMark
+            logoUrl={logoUrl}
+            alt={`Logo ${siteName}`}
+            className="w-8 h-8 text-primary flex-shrink-0"
+          />
           <div className="min-w-0">
             <p className="font-bold text-sm text-[#081C2E] truncate">
               {siteName || 'Sekolah Modern'}
@@ -220,7 +234,11 @@ export default function AdminDashboardClient() {
       >
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/80 flex-shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <SchoolLogoMark className="w-7 h-7 flex-shrink-0" />
+            <SchoolLogoMark
+              logoUrl={logoUrl}
+              alt={`Logo ${siteName}`}
+              className="w-7 h-7 text-primary flex-shrink-0"
+            />
             <span className="font-bold text-sm text-[#081C2E] truncate">
               {siteName || 'Sekolah Modern'}
             </span>

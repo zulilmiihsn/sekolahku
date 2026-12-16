@@ -67,6 +67,15 @@ const identitasSchema = z.object({
   kepsekJabatan: z.string().trim().max(100).default('Kepala Sekolah'),
   kepsekSambutan: z.string().trim().max(2000).default(''),
   kepsekFoto: z.string().trim().max(500).default(''),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .default('')
+    .refine(
+      (u) => u === '' || u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'),
+      { message: 'URL logo sekolah harus diawali /, https://, atau http://' }
+    ),
   heroMediaUrl: z
     .string()
     .trim()

@@ -313,19 +313,31 @@ export default function AdminIdentitas() {
       </AdminCard>
 
       <AdminCard
-        title="Background Hero Beranda (Foto / Video)"
-        description="Ganti latar utama di bagian paling atas beranda dengan foto gedung sekolah atau video profil singkat (MP4/WebM). Kosongkan atau hapus untuk otomatis memakai foto default."
+        title="Logo Sekolah & Background Hero Beranda"
+        description="Unggah logo resmi sekolah (tampil di Navbar, Footer, dan Kop Dokumen PDF) serta foto/video latar hero beranda. Kosongkan untuk otomatis memakai bawaan."
         icon={ImageIcon}
       >
-        <AdminFormField label="Foto atau Video Latar Hero (opsional)">
-          <AdminImageInput
-            bucket="identitas"
-            allowVideo
-            defaultPreviewUrl="/images/hero-kampus.jpg"
-            value={form.heroMediaUrl}
-            onChange={(v) => setForm((p) => ({ ...p, heroMediaUrl: v }))}
-          />
-        </AdminFormField>
+        <div className="space-y-6">
+          <AdminFormField label="Logo Resmi Sekolah (PNG transparan disarankan)">
+            <AdminImageInput
+              bucket="identitas"
+              value={form.logoUrl}
+              onChange={(v) => setForm((p) => ({ ...p, logoUrl: v }))}
+              placeholder="https://... (kosongkan untuk memakai crest bawaan)"
+              resetLabel="Pakai Logo Default"
+            />
+          </AdminFormField>
+
+          <AdminFormField label="Foto atau Video Latar Hero (opsional)">
+            <AdminImageInput
+              bucket="identitas"
+              allowVideo
+              defaultPreviewUrl="/images/hero-kampus.jpg"
+              value={form.heroMediaUrl}
+              onChange={(v) => setForm((p) => ({ ...p, heroMediaUrl: v }))}
+            />
+          </AdminFormField>
+        </div>
       </AdminCard>
 
       <AdminCard

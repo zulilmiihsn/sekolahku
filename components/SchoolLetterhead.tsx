@@ -1,6 +1,7 @@
 import SchoolLogoMark from './SchoolLogoMark'
 
 export interface LetterheadIdentity {
+  logoUrl?: string
   npsn?: string
   akreditasi?: string
   tahunAkreditasi?: string
@@ -48,7 +49,11 @@ export default function SchoolLetterhead({
   return (
     <header className={className}>
       <div className="flex items-center gap-4 pb-3.5">
-        <SchoolLogoMark className="w-14 h-14 flex-shrink-0" />
+        <SchoolLogoMark
+          logoUrl={identitas?.logoUrl}
+          alt={`Logo ${siteName}`}
+          className="w-14 h-14 flex-shrink-0 text-[#081C2E]"
+        />
         <div className="min-w-0 flex-1 text-left">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
             Dokumen Resmi Sekolah
