@@ -3,6 +3,7 @@
 import { ArrowRight, Calendar, ExternalLink, FileDown, Search } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
 import type { AgendaItem, DokumenPublikItem } from '../utils/defaults'
 
 interface DokumenAgendaClientProps {
@@ -124,22 +125,15 @@ export default function DokumenAgendaClient({ agenda, dokumen }: DokumenAgendaCl
         </div>
 
         {agendaCategories.length > 2 && (
-          <div className="flex flex-wrap gap-2">
-            {agendaCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setAgendaCategory(cat)}
-                className={`px-3.5 py-2 rounded-full text-xs font-semibold capitalize transition-colors ${
-                  agendaCategory === cat
-                    ? 'bg-primary text-white'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:border-primary/40 hover:text-primary'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <ResponsiveFilterBar
+            label="Filter kategori agenda"
+            options={agendaCategories.map((cat) => ({
+              value: cat,
+              label: cat === 'semua' ? 'Semua Agenda' : cat,
+            }))}
+            value={agendaCategory}
+            onChange={setAgendaCategory}
+          />
         )}
 
         {filteredAgenda.length === 0 ? (
@@ -209,22 +203,15 @@ export default function DokumenAgendaClient({ agenda, dokumen }: DokumenAgendaCl
         </div>
 
         {docCategories.length > 2 && (
-          <div className="flex flex-wrap gap-2">
-            {docCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setDocCategory(cat)}
-                className={`px-3.5 py-2 rounded-full text-xs font-semibold capitalize transition-colors ${
-                  docCategory === cat
-                    ? 'bg-primary text-white'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:border-primary/40 hover:text-primary'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <ResponsiveFilterBar
+            label="Filter kategori dokumen"
+            options={docCategories.map((cat) => ({
+              value: cat,
+              label: cat === 'semua' ? 'Semua Dokumen' : cat,
+            }))}
+            value={docCategory}
+            onChange={setDocCategory}
+          />
         )}
 
         {filteredDocs.length === 0 ? (

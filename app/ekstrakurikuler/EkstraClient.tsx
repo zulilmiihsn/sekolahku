@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import AnimasiSection from '../../components/AnimasiSection'
+import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
 
 interface EkstraItem {
   id: number
@@ -33,22 +34,16 @@ export default function EkstraClient({ ekstrakurikuler }: EkstraClientProps) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap justify-center gap-2">
-        {CATEGORIES.map((category) => (
-          <button
-            key={category}
-            type="button"
-            onClick={() => setSelectedCategory(category)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              selectedCategory === category
-                ? 'bg-primary text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
-          >
-            {category.charAt(0).toUpperCase() + category.slice(1)}
-          </button>
-        ))}
-      </div>
+      <ResponsiveFilterBar
+        label="Filter kategori ekstrakurikuler"
+        align="center"
+        options={CATEGORIES.map((category) => ({
+          value: category,
+          label: category === 'semua' ? 'Semua Kategori' : category,
+        }))}
+        value={selectedCategory}
+        onChange={setSelectedCategory}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredEkstrakurikuler.map((item, index) => (

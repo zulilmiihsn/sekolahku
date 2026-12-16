@@ -3,6 +3,7 @@
 import { Search, Users } from 'lucide-react'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
+import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
 
 export interface PublicGuruItem {
   id: number
@@ -123,33 +124,19 @@ export default function GuruListClient({ initialGuru }: { initialGuru: PublicGur
         </div>
 
         {categories.length > 1 && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('semua')}
-              className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-colors ${
-                selectedCategory === 'semua'
-                  ? 'bg-primary text-white'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:border-primary/40 hover:text-primary'
-              }`}
-            >
-              Semua ({initialGuru.length})
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() => setSelectedCategory(cat.key)}
-                className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-colors ${
-                  selectedCategory === cat.key
-                    ? 'bg-primary text-white'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:border-primary/40 hover:text-primary'
-                }`}
-              >
-                {cat.label} ({cat.count})
-              </button>
-            ))}
-          </div>
+          <ResponsiveFilterBar
+            label="Filter kategori guru"
+            options={[
+              { value: 'semua', label: 'Semua Kategori', count: initialGuru.length },
+              ...categories.map((cat) => ({
+                value: cat.key,
+                label: cat.label,
+                count: cat.count,
+              })),
+            ]}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+          />
         )}
       </div>
 

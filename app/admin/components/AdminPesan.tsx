@@ -3,6 +3,7 @@
 import { CheckCircle2, Eye, Inbox, Search, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import ResponsiveFilterBar from '../../../components/ResponsiveFilterBar'
 import { adminFetch, adminJsonInit } from '../utils/adminApi'
 import { AdminButton, AdminCard } from './KomponenForm'
 import { AdminAlert, AdminConfirmModal } from './KomponenUi'
@@ -147,22 +148,17 @@ export default function AdminPesan() {
       >
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5">
-              {(['semua', 'baru', 'dibaca', 'selesai'] as const).map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                    statusFilter === st
-                      ? 'bg-primary text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {st} ({counts[st]})
-                </button>
-              ))}
-            </div>
+            <ResponsiveFilterBar
+              label="Filter status pesan"
+              options={[
+                { value: 'semua', label: 'Semua', count: counts.semua },
+                { value: 'baru', label: 'Baru', count: counts.baru },
+                { value: 'dibaca', label: 'Dibaca', count: counts.dibaca },
+                { value: 'selesai', label: 'Selesai', count: counts.selesai },
+              ]}
+              value={statusFilter}
+              onChange={(v) => setStatusFilter(v as 'semua' | PesanRow['status'])}
+            />
 
             <div className="relative w-full sm:max-w-xs">
               <Search

@@ -3,6 +3,7 @@
 import { Calendar, Camera, Search } from 'lucide-react'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
+import ResponsiveFilterBar from '../../components/ResponsiveFilterBar'
 
 export interface PublicGaleriItem {
   id: number
@@ -63,25 +64,20 @@ export default function GaleriListClient({ initialGaleri }: { initialGaleri: Pub
         </div>
 
         {categories.length > 1 && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  setSelectedCategory(cat)
-                  setPage(1)
-                }}
-                className={`px-3.5 py-2 rounded-full text-xs font-medium capitalize transition-colors ${
-                  selectedCategory === cat
-                    ? 'bg-primary text-white'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <ResponsiveFilterBar
+            label="Filter kategori galeri"
+            align="center"
+            options={categories.map((cat) => ({
+              value: cat,
+              label: cat === 'semua' ? 'Semua Galeri' : cat,
+            }))}
+            value={selectedCategory}
+            onChange={(cat) => {
+              setSelectedCategory(cat)
+              setPage(1)
+            }}
+            className="w-full sm:w-auto"
+          />
         )}
       </div>
 

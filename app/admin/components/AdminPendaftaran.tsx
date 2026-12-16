@@ -3,6 +3,7 @@
 import { Download, GraduationCap, Search, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LoadingSpinner } from '../../../components/LoadingSpinner'
+import ResponsiveFilterBar from '../../../components/ResponsiveFilterBar'
 import { logError } from '../../utils/logger'
 import {
   formatRegistrationCode,
@@ -68,6 +69,18 @@ export default function AdminPendaftaran() {
   useEffect(() => {
     void fetchPendaftar()
   }, [fetchPendaftar])
+
+  const statusOptions = useMemo(
+    () => [
+      { value: 'semua', label: 'Semua Status', count: items.length },
+      ...PENDAFTARAN_STATUSES.map((st) => ({
+        value: st,
+        label: st,
+        count: items.filter((i) => i.status === st).length,
+      })),
+    ],
+    [items]
+  )
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -220,22 +233,12 @@ export default function AdminPendaftaran() {
             </AdminButton>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {['semua', ...PENDAFTARAN_STATUSES].map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setFilterStatus(status)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                  filterStatus === status
-                    ? 'bg-primary text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
+          <ResponsiveFilterBar
+            label="Filter status PPDB"
+            options={statusOptions}
+            value={filterStatus}
+            onChange={setFilterStatus}
+          />
         </div>
 
         {filtered.length === 0 ? (
