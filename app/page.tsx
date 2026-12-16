@@ -3,6 +3,7 @@ import Link from 'next/link'
 import BeritaSection from '../components/BeritaSection'
 import GaleriSection, { type GaleriSectionItem } from '../components/GaleriSection'
 import HomeKontakSection from '../components/HomeKontakSection'
+import { AnimatedStatsBand, InstitutionalMarquee } from '../components/HomeMotionSections'
 import LazyPetaSekolah from '../components/LazyPetaSekolah'
 import Hero from '../components/Sampul'
 import {
@@ -28,7 +29,7 @@ import {
   queryProgram,
   querySiteName,
 } from './utils/queries'
-import { getSettingValue, SETTING_KEYS } from './utils/settingsStore'
+import { getSettingValues, SETTING_KEYS } from './utils/settingsStore'
 import { sanitizeHref } from './utils/urlHelpers'
 
 export const revalidate = 60
@@ -53,6 +54,7 @@ async function getServerData() {
       deskripsi:
         'Lembaga pendidikan formal yang berkomitmen menumbuhkan prestasi akademik, kedisiplinan, dan karakter peserta didik dalam lingkungan belajar yang aman serta modern.',
     },
+    stats: { siswa: 0, guru: 0, staff: 0 },
     program: [] as HomeProgramItem[],
     berita: [] as Array<{
       id: number
@@ -68,9 +70,14 @@ async function getServerData() {
   }
 
   try {
-    const [profilRes, beritaRes, programRes, galeriRes, kontakRes, identitasRes] =
+    const [settingsRes, beritaRes, programRes, galeriRes, kontakRes, identitasRes] =
       await Promise.allSettled([
-        getSettingValue(SETTING_KEYS.deskripsi),
+        getSettingValues([
+          SETTING_KEYS.deskripsi,
+          SETTING_KEYS.jumlahSiswa,
+          SETTING_KEYS.jumlahGuru,
+          SETTING_KEYS.jumlahStaff,
+        ]),
         queryBeritaList(3),
         queryProgram(),
         queryGaleri(6),
@@ -78,10 +85,15 @@ async function getServerData() {
         queryIdentitasSekolah(),
       ])
 
-    const profilData =
-      profilRes.status === 'fulfilled' && profilRes.value
-        ? { deskripsi: profilRes.value }
-        : fallbackData.profil
+    const settingsMap = settingsRes.status === 'fulfilled' ? settingsRes.value : {}
+    const profilData = settingsMap[SETTING_KEYS.deskripsi]
+      ? { deskripsi: settingsMap[SETTING_KEYS.deskripsi] }
+      : fallbackData.profil
+    const statsData = {
+      siswa: Number.parseInt(settingsMap[SETTING_KEYS.jumlahSiswa] || '0', 10) || 0,
+      guru: Number.parseInt(settingsMap[SETTING_KEYS.jumlahGuru] || '0', 10) || 0,
+      staff: Number.parseInt(settingsMap[SETTING_KEYS.jumlahStaff] || '0', 10) || 0,
+    }
 
     const beritaData =
       beritaRes.status === 'fulfilled'
@@ -126,6 +138,7 @@ async function getServerData() {
 
     return {
       profil: profilData,
+      stats: statsData,
       program: programData,
       berita: beritaData,
       galeri: galeriData,
@@ -144,12 +157,19 @@ async function getServerData() {
 
 export default async function Home() {
   const [serverData, siteName] = await Promise.all([getServerData(), querySiteName()])
-  const { profil, program: programs, berita, galeri, kontak, identitas } = serverData
+  const { profil, stats, program: programs, berita, galeri, kontak, identitas } = serverData
   const profilSectionTitle = identitas.berandaProfilJudul?.trim() || 'Mengenal Sekolah Kami'
   const berandaPillars =
     identitas.berandaPilar && identitas.berandaPilar.length > 0
       ? identitas.berandaPilar
       : DEFAULT_BERANDA_PILAR
+
+  const marqueeItems = [
+    identitas.kurikulum || 'Kurikulum Merdeka',
+    identitas.akreditasi ? `Akreditasi ${identitas.akreditasi}` : 'Akreditasi A (Unggul)',
+    ...berandaPillars.map((p) => p.judul),
+    ...programs.map((p) => p.nama),
+  ]
 
   const parsedLat = Number.parseFloat(kontak.lat)
   const parsedLng = Number.parseFloat(kontak.lng)
@@ -159,11 +179,20 @@ export default async function Home() {
     <div>
       <AnnouncementBanner identitas={identitas} />
       <Hero initialSiteName={siteName} identitas={identitas} />
+      <InstitutionalMarquee items={marqueeItems} />
 
       {/* Sambutan Kepala Sekolah */}
       <div className="bg-white border-b border-slate-200/80">
         <PrincipalGreetingSection identitas={identitas} />
       </div>
+
+      {/* Angka & Pencapaian Sekolah (Animated Count-Up) */}
+      <AnimatedStatsBand
+        siswa={stats.siswa}
+        guru={stats.guru}
+        staff={stats.staff}
+        akreditasi={identitas.akreditasi}
+      />
 
       {/* Mengenal Sekolah Kami — Sticky Intro + Shared-Hairline 2x2 Bento */}
       <section

@@ -13,6 +13,7 @@ import {
   sanitizeHref,
   shouldUnoptimizeImage,
 } from '../app/utils/urlHelpers'
+import { ParallaxFrame, TestimoniCarousel } from './HomeMotionSections'
 import ScrollReveal from './ScrollReveal'
 
 export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah }) {
@@ -74,13 +75,9 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
       aria-labelledby="sambutan-heading"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-        {/* Left: Clean Editorial Portrait Frame */}
+        {/* Left: Clean Editorial Portrait Frame with Subtle Scroll Parallax */}
         <ScrollReveal variant="scale" className="lg:col-span-5">
-          <div className="relative group max-w-md mx-auto lg:max-w-none">
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute -bottom-3 -right-3 inset-0 rounded-2xl border border-slate-300/80 pointer-events-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:translate-y-1"
-            />
+          <ParallaxFrame>
             <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-brand-dark border border-slate-200/80">
               {safePhoto ? (
                 <>
@@ -118,7 +115,7 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
                 </p>
               </div>
             </div>
-          </div>
+          </ParallaxFrame>
         </ScrollReveal>
 
         {/* Right: Direct Editorial Spread (No Eyebrow) */}
@@ -340,8 +337,6 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
 export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) {
   if (!testimoni.length) return null
 
-  const [featured, ...rest] = testimoni
-
   return (
     <section
       id="testimoni"
@@ -362,67 +357,9 @@ export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) 
         </div>
       </ScrollReveal>
 
-      {/* Asymmetric Dark/Light Editorial Spread */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {featured && (
-          <ScrollReveal
-            variant="scale"
-            className={rest.length > 0 ? 'lg:col-span-7 flex' : 'lg:col-span-12 flex'}
-          >
-            <figure className="w-full rounded-2xl bg-brand-dark text-white p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 relative overflow-hidden">
-              <span
-                aria-hidden="true"
-                className="font-serif text-[7rem] leading-none text-white/[0.08] absolute -top-2 right-6 select-none pointer-events-none"
-              >
-                &ldquo;
-              </span>
-              <blockquote className="text-xl sm:text-2xl lg:text-[1.6rem] font-medium leading-[1.48] tracking-[-0.015em] text-white/95 relative z-10">
-                &ldquo;{featured.isi}&rdquo;
-              </blockquote>
-              <figcaption className="pt-6 border-t border-white/15 flex items-center gap-4 relative z-10">
-                <div
-                  aria-hidden="true"
-                  className="w-11 h-11 rounded-full bg-white/10 border border-white/20 text-sky-200 font-bold text-sm flex items-center justify-center flex-shrink-0"
-                >
-                  {getInitials(featured.nama)}
-                </div>
-                <div>
-                  <div className="font-bold text-white text-base">{featured.nama}</div>
-                  <div className="text-xs text-sky-200/80 mt-0.5">{featured.peran}</div>
-                </div>
-              </figcaption>
-            </figure>
-          </ScrollReveal>
-        )}
-
-        {rest.length > 0 && (
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            {rest.map((item, idx) => (
-              <ScrollReveal key={item.id} delayMs={(idx + 1) * 85} className="flex-1 flex">
-                <figure className="w-full bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors duration-300 hover:border-primary/40">
-                  <blockquote className="text-slate-700 leading-[1.7] text-base sm:text-[1.05rem]">
-                    &ldquo;{item.isi}&rdquo;
-                  </blockquote>
-                  <figcaption className="pt-5 border-t border-slate-100 flex items-center gap-3.5">
-                    <div
-                      aria-hidden="true"
-                      className="w-10 h-10 rounded-full bg-slate-100 text-brand-dark font-bold text-xs flex items-center justify-center flex-shrink-0"
-                    >
-                      {getInitials(item.nama)}
-                    </div>
-                    <div>
-                      <div className="font-bold text-slate-900 text-sm sm:text-base">
-                        {item.nama}
-                      </div>
-                      <div className="text-xs text-slate-500">{item.peran}</div>
-                    </div>
-                  </figcaption>
-                </figure>
-              </ScrollReveal>
-            ))}
-          </div>
-        )}
-      </div>
+      <ScrollReveal variant="scale">
+        <TestimoniCarousel testimoni={testimoni} />
+      </ScrollReveal>
     </section>
   )
 }

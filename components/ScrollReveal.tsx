@@ -62,10 +62,10 @@ export default function ScrollReveal({
 
   const hiddenClass =
     variant === 'scale'
-      ? 'opacity-0 scale-[0.97] translate-y-4'
+      ? 'opacity-0 scale-[0.96] translate-y-5'
       : variant === 'fade'
         ? 'opacity-0'
-        : 'opacity-0 translate-y-6'
+        : 'opacity-0 translate-y-8'
 
   const stateClass =
     state === 'hidden'
