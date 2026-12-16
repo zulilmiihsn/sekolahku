@@ -12,6 +12,7 @@ const STATIC_ROUTES = [
   { path: '/berita', changeFrequency: 'daily' as const, priority: 0.9 },
   { path: '/galeri', changeFrequency: 'weekly' as const, priority: 0.7 },
   { path: '/ekstrakurikuler', changeFrequency: 'monthly' as const, priority: 0.7 },
+  { path: '/dokumen', changeFrequency: 'weekly' as const, priority: 0.8 },
   { path: '/pendaftaran', changeFrequency: 'weekly' as const, priority: 0.95 },
   { path: '/tanya-jawab', changeFrequency: 'monthly' as const, priority: 0.7 },
   { path: '/privasi', changeFrequency: 'yearly' as const, priority: 0.4 },

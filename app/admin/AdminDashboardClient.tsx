@@ -7,6 +7,7 @@ import {
   ClipboardList,
   HelpCircle,
   Home,
+  Inbox,
   LogOut,
   MapPin,
   Menu,
@@ -25,6 +26,7 @@ import { adminFetch, adminJsonInit } from './utils/adminApi'
 
 const AdminOverview = dynamic(() => import('./components/AdminOverview'), { ssr: false })
 const AdminPendaftaran = dynamic(() => import('./components/AdminPendaftaran'), { ssr: false })
+const AdminPesan = dynamic(() => import('./components/AdminPesan'), { ssr: false })
 const AdminIdentitas = dynamic(() => import('./components/AdminIdentitas'), { ssr: false })
 const AdminFaq = dynamic(() => import('./components/AdminFaq'), { ssr: false })
 const AdminBerita = dynamic(() => import('./components/AdminBerita'), { ssr: false })
@@ -44,6 +46,7 @@ const AdminKontak = dynamic(() => import('./components/AdminKontak'), { ssr: fal
 const menu = [
   { key: 'dashboard', label: 'Dashboard', icon: <Home className="w-5 h-5" /> },
   { key: 'pendaftaran', label: 'Pendaftaran PPDB', icon: <ClipboardList className="w-5 h-5" /> },
+  { key: 'pesan', label: 'Pesan Masuk', icon: <Inbox className="w-5 h-5" /> },
   { key: 'identitas', label: 'Identitas & Agenda', icon: <ShieldCheck className="w-5 h-5" /> },
   { key: 'profil', label: 'Profil', icon: <User className="w-5 h-5" /> },
   { key: 'program', label: 'Program', icon: <BookOpen className="w-5 h-5" /> },
@@ -253,6 +256,7 @@ export default function AdminDashboardClient() {
             {/* Tab content */}
             {activeTab === 'dashboard' && <AdminOverview onNavigate={setActiveTab} />}
             {activeTab === 'pendaftaran' && <AdminPendaftaran />}
+            {activeTab === 'pesan' && <AdminPesan />}
             {activeTab === 'identitas' && <AdminIdentitas />}
             {activeTab === 'profil' && <AdminProfil />}
             {activeTab === 'program' && <AdminProgram />}

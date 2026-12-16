@@ -1,10 +1,13 @@
 'use client'
 
-import { ChevronDown, Menu, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, X } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import SchoolLogoMark from './SchoolLogoMark'
+
+const GlobalSearchModal = dynamic(() => import('./GlobalSearchModal'), { ssr: false })
 
 interface NavLinkItem {
   href: string
@@ -34,6 +37,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: '/program', label: 'Program Unggulan' },
       { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
+      { href: '/dokumen', label: 'Agenda & Dokumen' },
       { href: '/tanya-jawab', label: 'Tanya Jawab (FAQ)' },
     ],
   },
@@ -58,9 +62,23 @@ export default function Navbar({
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const prevPathRef = useRef(pathname)
   const siteName = initialSiteName
+
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setIsOpen(false)
+        setOpenDropdown(null)
+        setSearchOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onShortcut)
+    return () => window.removeEventListener('keydown', onShortcut)
+  }, [])
 
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
@@ -214,8 +232,20 @@ export default function Navbar({
             })}
           </div>
 
-          {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center">
+          {/* Desktop Search + CTA */}
+          <div className="hidden lg:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Cari di situs sekolah"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-600 hover:border-primary/40 hover:text-primary text-xs font-medium transition-colors"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span>Cari</span>
+              <kbd className="hidden xl:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-400">
+                Ctrl K
+              </kbd>
+            </button>
             <Link
               href="/pendaftaran"
               aria-current={isActivePath(pathname, '/pendaftaran') ? 'page' : undefined}
@@ -225,8 +255,19 @@ export default function Navbar({
             </Link>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="lg:hidden">
+          {/* Mobile search + menu buttons */}
+          <div className="lg:hidden flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false)
+                setSearchOpen(true)
+              }}
+              className="text-slate-600 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary p-2 rounded-lg hover:bg-slate-50 transition-colors duration-200 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Cari di situs sekolah"
+            >
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
@@ -326,6 +367,7 @@ export default function Navbar({
           </div>
         </div>
       )}
+      {searchOpen && <GlobalSearchModal onClose={() => setSearchOpen(false)} />}
     </nav>
   )
 }

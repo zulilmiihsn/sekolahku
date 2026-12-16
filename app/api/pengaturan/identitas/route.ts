@@ -119,6 +119,6 @@ export async function POST(req: NextRequest) {
   }
 
   revalidatePublicPaths(['/'], 'layout')
-  revalidatePublicPaths(['/opengraph-image', '/privasi', '/guru'])
+  revalidatePublicPaths(['/opengraph-image', '/privasi', '/guru', '/dokumen'])
   return NextResponse.json({ success: true, data: body })
 }

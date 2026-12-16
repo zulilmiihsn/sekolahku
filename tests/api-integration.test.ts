@@ -364,4 +364,49 @@ describe('API integration: anonymous mutation guard', () => {
     const unauthRes = await uploadPost(unauthReq)
     expect(unauthRes.status).toBe(401)
   })
+
+  it('protects admin Pesan inbox, handles honeypot submissions, and returns global search results', async () => {
+    const { GET: pesanGet, POST: pesanPost } = await import('../app/api/pesan/route')
+    const { GET: cariGet } = await import('../app/api/cari/route')
+
+    // Admin inbox GET requires auth
+    const unauthInbox = await pesanGet(new NextRequest('http://localhost:3000/api/pesan'))
+    expect(unauthInbox.status).toBe(401)
+
+    // Validation rejects short payloads
+    const badPost = await pesanPost(
+      new NextRequest('http://localhost:3000/api/pesan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nama: 'A', kontak: 'x', subjek: 'hi', isi: 'pendek' }),
+      })
+    )
+    expect(badPost.status).toBe(400)
+
+    // Honeypot silently returns 201 without touching DB
+    const botPost = await pesanPost(
+      new NextRequest('http://localhost:3000/api/pesan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nama: 'Bot Spam',
+          kontak: 'bot@spam.test',
+          kategori: 'umum',
+          subjek: 'Promo spam',
+          isi: 'Ini pesan otomatis dari bot yang mengisi field jebakan.',
+          _hp: 'http://spam.example',
+        }),
+      })
+    )
+    expect(botPost.status).toBe(201)
+
+    // Global search returns static + default identity matches even when DB is offline
+    await withFailingSupabase(async () => {
+      const res = await cariGet(new NextRequest('http://localhost:3000/api/cari?q=ppdb'))
+      expect(res.status).toBe(200)
+      const json = (await res.json()) as { results: Array<{ href: string; title: string }> }
+      expect(json.results.some((r) => r.href === '/pendaftaran')).toBe(true)
+      expect(json.results.some((r) => r.href.startsWith('/dokumen'))).toBe(true)
+    })
+  })
 })

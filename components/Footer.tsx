@@ -14,6 +14,7 @@ const PROFIL_LINKS = [
 const AKADEMIK_LINKS = [
   { href: '/program', label: 'Program Unggulan' },
   { href: '/ekstrakurikuler', label: 'Ekstrakurikuler' },
+  { href: '/dokumen', label: 'Agenda & Dokumen' },
   { href: '/berita', label: 'Berita & Pengumuman' },
   { href: '/galeri', label: 'Galeri Kegiatan' },
   { href: '/tanya-jawab', label: 'Tanya Jawab (FAQ)' },

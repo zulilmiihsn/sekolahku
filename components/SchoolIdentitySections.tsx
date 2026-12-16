@@ -221,10 +221,10 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
           </h2>
         </div>
         <Link
-          href="/pendaftaran"
+          href="/dokumen#agenda"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent transition"
         >
-          Daftar PPDB Online
+          Lihat Semua Agenda
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
@@ -298,16 +298,25 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
       className="max-w-6xl mx-auto pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8"
       aria-labelledby="dokumen-heading"
     >
-      <div className="mb-8 flex items-center gap-3.5">
-        <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
-        <div>
-          <h2 id="dokumen-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Pusat Informasi &amp; Unduhan
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Panduan PPDB, daftar program, dan dokumen informasi resmi sekolah.
-          </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <span className="w-1 h-7 rounded-full bg-primary flex-shrink-0" aria-hidden="true" />
+          <div>
+            <h2 id="dokumen-heading" className="text-2xl sm:text-3xl font-bold text-slate-900">
+              Pusat Informasi &amp; Unduhan
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Panduan PPDB, daftar program, dan dokumen informasi resmi sekolah.
+            </p>
+          </div>
         </div>
+        <Link
+          href="/dokumen#dokumen"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent transition"
+        >
+          Semua Dokumen
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

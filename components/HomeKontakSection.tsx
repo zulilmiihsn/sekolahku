@@ -1,6 +1,7 @@
 import { GraduationCap, Mail, MapPin, Phone } from 'lucide-react'
 import Link from 'next/link'
 import type { KontakInfo } from '../app/utils/queries'
+import PesanForm from './PesanForm'
 
 interface HomeKontakSectionProps {
   kontak: Pick<KontakInfo, 'alamat' | 'email' | 'telepon'>
@@ -72,37 +73,25 @@ export default function HomeKontakSection({ kontak }: HomeKontakSectionProps) {
             </div>
           )}
         </div>
-      </div>
 
-      <div className="bg-slate-50/80 rounded-2xl p-6 sm:p-8 border border-slate-200/80 flex flex-col justify-between gap-6">
-        <div>
-          <GraduationCap
-            className="w-8 h-8 text-primary mb-4"
-            strokeWidth={1.6}
-            aria-hidden="true"
-          />
-          <h3 className="text-xl font-bold text-slate-900 mb-2">Pendaftaran Siswa Baru</h3>
-          <p className="text-text/70 text-sm sm:text-base leading-relaxed">
-            Formulir pendaftaran online tersedia langsung di website. Data calon siswa dan orang tua
-            akan diproses oleh tim penerimaan kami.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/pendaftaran"
-            className="flex-1 text-center px-5 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-accent active:scale-[0.98] transition-all text-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#081C2E] text-white hover:bg-primary text-sm font-semibold transition-colors active:scale-[0.98]"
           >
-            Daftar Online
+            <GraduationCap className="w-4 h-4" aria-hidden="true" />
+            Daftar PPDB Online
           </Link>
           <Link
             href="/tanya-jawab"
-            className="flex-1 text-center px-5 py-3 rounded-xl border border-primary/25 text-primary font-semibold hover:bg-primary/5 active:scale-[0.98] transition-all text-sm"
+            className="inline-flex items-center px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-primary/40 hover:text-primary text-sm font-semibold transition-colors"
           >
             Lihat FAQ
           </Link>
         </div>
       </div>
+
+      <PesanForm />
     </div>
   )
 }
