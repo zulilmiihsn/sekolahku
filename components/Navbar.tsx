@@ -238,12 +238,12 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Cari di situs sekolah"
+              aria-keyshortcuts="Control+K"
               className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-600 hover:border-primary/40 hover:text-primary text-xs font-medium transition-colors"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
               <span>Cari</span>
-              <kbd className="hidden xl:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-400">
+              <kbd className="hidden xl:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-600">
                 Ctrl K
               </kbd>
             </button>

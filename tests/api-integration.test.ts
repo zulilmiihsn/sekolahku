@@ -566,7 +566,7 @@ describe('API integration: anonymous mutation guard', () => {
     expect(guardSameOrigin(sameOriginReq)).toBeNull()
 
     const proxyRes = proxy(new NextRequest('http://localhost:3000/'))
-    expect(proxyRes.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
+    expect(proxyRes.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups')
 
     setCachedSearchCorpus([
       { id: 'test-1', type: 'Berita', title: 'Contoh', subtitle: 'Sub', href: '/berita/1' },

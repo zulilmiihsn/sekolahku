@@ -239,7 +239,6 @@ export function ParallaxFrame({ children }: { children: ReactNode }) {
       if (!rafId) rafId = window.requestAnimationFrame(update)
     }
 
-    update()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
@@ -304,12 +303,14 @@ export function TestimoniCarousel({ testimoni }: { testimoni: TestimoniItem[] })
           sideItems.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
         }`}
       >
-        <span
+        <svg
+          viewBox="0 0 64 48"
+          className="w-20 h-16 text-white/[0.08] absolute top-6 right-6 pointer-events-none select-none"
+          fill="currentColor"
           aria-hidden="true"
-          className="font-serif text-[7rem] leading-none text-white/[0.08] absolute -top-2 right-6 select-none pointer-events-none"
         >
-          &ldquo;
-        </span>
+          <path d="M14 44C6.2 44 0 37.8 0 28.4 0 15.8 8.8 5.6 22.8 0l3.4 6.2C16.6 10.6 12.2 16 11.4 22.2c1.2-.4 2.4-.6 3.8-.6 6.8 0 12.2 5.2 12.2 11.8C27.4 39.4 21.6 44 14 44Zm36.6 0c-7.8 0-14-6.2-14-15.6C36.6 15.8 45.4 5.6 59.4 0l3.4 6.2c-9.6 4.4-14 9.8-14.8 16 1.2-.4 2.4-.6 3.8-.6 6.8 0 12.2 5.2 12.2 11.8C64 39.4 58.2 44 50.6 44Z" />
+        </svg>
 
         <blockquote
           key={active.id}

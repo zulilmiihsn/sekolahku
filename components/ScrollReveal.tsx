@@ -1,6 +1,4 @@
-'use client'
-
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 type RevealVariant = 'up' | 'scale' | 'fade'
 
@@ -12,10 +10,9 @@ interface ScrollRevealProps {
 }
 
 /**
- * Progressive-enhancement scroll reveal.
- * Renders visibly on SSR and when `prefers-reduced-motion` is enabled, then
- * smoothly animates elements below the fold as they enter the viewport using
- * GPU-composited `transform` and `opacity` only.
+ * Pure Server Component wrapper for progressive scroll choreography.
+ * Carries zero per-section client JS or hydration cost; a single shared
+ * observer in `ScrollProgressBar` activates `[data-reveal]` elements off-path.
  */
 export default function ScrollReveal({
   children,
@@ -23,63 +20,10 @@ export default function ScrollReveal({
   delayMs = 0,
   variant = 'up',
 }: ScrollRevealProps) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [state, setState] = useState<'idle' | 'hidden' | 'visible'>('idle')
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof IntersectionObserver === 'undefined'
-    ) {
-      setState('visible')
-      return
-    }
-
-    const rect = el.getBoundingClientRect()
-    if (rect.top < window.innerHeight * 0.94) {
-      setState('visible')
-      return
-    }
-
-    setState('hidden')
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setState('visible')
-          observer.disconnect()
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  const hiddenClass =
-    variant === 'scale'
-      ? 'opacity-0 scale-[0.96] translate-y-5'
-      : variant === 'fade'
-        ? 'opacity-0'
-        : 'opacity-0 translate-y-8'
-
-  const stateClass =
-    state === 'hidden'
-      ? hiddenClass
-      : state === 'visible'
-        ? 'opacity-100 scale-100 translate-y-0'
-        : ''
+  const style = delayMs > 0 ? ({ '--reveal-delay': `${delayMs}ms` } as CSSProperties) : undefined
 
   return (
-    <div
-      ref={ref}
-      style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
-      className={`transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${stateClass} ${className}`}
-    >
+    <div data-reveal={variant} style={style} className={className || undefined}>
       {children}
     </div>
   )

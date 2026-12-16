@@ -23,7 +23,7 @@ const result = spawnSync(
     url,
     `--output-path=${reportPath}`,
     '--output=json',
-    '--chrome-flags=--headless=new',
+    '--chrome-flags=--headless=new --disable-features=CrossOriginOpenerPolicy',
     '--only-categories=performance,accessibility,best-practices,seo',
     '--quiet',
   ],

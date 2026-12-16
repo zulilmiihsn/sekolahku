@@ -96,13 +96,25 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
                 </>
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-10 text-center">
-                  <span
+                  <svg
+                    viewBox="0 0 180 110"
+                    className="w-40 sm:w-48 h-auto text-white/20 select-none"
                     aria-hidden="true"
-                    className="text-7xl sm:text-8xl font-extrabold tracking-tighter text-white/15 select-none leading-none"
                   >
-                    {initials}
-                  </span>
-                  <span aria-hidden="true" className="mt-6 w-12 h-px bg-white/30" />
+                    <text
+                      x="50%"
+                      y="62%"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fill="currentColor"
+                      fontSize="82"
+                      fontWeight="800"
+                      letterSpacing="-4"
+                    >
+                      {initials}
+                    </text>
+                  </svg>
+                  <span aria-hidden="true" className="mt-4 w-12 h-px bg-white/30" />
                 </div>
               )}
 
