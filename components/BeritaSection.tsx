@@ -59,13 +59,12 @@ export default function BeritaSection({ initialBerita = [] }: BeritaSectionProps
                 />
               </div>
             )}
-            <div className="flex items-center gap-3 text-xs font-mono text-slate-500 mb-3">
-              <span className="font-semibold text-primary uppercase tracking-[0.14em]">
-                Sorotan Utama
-              </span>
-              <span aria-hidden="true">&middot;</span>
-              <time dateTime={lead.tanggal}>{formatDateID(lead.tanggal)}</time>
-            </div>
+            <time
+              dateTime={lead.tanggal}
+              className="block text-xs font-medium text-slate-500 mb-2.5"
+            >
+              {formatDateID(lead.tanggal)}
+            </time>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.025em] leading-[1.18] group-hover:text-primary transition-colors mb-3">
               {lead.judul}
             </h3>

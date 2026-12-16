@@ -24,7 +24,6 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
     <div className="bg-brand-dark text-white border-b border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm">
         <div className="flex items-start sm:items-center gap-2.5">
-          <span className="inline-flex h-2 w-2 rounded-full bg-sky-300 mt-1.5 sm:mt-0 flex-shrink-0 animate-pulse" />
           <Megaphone
             className="w-3.5 h-3.5 text-sky-300 flex-shrink-0 mt-0.5 sm:mt-0"
             aria-hidden="true"
@@ -37,7 +36,7 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-sky-200 hover:text-white transition-colors flex-shrink-0"
+              className="editorial-link group text-xs font-semibold text-sky-200 hover:text-white transition-colors flex-shrink-0"
             >
               <span>Selengkapnya</span>
               <ExternalLink
@@ -48,7 +47,7 @@ export function AnnouncementBanner({ identitas }: { identitas: IdentitasSekolah 
           ) : (
             <Link
               href={href}
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-sky-200 hover:text-white transition-colors flex-shrink-0"
+              className="editorial-link group text-xs font-semibold text-sky-200 hover:text-white transition-colors flex-shrink-0"
             >
               <span>Selengkapnya</span>
               <ArrowRight
@@ -75,14 +74,14 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
       aria-labelledby="sambutan-heading"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-        {/* Left: Architectural Portrait Frame with Offset Hairline */}
+        {/* Left: Clean Editorial Portrait Frame */}
         <ScrollReveal variant="scale" className="lg:col-span-5">
           <div className="relative group max-w-md mx-auto lg:max-w-none">
             <div
               aria-hidden="true"
-              className="hidden sm:block absolute -bottom-3.5 -right-3.5 inset-0 rounded-2xl border border-primary/25 pointer-events-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:translate-y-1"
+              className="hidden sm:block absolute -bottom-3 -right-3 inset-0 rounded-2xl border border-slate-300/80 pointer-events-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 group-hover:translate-y-1"
             />
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-brand-dark architectural-grid-dark border border-slate-200/80 shadow-sm">
+            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-brand-dark border border-slate-200/80">
               {safePhoto ? (
                 <>
                   <Image
@@ -106,12 +105,12 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
                   >
                     {initials}
                   </span>
-                  <span aria-hidden="true" className="mt-6 w-12 h-px bg-sky-300/60" />
+                  <span aria-hidden="true" className="mt-6 w-12 h-px bg-white/30" />
                 </div>
               )}
 
               <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white">
-                <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-sky-200/90">
+                <p className="text-xs text-sky-200/90 font-medium">
                   {identitas.kepsekJabatan || 'Kepala Sekolah'}
                 </p>
                 <p className="text-base sm:text-lg font-bold tracking-tight mt-0.5">
@@ -122,19 +121,9 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
           </div>
         </ScrollReveal>
 
-        {/* Right: Editorial Lead Spread */}
-        <ScrollReveal delayMs={110} className="lg:col-span-7">
-          <div className="space-y-6 sm:space-y-8">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-semibold tracking-widest text-primary">
-                01
-              </span>
-              <span className="h-px w-10 bg-slate-300" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Pimpinan Sekolah
-              </span>
-            </div>
-
+        {/* Right: Direct Editorial Spread (No Eyebrow) */}
+        <ScrollReveal delayMs={100} className="lg:col-span-7">
+          <div className="space-y-6 sm:space-y-7">
             <h2
               id="sambutan-heading"
               className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.08]"
@@ -142,8 +131,8 @@ export function PrincipalGreetingSection({ identitas }: { identitas: IdentitasSe
               Sambutan Kepala Sekolah
             </h2>
 
-            <div className="relative pl-6 sm:pl-8 border-l-2 border-primary/80">
-              <p className="text-slate-700 leading-[1.78] whitespace-pre-line text-base sm:text-lg lg:text-[1.15rem]">
+            <div className="pl-5 sm:pl-7 border-l-2 border-primary">
+              <p className="text-slate-700 leading-[1.8] whitespace-pre-line text-base sm:text-lg lg:text-[1.125rem]">
                 {identitas.kepsekSambutan}
               </p>
             </div>
@@ -183,24 +172,13 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
       aria-labelledby="agenda-heading"
     >
       <ScrollReveal>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-semibold tracking-widest text-primary">
-                06
-              </span>
-              <span className="h-px w-10 bg-slate-300" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Jadwal Semester
-              </span>
-            </div>
-            <h2
-              id="agenda-heading"
-              className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.1]"
-            >
-              Kalender &amp; Agenda Akademik
-            </h2>
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <h2
+            id="agenda-heading"
+            className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.1]"
+          >
+            Kalender &amp; Agenda Akademik
+          </h2>
           <Link
             href="/dokumen#agenda"
             className="editorial-link group text-sm font-semibold text-primary hover:text-accent transition-colors"
@@ -214,31 +192,26 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
         </div>
       </ScrollReveal>
 
-      {/* Swiss Editorial Schedule Ledger */}
-      <div className="border-t border-slate-200 divide-y divide-slate-200">
+      {/* Clean Editorial Schedule Ledger */}
+      <div className="border-t border-slate-900/15 divide-y divide-slate-200">
         {agenda.map((item, idx) => (
-          <ScrollReveal key={item.id} delayMs={idx * 70}>
-            <article className="group relative py-6 sm:py-7 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-xl transition-colors duration-300 hover:bg-slate-50/90">
+          <ScrollReveal key={item.id} delayMs={idx * 65}>
+            <article className="group relative py-6 sm:py-7 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-xl transition-colors duration-300 hover:bg-slate-50/90">
               <span
                 aria-hidden="true"
                 className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-primary scale-y-0 origin-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
               />
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
-                <div className="md:col-span-4 flex items-center gap-4">
-                  <span className="font-mono text-2xl sm:text-3xl font-bold text-slate-300 group-hover:text-primary transition-colors tabular-nums">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800">
-                    <Calendar
-                      className="w-4 h-4 text-primary flex-shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>{item.tanggal}</span>
-                  </div>
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-6 items-baseline transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5">
+                <div className="md:col-span-3 inline-flex items-center gap-2 text-sm font-semibold text-slate-800">
+                  <Calendar
+                    className="w-4 h-4 text-primary flex-shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span>{item.tanggal}</span>
                 </div>
 
-                <div className="md:col-span-6">
+                <div className="md:col-span-7">
                   <h3 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-primary transition-colors leading-snug">
                     {item.judul}
                   </h3>
@@ -250,7 +223,7 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
                 </div>
 
                 <div className="md:col-span-2 md:text-right">
-                  <span className="inline-block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 group-hover:text-primary transition-colors">
+                  <span className="text-xs font-semibold text-slate-500 group-hover:text-primary transition-colors">
                     {item.kategori}
                   </span>
                 </div>
@@ -263,21 +236,10 @@ export function AgendaSection({ agenda }: { agenda: AgendaItem[] }) {
   )
 }
 
-function DokumenRowContent({
-  doc,
-  idx,
-  isExternal,
-}: {
-  doc: DokumenPublikItem
-  idx: number
-  isExternal: boolean
-}) {
+function DokumenRowContent({ doc, isExternal }: { doc: DokumenPublikItem; isExternal: boolean }) {
   return (
-    <div className="group relative py-5 sm:py-6 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-xl flex items-center justify-between gap-4 transition-colors duration-300 hover:bg-slate-50 active:scale-[0.99]">
-      <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-        <span className="font-mono text-xs font-semibold text-slate-400 group-hover:text-primary transition-colors tabular-nums flex-shrink-0 mt-1 sm:mt-0">
-          {String(idx + 1).padStart(2, '0')}
-        </span>
+    <div className="group py-5 sm:py-6 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-xl flex items-center justify-between gap-4 transition-colors duration-300 hover:bg-slate-50 active:scale-[0.99]">
+      <div className="flex items-start sm:items-center gap-4 min-w-0">
         <FileDown
           className="w-5 h-5 text-primary flex-shrink-0 mt-0.5 sm:mt-0 transition-transform duration-300 group-hover:translate-y-0.5"
           strokeWidth={1.75}
@@ -287,14 +249,14 @@ function DokumenRowContent({
           <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-primary transition-colors truncate">
             {doc.judul}
           </h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             {doc.kategori}
             {doc.ukuran ? ` · ${doc.ukuran}` : ''}
           </p>
         </div>
       </div>
 
-      <span className="relative overflow-hidden w-9 h-9 rounded-full border border-slate-200 group-hover:border-primary group-hover:bg-primary group-hover:text-white text-slate-500 flex items-center justify-center flex-shrink-0 transition-colors duration-300">
+      <span className="w-9 h-9 rounded-full border border-slate-200 group-hover:border-primary group-hover:bg-primary group-hover:text-white text-slate-500 flex items-center justify-center flex-shrink-0 transition-colors duration-300">
         {isExternal ? (
           <ExternalLink
             className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -323,15 +285,6 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
       <ScrollReveal>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-xs font-semibold tracking-widest text-primary">
-                07
-              </span>
-              <span className="h-px w-10 bg-slate-300" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Arsip Resmi
-              </span>
-            </div>
             <h2
               id="dokumen-heading"
               className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.12]"
@@ -339,8 +292,8 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
               Pusat Informasi &amp; Unduhan
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Panduan PPDB, daftar program, dan dokumen informasi resmi yang dapat diakses orang tua
-              dan calon siswa.
+              Panduan PPDB, daftar program, dan dokumen resmi sekolah untuk orang tua serta calon
+              siswa.
             </p>
             <div className="pt-2">
               <Link
@@ -357,7 +310,7 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
           </div>
 
           <div className="lg:col-span-8 border-y border-slate-200 divide-y divide-slate-200">
-            {dokumen.map((doc, idx) => {
+            {dokumen.map((doc) => {
               const href = sanitizeHref(doc.url, '/')
               const isExternal = isSafeExternalUrl(href)
 
@@ -369,11 +322,11 @@ export function DokumenPublikSection({ dokumen }: { dokumen: DokumenPublikItem[]
                   rel="noopener noreferrer"
                   className="block"
                 >
-                  <DokumenRowContent doc={doc} idx={idx} isExternal />
+                  <DokumenRowContent doc={doc} isExternal />
                 </a>
               ) : (
                 <Link key={doc.id} href={href} className="block">
-                  <DokumenRowContent doc={doc} idx={idx} isExternal={false} />
+                  <DokumenRowContent doc={doc} isExternal={false} />
                 </Link>
               )
             })}
@@ -396,20 +349,16 @@ export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) 
       aria-labelledby="testimoni-heading"
     >
       <ScrollReveal>
-        <div className="mb-12 space-y-3">
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-semibold tracking-widest text-primary">08</span>
-            <span className="h-px w-10 bg-slate-300" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              Suara Komunitas
-            </span>
-          </div>
+        <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <h2
             id="testimoni-heading"
             className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.1]"
           >
-            Testimoni Orang Tua &amp; Alumni
+            Kata Orang Tua &amp; Alumni
           </h2>
+          <p className="text-sm text-slate-500">
+            Pengalaman nyata keluarga besar selama menempuh pendidikan.
+          </p>
         </div>
       </ScrollReveal>
 
@@ -420,14 +369,14 @@ export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) 
             variant="scale"
             className={rest.length > 0 ? 'lg:col-span-7 flex' : 'lg:col-span-12 flex'}
           >
-            <figure className="w-full rounded-2xl bg-brand-dark architectural-grid-dark text-white p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 relative overflow-hidden">
+            <figure className="w-full rounded-2xl bg-brand-dark text-white p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 relative overflow-hidden">
               <span
                 aria-hidden="true"
                 className="font-serif text-[7rem] leading-none text-white/[0.08] absolute -top-2 right-6 select-none pointer-events-none"
               >
                 &ldquo;
               </span>
-              <blockquote className="text-xl sm:text-2xl lg:text-[1.65rem] font-medium leading-[1.45] tracking-[-0.015em] text-white/95 relative z-10">
+              <blockquote className="text-xl sm:text-2xl lg:text-[1.6rem] font-medium leading-[1.48] tracking-[-0.015em] text-white/95 relative z-10">
                 &ldquo;{featured.isi}&rdquo;
               </blockquote>
               <figcaption className="pt-6 border-t border-white/15 flex items-center gap-4 relative z-10">
@@ -449,7 +398,7 @@ export function TestimoniSection({ testimoni }: { testimoni: TestimoniItem[] }) 
         {rest.length > 0 && (
           <div className="lg:col-span-5 flex flex-col gap-6">
             {rest.map((item, idx) => (
-              <ScrollReveal key={item.id} delayMs={(idx + 1) * 90} className="flex-1 flex">
+              <ScrollReveal key={item.id} delayMs={(idx + 1) * 85} className="flex-1 flex">
                 <figure className="w-full bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors duration-300 hover:border-primary/40">
                   <blockquote className="text-slate-700 leading-[1.7] text-base sm:text-[1.05rem]">
                     &ldquo;{item.isi}&rdquo;

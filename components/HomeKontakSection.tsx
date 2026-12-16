@@ -27,9 +27,7 @@ export default function HomeKontakSection({ kontak }: HomeKontakSectionProps) {
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                  Alamat Sekretariat
-                </h3>
+                <h3 className="text-xs font-semibold text-slate-500">Alamat Sekretariat</h3>
                 <p className="text-slate-900 font-medium text-sm sm:text-base leading-relaxed mt-1">
                   {kontak.alamat}
                 </p>
@@ -49,10 +47,8 @@ export default function HomeKontakSection({ kontak }: HomeKontakSectionProps) {
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                    Telepon
-                  </span>
-                  <span className="block text-slate-900 group-hover:text-primary font-semibold text-sm sm:text-base mt-1 transition-colors">
+                  <span className="block text-xs font-semibold text-slate-500">Telepon</span>
+                  <span className="block text-slate-900 group-hover:text-primary font-semibold text-sm sm:text-base mt-0.5 transition-colors">
                     {kontak.telepon}
                   </span>
                 </div>
@@ -76,10 +72,8 @@ export default function HomeKontakSection({ kontak }: HomeKontakSectionProps) {
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
-                  <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
-                    Surel Resmi
-                  </span>
-                  <span className="block text-slate-900 group-hover:text-primary font-semibold text-sm sm:text-base break-all mt-1 transition-colors">
+                  <span className="block text-xs font-semibold text-slate-500">Surel Resmi</span>
+                  <span className="block text-slate-900 group-hover:text-primary font-semibold text-sm sm:text-base break-all mt-0.5 transition-colors">
                     {kontak.email}
                   </span>
                 </div>

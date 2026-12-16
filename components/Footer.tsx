@@ -65,7 +65,7 @@ export default function Footer({
   ].filter((item): item is string => Boolean(item))
 
   return (
-    <footer className="bg-brand-dark architectural-grid-dark text-white" role="contentinfo">
+    <footer className="bg-brand-dark text-white" role="contentinfo">
       {/* Top Institutional Identity & Quick Action Row */}
       <div className="border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -80,9 +80,7 @@ export default function Footer({
                 {siteName}
               </h2>
               {credentials.length > 0 && (
-                <p className="text-xs sm:text-sm font-mono text-sky-200/85 mt-1">
-                  {credentials.join(' · ')}
-                </p>
+                <p className="text-xs sm:text-sm text-sky-200/85 mt-1">{credentials.join(' · ')}</p>
               )}
             </div>
           </div>
@@ -113,9 +111,7 @@ export default function Footer({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Column 1: Address & Direct Contact */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-5">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80">
-              Sekretariat &amp; Kontak
-            </h3>
+            <h3 className="text-sm font-semibold text-white">Sekretariat &amp; Kontak</h3>
             <div className="space-y-3 text-sm text-slate-300">
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-sky-300 mt-0.5 flex-shrink-0" aria-hidden="true" />
@@ -167,9 +163,7 @@ export default function Footer({
 
           {/* Column 2: Profil Sekolah */}
           <div className="lg:col-span-3">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80 mb-4">
-              Profil Sekolah
-            </h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Profil Sekolah</h3>
             <nav className="space-y-2.5" aria-label="Navigasi profil sekolah">
               {PROFIL_LINKS.map((link) => (
                 <div key={link.href}>
@@ -186,9 +180,7 @@ export default function Footer({
 
           {/* Column 3: Akademik & Informasi */}
           <div className="lg:col-span-3">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80 mb-4">
-              Akademik &amp; Informasi
-            </h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Akademik &amp; Informasi</h3>
             <nav className="space-y-2.5" aria-label="Navigasi akademik">
               {AKADEMIK_LINKS.map((link) => (
                 <div key={link.href}>
@@ -205,9 +197,7 @@ export default function Footer({
 
           {/* Column 4: Jam Layanan */}
           <div className="sm:col-span-2 lg:col-span-2">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/80 mb-4">
-              Jam Layanan
-            </h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Jam Layanan</h3>
             <div className="space-y-3 text-sm text-slate-300">
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-sky-300 mt-0.5 flex-shrink-0" aria-hidden="true" />

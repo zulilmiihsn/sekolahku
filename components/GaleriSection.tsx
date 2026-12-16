@@ -168,7 +168,7 @@ export default function GaleriSection({ initialGaleri }: GaleriSectionProps) {
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4">
                   <div className="min-w-0 transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5">
                     {item.kategori && (
-                      <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-sky-200 mb-1">
+                      <span className="block text-xs font-medium text-sky-200 mb-1">
                         {item.kategori}
                       </span>
                     )}
